@@ -61,6 +61,8 @@ return function(mod)
   local SpawnFilters = V.require("spawn_filters")
   local OptionsPage = V.require("options_page")
   local SpawnManager = V.require("spawn_manager")
+  local ActorRenderer = V.require("actor_renderer")
+  local SpritePrefetch = V.require("sprite_prefetch")
   local BattleTrigger = V.require("battle_trigger")
   local FollowerAdapter = V.require("follower_adapter")
   local PortraitUI = V.require("portrait_ui")
@@ -117,7 +119,7 @@ return function(mod)
   end
 
   mod.exports = mod.exports or {}
-  mod.exports.version = "2.1.2"
+  mod.exports.version = "2.1.3"
   mod.exports.engineReady = false
   -- Public extension points for consumers; defaults stay unchanged.
   mod.exports.spriteAtlas = SpriteAtlas
@@ -145,6 +147,8 @@ return function(mod)
   end
 
   local spawnManager = SpawnManager.new(mod)
+  -- a map's Pokemon sprites loaded ahead, in quiet frames (lib/sprite_prefetch.lua)
+  local spritePrefetch = SpritePrefetch.new(mod)
   -- flying Pokemon in the sky; wild Flying types arrive and leave through it
   local skyFlyers = SkyFlyers.new(mod, {
     occupied = function(x, y) return spawnManager:blocksCell(x, y) end,
@@ -388,6 +392,8 @@ return function(mod)
     end,
     followerTick = function(game)
       HdField.beginFrame()
+      ActorRenderer.newFrame() -- (a fresh sprite-loading window: one shard decode)
+      spritePrefetch:tick()
       SignatureFx.tick()
       Config.tickOptions()
       spawnManager:tick(game)
@@ -416,6 +422,7 @@ return function(mod)
       waterLife:onMapEntered(ev and ev.mapId)
       localScenes:onMapEntered(ev and ev.mapId)
       spawnManager:onMapEntered(ev and ev.mapId, mod.world and mod.world.game)
+      spritePrefetch:onMapEntered(ev and ev.mapId)
       followerAdapter:mapChanged()
     end)
     if not ok2 then

@@ -90,6 +90,7 @@ tests/spawn_filters_unit_test.lua
 tests/spawn_fx_unit_test.lua
 tests/spawn_manager_unit_test.lua
 tests/sprite_atlas_unit_test.lua
+tests/sprite_prefetch_unit_test.lua
 tests/sprite_source_unit_test.lua
 tests/sweat_drop_unit_test.lua
 tests/sweet_scent_hearts_unit_test.lua
@@ -172,6 +173,8 @@ dist/vivid-worlds-v2.1.0-hgss-pmd.zip
 dist/vivid-worlds-v2.1.0.zip
 dist/vivid-worlds-v2.1.1-hgss-pmd.zip
 dist/vivid-worlds-v2.1.1.zip
+dist/vivid-worlds-v2.1.2-hgss-pmd.zip
+dist/vivid-worlds-v2.1.2.zip
 dist/wilds-of-hoenn-v1.10.0-hgss-pmd.zip
 dist/wilds-of-hoenn-v1.10.0-hgss.zip
 dist/wilds-of-hoenn-v1.10.1-hgss-pmd.zip

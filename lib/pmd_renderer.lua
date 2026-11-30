@@ -83,8 +83,8 @@ local liftCache = {}
 
 -- frame 0's art bottom edge per row of a baked sheet (nil when unreadable)
 local function firstBottoms(mod, path, entry)
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then return nil, later end
   local w, h = data:getDimensions()
   local cw, ch = entry.cw, entry.ch
   if not (cw and ch) or cw > w then return nil end
@@ -194,7 +194,8 @@ function PmdRenderer:rowLift(entry, path, row, s)
   local feet = rowFeetCache[path]
   if feet == nil then
     feet = false
-    local data = ActorRenderer.sheetData(self.mod, path)
+    local data, later = ActorRenderer.sheetData(self.mod, path)
+    if later then return 0 end -- (read next frame: no shard decode left this one)
     if data then
       local w, h = data:getDimensions()
       feet = PmdRenderer.rowFeetFrom(data:getString(), w, h, entry.cw, entry.ch, entry.durations) or false
@@ -203,6 +204,36 @@ function PmdRenderer:rowLift(entry, path, row, s)
   end
   if not feet then return 0 end
   return PmdRenderer.liftOf(entry, feet[row], s, HdField.scaleOfPath(self.mod, path) or 1)
+end
+
+-- the sheets a Pokemon shows first: standing, then walking
+local PREFETCH_ANIMS = { "idle", "walk" }
+
+--- Loads this Pokemon's Idle and Walk sheets ahead of its first draw (and the foam band
+--- when it swims), measuring each one's feet line while its pixels are at hand
+--- (lib/sprite_prefetch.lua): true when done, false when the rest has to wait for a
+--- later frame (ActorRenderer.prefetchImage keeps to one shard decode a frame).
+function PmdRenderer:prefetch()
+  for _, anim in ipairs(PREFETCH_ANIMS) do
+    local entry = self.info and self.info[anim]
+    local path = type(entry) == "table" and pathOf(self, anim) or nil
+    if path then
+      local image, later = ActorRenderer.prefetchImage(self.mod, path)
+      if later then return false end
+      if image and entry.rows ~= 1 and rowFeetCache[path] == nil then
+        self:rowLift(entry, path, 0, 1)
+        if rowFeetCache[path] == nil then return false end
+      end
+      if self.swimming then
+        local foam = pathOf(self, anim, true)
+        if foam then
+          local _, laterFoam = ActorRenderer.prefetchImage(self.mod, foam)
+          if laterFoam then return false end
+        end
+      end
+    end
+  end
+  return true
 end
 
 --- The most any row of `anim` is raised (rowLift), at scale `s`.
@@ -230,7 +261,8 @@ function PmdRenderer:restOffset(row)
   if not path then return 0 end
   local lift = liftCache[path]
   if lift == nil then
-    local bottoms = firstBottoms(self.mod, path, entry)
+    local bottoms, later = firstBottoms(self.mod, path, entry)
+    if later then return 0 end -- (read next frame: no shard decode left this one)
     lift = bottoms and PmdRenderer.restLift(entry, bottoms) or false
     liftCache[path] = lift
   end
@@ -280,7 +312,8 @@ function PmdRenderer:frontReach(facing)
   local reach = reachCache[key]
   if reach == nil then
     reach = false
-    local data = ActorRenderer.sheetData(self.mod, path)
+    local data, later = ActorRenderer.sheetData(self.mod, path)
+    if later then return nil end -- (read next frame: no shard decode left this one)
     if data then
       local w = data:getDimensions()
       reach = PmdRenderer.sideReachFrom(data:getString(), w, entry.cw, entry.ch, row, entry.ax, facing) or false
@@ -546,8 +579,11 @@ local function cellTopOf(mod, path, entry, col, row)
   local hit = cellTopCache[key]
   if hit ~= nil then return hit or nil end
   cellTopCache[key] = false
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then
+    if later then cellTopCache[key] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   local cw, ch = entry.cw, entry.ch
   if not (cw and ch) or (col + 1) * cw > w or (row + 1) * ch > h then return nil end

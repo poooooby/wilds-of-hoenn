@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.3 (2026-11-30)
+
+### Changed
+
+- Smoother first visits: a map's Pokémon sprites are loaded ahead, a little at a time in quiet
+  moments, along with those of the maps next to it, so walking into a new town or route no
+  longer stutters while their art loads. Never more than one sprite file is unpacked in a
+  frame (it was up to three, ~9 ms, arriving in Petalburg City), and slower devices load
+  ahead more gently.
+
 ## 2.1.2 (2026-11-22)
 
 ### Added

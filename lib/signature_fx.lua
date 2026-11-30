@@ -310,8 +310,12 @@ local function sheetPoints(mod, spec, style, path, cw, ch, cols, rows, oneRowFac
   if hit ~= nil then return hit or nil end
   pointCache[key] = false
   local AR = soft("actor_renderer")
-  local data = AR and AR.sheetData and AR.sheetData(mod, path)
-  if not data then return nil end
+  local data, later
+  if AR and AR.sheetData then data, later = AR.sheetData(mod, path) end
+  if not data then
+    if later then pointCache[key] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   rows = math.min(rows, math.floor(h / ch))
   local pts = SignatureFx.detect(data:getString(), w, cw, ch, cols, rows, finderList(spec, style),

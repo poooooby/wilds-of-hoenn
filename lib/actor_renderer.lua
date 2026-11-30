@@ -182,12 +182,27 @@ local quadCache = {} -- [path] = { [frameIndex] = quad }
 -- current `LOAD_WINDOW` (about a frame; at least one sheet always loads): the rest wait for
 -- the next frame and are skipped / drawn with a sheet already loaded meanwhile. Other callers
 -- (sizes, portraits) load at once, but their time counts toward the window too.
+-- The costly part of a new sheet in a release ZIP is decoding its atlas SHARD (~3 ms each;
+-- the slice after it is cheaper). A first visit to a map asks for a few species at once,
+-- and the time budget alone let two or three shard decodes into one frame (it is checked
+-- BEFORE a load, which may then overrun it): ~9 ms in one frame, measured entering
+-- Petalburg. So a window takes at most ONE new shard decode: a draw that would need a second
+-- waits a frame (drawImage nil), and so does a measurement of a sheet's pixels
+-- (sheetData nil, "later"; callers keep no answer then). ActorRenderer.newFrame() (main.lua,
+-- once per update) starts each window; the time window stays as a fallback.
 ActorRenderer.LOAD_BUDGET = 0.004
 ActorRenderer.LOAD_WINDOW = 0.014
-local loadWin = { at = -math.huge, spent = 0 }
+local loadWin = { at = -math.huge, spent = 0, decodes0 = 0, deferred = false,
+  quiet = true } -- quiet: the LAST window decoded nothing and deferred nothing
 local function clock()
   if love and love.timer and love.timer.getTime then return love.timer.getTime() end
   return os.clock()
+end
+
+local function startWindow(now)
+  local fresh = SpriteAtlas.decodeCount()
+  loadWin.quiet = fresh == loadWin.decodes0 and not loadWin.deferred
+  loadWin.at, loadWin.spent, loadWin.decodes0, loadWin.deferred = now, 0, fresh, false
 end
 
 --- Whether a new sheet may load at time `now` (seconds) given the window `win` ({at, spent}):
@@ -197,11 +212,36 @@ function ActorRenderer.loadAllowed(win, now, budget, window)
   return win.spent < budget
 end
 
+--- A new frame: a fresh loading window (one shard decode, LOAD_BUDGET of loading).
+function ActorRenderer.newFrame()
+  startWindow(clock())
+end
+
+--- Did the last finished frame load nothing new (no shard decoded, no load put off)? A
+--- quiet moment for lib/sprite_prefetch.lua to load ahead.
+function ActorRenderer.lastFrameQuiet()
+  return loadWin.quiet
+end
+
+-- Would loading `path` (its Image, or its `pixels`) decode a second atlas shard in this
+-- window? Only atlas loads (a release ZIP) are held back; a checkout's per-file sheets
+-- are small single decodes.
+local function decodeWaits(mod, path, pixels, quietly)
+  if not mod then return false end
+  local now = clock()
+  if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
+  if SpriteAtlas.decodeCount() == loadWin.decodes0 then return false end
+  if not (SpriteAtlas.only() and SpriteAtlas.needsDecode(path, pixels)) then return false end
+  if not quietly then loadWin.deferred = true end
+  return true
+end
+ActorRenderer._decodeWaits = decodeWaits
+
 local function loadImage(mod, path)
   local cached = imageCache[path]
   if cached then return cached end
   local t0 = clock()
-  if t0 - loadWin.at > ActorRenderer.LOAD_WINDOW then loadWin.at, loadWin.spent = t0, 0 end
+  if t0 - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(t0) end
   local img
   -- a release ZIP has no per-file sheets: the atlas first (two failing file loads
   -- per new sheet otherwise, each building an error string)
@@ -244,12 +284,29 @@ ActorRenderer.loadImage = loadImage -- shared with lib/pmd_renderer.lua
 local function drawImage(mod, path)
   local cached = imageCache[path]
   if cached then return cached end
-  if not ActorRenderer.loadAllowed(loadWin, clock(), ActorRenderer.LOAD_BUDGET, ActorRenderer.LOAD_WINDOW) then
+  local now = clock()
+  if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
+  if not ActorRenderer.loadAllowed(loadWin, now, ActorRenderer.LOAD_BUDGET, ActorRenderer.LOAD_WINDOW) then
+    loadWin.deferred = true
     return nil
   end
+  if decodeWaits(mod, path, false) then return nil end
   return loadImage(mod, path)
 end
 ActorRenderer.drawImage = drawImage
+
+--- loadImage for loading AHEAD (lib/sprite_prefetch.lua): the image, or nil, "later" when
+--- this window has no room for it (its budget spent, or it would decode a second shard).
+function ActorRenderer.prefetchImage(mod, path)
+  local cached = imageCache[path]
+  if cached then return cached end
+  local now = clock()
+  if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
+  if loadWin.spent >= ActorRenderer.LOAD_BUDGET or decodeWaits(mod, path, false, true) then
+    return nil, "later"
+  end
+  return loadImage(mod, path)
+end
 
 --- The sheet when it is already loaded (never loads).
 function ActorRenderer.cachedImage(path)
@@ -322,6 +379,15 @@ end
 --- renderer draws (see module header), so this is simply the whole loaded
 --- image's own width -- no frame-count division needed, unlike height.
 --- lib/follower_adapter.lua uses this to size `largePushback`.
+--- Loads this sprite's sheet ahead of its first draw (lib/sprite_prefetch.lua): true when
+--- done, false when it has to wait for a later frame.
+function ActorRenderer:prefetch()
+  local path = self:imagePath()
+  if not path then return true end
+  local _, later = ActorRenderer.prefetchImage(self.mod, path)
+  return later == nil
+end
+
 --- Visible height in px of one frame (for things floating above the sprite).
 function ActorRenderer:frameHeight()
   local path = self:imagePath()
@@ -354,8 +420,11 @@ end
 --- atlas (lib/sprite_atlas.lua), like loadImage (the atlas first in a release ZIP). nil
 --- when unreadable (no love context, missing sheet). Read only: an atlas sheet's pixels
 --- are shared with its recent-sheets cache. Callers cache what they measure.
+--- nil, "later" when reading it now would decode a second atlas shard this frame (see
+--- decodeWaits): ask again next frame, and keep no answer meanwhile.
 function ActorRenderer.sheetData(mod, path)
   if not (love and love.image and love.image.newImageData) then return nil end
+  if decodeWaits(mod, path, true) then return nil, "later" end
   if mod and SpriteAtlas.only() and SpriteAtlas.has(path) then
     local okA, a = pcall(SpriteAtlas.sheetData, mod, path)
     if okA and a then return a end
@@ -380,8 +449,11 @@ function ActorRenderer.artTopOf(mod, path, frameCount)
   local hit = artTopCache[path]
   if hit ~= nil then return hit or nil end
   artTopCache[path] = false
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then
+    if later then artTopCache[path] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   local fh = math.floor(h / (frameCount or 18))
   local bytes = data:getString()
@@ -421,8 +493,11 @@ function ActorRenderer.artBottomPadOf(mod, path, frameCount)
   local hit = artBottomCache[path]
   if hit ~= nil then return hit or nil end
   artBottomCache[path] = false
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then
+    if later then artBottomCache[path] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   local n = frameCount or 18
   local fh = math.floor(h / n)
@@ -497,8 +572,11 @@ function ActorRenderer.artBoxesOf(mod, path, frameCount)
   local hit = artBoxCache[path]
   if hit ~= nil then return hit or nil end
   artBoxCache[path] = false
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then
+    if later then artBoxCache[path] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   local boxes = ActorRenderer.artBoxesFrom(data:getString(), w, h, frameCount)
   artBoxCache[path] = boxes
@@ -555,8 +633,11 @@ function ActorRenderer.frameTopOf(mod, path, frameCount, f)
   local hit = frameTopCache[key]
   if hit ~= nil then return hit or nil end
   frameTopCache[key] = false
-  local data = ActorRenderer.sheetData(mod, path)
-  if not data then return nil end
+  local data, later = ActorRenderer.sheetData(mod, path)
+  if not data then
+    if later then frameTopCache[key] = nil end -- (next frame: no shard decode left this one)
+    return nil
+  end
   local w, h = data:getDimensions()
   local fh = math.floor(h / (frameCount or 18))
   local bytes, byte = data:getString(), string.byte

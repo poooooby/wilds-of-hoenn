@@ -147,6 +147,28 @@ function SpriteAtlas.has(rel)
   return lookup(rel) ~= nil
 end
 
+--- How many shards have been decoded so far (a running count; lib/actor_renderer.lua
+--- compares it across a frame to keep new decodes to one a frame).
+function SpriteAtlas.decodeCount()
+  return state and state.decodes or 0
+end
+
+-- (defined below, with the recent-sheets cache)
+local recentGet
+
+--- Would getting `rel` decode a shard now? `pixels` = for its pixels (sheetData), else
+--- for its Image (image). false when the atlas does not cover it, the Image / pixels are
+--- kept already, or its shard is decoded and kept. The one costly step of a new sheet
+--- (~3 ms a shard), so callers that can wait a frame ask this first.
+function SpriteAtlas.needsDecode(rel, pixels)
+  if not state then return false end
+  if not pixels and state.images[rel] then return false end
+  if recentGet(rel) then return false end
+  local fam, entry = lookup(rel)
+  if not fam then return false end
+  return state.shardData[fam.name .. "#" .. tostring(entry[1])] == nil
+end
+
 -- `love` is nil under the standalone (plain-Lua) test suite, and indexing
 -- a nil global raises OUTSIDE a pcall's protection (the pcall'd function
 -- reference is evaluated as an argument before pcall itself runs) -- so
@@ -280,7 +302,7 @@ end
 -- lib/pmd_renderer.lua) all ask for the same pixels within a frame or two, and each
 -- slice + colour expansion costs a few ms.
 local RECENT = 3
-local function recentGet(rel)
+function recentGet(rel)
   local r = state.recent
   for i = 1, #r do
     if r[i][1] == rel then return r[i][2] end

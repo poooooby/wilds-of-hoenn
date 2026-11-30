@@ -381,6 +381,60 @@ do
   eq(ActorRenderer.drawImage({}, "assets/pmd/walk/999-normal.png"), nil, "no love context: nothing to draw, no error")
 end
 
+-- ------- one atlas shard decode a frame (a release ZIP: every sheet from the atlas)
+do
+  local SpriteAtlas = V.require("sprite_atlas")
+  local saved = {}
+  for _, k in ipairs({ "only", "has", "needsDecode", "decodeCount", "image", "sheetData" }) do saved[k] = SpriteAtlas[k] end
+  local shardOf = { A = 1, A2 = 1, B = 2, C = 3 }
+  local decodedShard, count = {}, 0
+  local function decode(rel)
+    local s = shardOf[rel:match("/(%w+)%-normal")]
+    if not decodedShard[s] then decodedShard[s] = true count = count + 1 end
+    return { getDimensions = function() return 16, 16 end, getString = function() return "" end }
+  end
+  SpriteAtlas.only = function() return true end
+  SpriteAtlas.has = function() return true end
+  SpriteAtlas.decodeCount = function() return count end
+  SpriteAtlas.needsDecode = function(rel) return not decodedShard[shardOf[rel:match("/(%w+)%-normal")]] end
+  SpriteAtlas.image = function(_, rel) return decode(rel) end
+  SpriteAtlas.sheetData = function(_, rel) return decode(rel) end
+  local now = 50
+  local savedLove = love
+  love = { timer = { getTime = function() return now end },
+    image = { newImageData = function() error("no per-file sheets") end } }
+  local mod = {}
+  local function path(n) return "assets/pmd/walk/" .. n .. "-normal.png" end
+
+  ActorRenderer.newFrame()
+  check(ActorRenderer.drawImage(mod, path("A")) ~= nil, "a frame's first new shard decodes")
+  eq(ActorRenderer.drawImage(mod, path("B")), nil, "...a second shard decode in that frame waits")
+  check(ActorRenderer.drawImage(mod, path("A2")) ~= nil, "...a sheet of the shard already decoded still loads")
+  local data, later = ActorRenderer.sheetData(mod, path("C"))
+  check(data == nil and later == "later", "...and so does a measurement that would decode: nil, \"later\"")
+  check(ActorRenderer.sheetData(mod, path("A")) ~= nil, "...a measurement of a decoded shard's sheet reads at once")
+  now = now + 0.001
+  ActorRenderer.newFrame()
+  check(not ActorRenderer.lastFrameQuiet(), "a frame that decoded (and put loads off) was not quiet")
+  check(ActorRenderer.drawImage(mod, path("B")) ~= nil, "the next frame: the waiting sheet loads")
+  ActorRenderer.newFrame()
+  ActorRenderer.newFrame()
+  check(ActorRenderer.lastFrameQuiet(), "a frame that loaded nothing new was quiet")
+  check(ActorRenderer.prefetchImage(mod, path("C")) ~= nil, "loading ahead: the frame's one decode")
+  local img, why = ActorRenderer.prefetchImage(mod, path("C"))
+  check(img ~= nil, "...(cached now)")
+  shardOf.D = 4
+  img, why = ActorRenderer.prefetchImage(mod, path("D"))
+  check(img == nil and why == "later", "loading ahead never takes a second decode: nil, \"later\"")
+  ActorRenderer.newFrame()
+  check(not ActorRenderer.lastFrameQuiet(), "a frame that decoded ahead was not quiet either")
+  ActorRenderer.newFrame()
+  check(ActorRenderer.lastFrameQuiet(), "...but a load AHEAD put off does not count as a draw waiting")
+
+  for k, f in pairs(saved) do SpriteAtlas[k] = f end
+  love = savedLove
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

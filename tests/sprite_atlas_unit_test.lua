@@ -179,6 +179,53 @@ check(SpriteAtlas.has("assets/wilds_generated/true_size18/hgss/002-shiny.png"), 
 eq(SpriteAtlas.image(mod, "assets/wilds_generated/true_size18/hgss/002-shiny.png"), nil,
   "image() still nil without love for a colour-number sprite")
 
+-- ------- needsDecode / decodeCount: what a new sheet will cost (one shard decode, once)
+do
+  files["assets/atlas/hgss18.json"] = encode({
+    version = 1, family = "hgss18",
+    shards = { { file = "assets/atlas/hgss18_0.png", w = 16, h = 32 },
+               { file = "assets/atlas/hgss18_1.png", w = 16, h = 16 } },
+    dirs = {
+      ["assets/wilds_generated/true_size18/hgss"] = {
+        ["001-normal.png"] = { 0, 0, 0, 16, 16 },
+        ["001-shiny.png"] = { 0, 0, 16, 16, 16 },
+        ["004-normal.png"] = { 1, 0, 0, 16, 16 },
+      },
+    },
+  })
+  SpriteAtlas._reset()
+  check(SpriteAtlas.install(mod) == true, "install() for the decode test")
+  local decoded = {}
+  local function fakeData(w, h)
+    return { getDimensions = function() return w, h end, paste = function() end,
+      getString = function() return string.rep("\0", w * h * 4) end }
+  end
+  _G.love = {
+    image = { newImageData = function(a, b)
+      if type(a) == "string" then decoded[#decoded + 1] = a return fakeData(16, 32) end
+      return fakeData(a, b)
+    end },
+    graphics = { newImage = function(data) return { data = data } end },
+  }
+  local A, B = "assets/wilds_generated/true_size18/hgss/001-normal.png", "assets/wilds_generated/true_size18/hgss/001-shiny.png"
+  local C = "assets/wilds_generated/true_size18/hgss/004-normal.png"
+  eq(SpriteAtlas.decodeCount(), 0, "decodeCount: nothing decoded yet")
+  check(SpriteAtlas.needsDecode(A), "needsDecode: a sheet of an undecoded shard")
+  check(not SpriteAtlas.needsDecode("not/in/the/atlas.png"), "needsDecode: false for a sheet the atlas does not hold")
+  check(SpriteAtlas.image(mod, A) ~= nil, "image() with a love context")
+  eq(SpriteAtlas.decodeCount(), 1, "decodeCount: one shard decoded")
+  check(not SpriteAtlas.needsDecode(A), "needsDecode: its Image is kept")
+  check(not SpriteAtlas.needsDecode(A, true), "needsDecode: its pixels are kept too (recent sheets)")
+  check(not SpriteAtlas.needsDecode(B), "needsDecode: another sheet of the same (decoded) shard")
+  check(SpriteAtlas.needsDecode(C), "needsDecode: a sheet of the other shard")
+  SpriteAtlas.image(mod, B)
+  eq(SpriteAtlas.decodeCount(), 1, "the same shard is not decoded twice")
+  SpriteAtlas.sheetData(mod, C)
+  eq(SpriteAtlas.decodeCount(), 2, "the other shard: a second decode")
+  eq(#decoded, 2, "...two shard files read")
+  _G.love = nil
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
