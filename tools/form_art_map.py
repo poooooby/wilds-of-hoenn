@@ -146,6 +146,65 @@ FORM_ART = [
     (128, "paldea_combat_breed", '0001', "TAUROS_1.png"),  # TAUROS_PALDEA_COMBAT_BREED
     (128, "paldea_blaze_breed", '0002', "TAUROS_2.png"),  # TAUROS_PALDEA_BLAZE_BREED
     (128, "paldea_aqua_breed", '0003', "TAUROS_3.png"),  # TAUROS_PALDEA_AQUA_BREED
+    # Forms a Pokemon changes into and out of (National Dex Gen 3 slots 1218-1270: Arceus' plates,
+    # Silvally's memories, Keldeo, Genesect's drives and the battle-only forms). SpriteCollab folders
+    # by tracker.json subgroup name; the Gen 9 pack's numbered sheets as g9-battle-sprites'
+    # data/dbk_data.lua names them (Arceus / Silvally 1-8, 10-18 in type order, no 9; Genesect 1
+    # Shock / 2 Burn / 3 Chill / 4 Douse; Minior 7 = the Red Core), checked by eye against
+    # SpriteCollab's colours. The pack has no sheet for Aegislash Blade, Wishiwashi School, Eiscue
+    # Noice, Mimikyu Busted, Darmanitan Zen (either), Cramorant, Cherrim Sunshine or Greninja Ash.
+    (493, "fighting", '0005', "ARCEUS_1.png"),  # ARCEUS_FIGHTING
+    (493, "flying", '0007', "ARCEUS_2.png"),  # ARCEUS_FLYING
+    (493, "poison", '0012', "ARCEUS_3.png"),  # ARCEUS_POISON
+    (493, "ground", '0010', "ARCEUS_4.png"),  # ARCEUS_GROUND
+    (493, "rock", '0014', "ARCEUS_5.png"),  # ARCEUS_ROCK
+    (493, "bug", '0001', "ARCEUS_6.png"),  # ARCEUS_BUG
+    (493, "ghost", '0008', "ARCEUS_7.png"),  # ARCEUS_GHOST
+    (493, "steel", '0015', "ARCEUS_8.png"),  # ARCEUS_STEEL
+    (493, "fire", '0006', "ARCEUS_10.png"),  # ARCEUS_FIRE
+    (493, "water", '0016', "ARCEUS_11.png"),  # ARCEUS_WATER
+    (493, "grass", '0009', "ARCEUS_12.png"),  # ARCEUS_GRASS
+    (493, "electric", '0004', "ARCEUS_13.png"),  # ARCEUS_ELECTRIC
+    (493, "psychic", '0013', "ARCEUS_14.png"),  # ARCEUS_PSYCHIC
+    (493, "ice", '0011', "ARCEUS_15.png"),  # ARCEUS_ICE
+    (493, "dragon", '0003', "ARCEUS_16.png"),  # ARCEUS_DRAGON
+    (493, "dark", '0002', "ARCEUS_17.png"),  # ARCEUS_DARK
+    (493, "fairy", '0017', "ARCEUS_18.png"),  # ARCEUS_FAIRY
+    (773, "fighting", '0001', "SILVALLY_1.png"),  # SILVALLY_FIGHTING
+    (773, "flying", '0002', "SILVALLY_2.png"),  # SILVALLY_FLYING
+    (773, "poison", '0003', "SILVALLY_3.png"),  # SILVALLY_POISON
+    (773, "ground", '0004', "SILVALLY_4.png"),  # SILVALLY_GROUND
+    (773, "rock", '0005', "SILVALLY_5.png"),  # SILVALLY_ROCK
+    (773, "bug", '0006', "SILVALLY_6.png"),  # SILVALLY_BUG
+    (773, "ghost", '0007', "SILVALLY_7.png"),  # SILVALLY_GHOST
+    (773, "steel", '0008', "SILVALLY_8.png"),  # SILVALLY_STEEL
+    (773, "fire", '0009', "SILVALLY_10.png"),  # SILVALLY_FIRE
+    (773, "water", '0010', "SILVALLY_11.png"),  # SILVALLY_WATER
+    (773, "grass", '0011', "SILVALLY_12.png"),  # SILVALLY_GRASS
+    (773, "electric", '0012', "SILVALLY_13.png"),  # SILVALLY_ELECTRIC
+    (773, "psychic", '0013', "SILVALLY_14.png"),  # SILVALLY_PSYCHIC
+    (773, "ice", '0014', "SILVALLY_15.png"),  # SILVALLY_ICE
+    (773, "dragon", '0015', "SILVALLY_16.png"),  # SILVALLY_DRAGON
+    (773, "dark", '0016', "SILVALLY_17.png"),  # SILVALLY_DARK
+    (773, "fairy", '0017', "SILVALLY_18.png"),  # SILVALLY_FAIRY
+    (647, "resolute", '0001', "KELDEO_1.png"),  # KELDEO_RESOLUTE (SpriteCollab: portrait only)
+    (649, "shock", '0002', "GENESECT_1.png"),  # GENESECT_SHOCK
+    (649, "burn", '0003', "GENESECT_2.png"),  # GENESECT_BURN
+    (649, "chill", '0004', "GENESECT_3.png"),  # GENESECT_CHILL
+    (649, "douse", '0001', "GENESECT_4.png"),  # GENESECT_DOUSE
+    (681, "blade", '0001', None),  # AEGISLASH_BLADE
+    (774, "red", '0001', "MINIOR_7.png"),  # MINIOR_RED (the Core; no SpriteCollab shiny: recoloured from the HGSS pair)
+    (964, "hero", '0001', "PALAFIN_1.png"),  # PALAFIN_HERO
+    (875, "noice", '0001', None),  # EISCUE_NOICE
+    (778, "busted", '0001', None),  # MIMIKYU_BUSTED
+    (555, "zen", '0001', None),  # DARMANITAN_ZEN
+    (555, "galar_zen", '0003', None),  # DARMANITAN_GALAR_ZEN (SpriteCollab: portrait only)
+    (877, "hangry", '0001', "MORPEKO_1.png"),  # MORPEKO_HANGRY
+    (845, "gulping", None, None),  # CRAMORANT_GULPING
+    (845, "gorging", None, None),  # CRAMORANT_GORGING
+    (421, "sunshine", '0001', None),  # CHERRIM_SUNSHINE
+    (648, "pirouette", '0001', "MELOETTA_1.png"),  # MELOETTA_PIROUETTE
+    (658, "ash", '0001', None),  # GRENINJA_ASH (SpriteCollab: portrait only)
     # No source draws these apart from the base (SpriteCollab and the Gen 9 pack have one
     # sheet each), so they are listed to say so: they draw the base species' sprite.
     (854, "antique", None, None),  # SINISTEA_ANTIQUE
