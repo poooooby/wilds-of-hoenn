@@ -205,6 +205,30 @@ FORM_ART = [
     (421, "sunshine", '0001', None),  # CHERRIM_SUNSHINE
     (648, "pirouette", '0001', "MELOETTA_1.png"),  # MELOETTA_PIROUETTE
     (658, "ash", '0001', None),  # GRENINJA_ASH (SpriteCollab: portrait only)
+    # Cloaks, seasons and trims (National Dex Gen 3's Burmy, Deerling / Sawsbuck and Furfrou forms).
+    # SpriteCollab folders by tracker.json subgroup name (Burmy Sand / Trash; Summer / Autumn /
+    # Winter; of Furfrou's trims only Kabuki has Walk / Idle art, Heart / Debutante / Matron a
+    # portrait, the rest nothing). HGSS: the Wilds raw grids for Burmy (1 Sandy, 2 Trash) and the
+    # seasons (1 Summer, 2 Autumn, 3 Winter; no suffix is Spring), which have no Furfrou trims, so
+    # those are the Gen 9 pack's FURFROU_1-9 (Heart, Star, Diamond, Debutante, Matron, Dandy,
+    # La Reine, Kabuki, Pharaoh); all checked by eye.
+    (412, "sandy", '0001', 1),  # BURMY_SANDY
+    (412, "trash", '0002', 2),  # BURMY_TRASH
+    (585, "summer", '0001', 1),  # DEERLING_SUMMER
+    (585, "autumn", '0002', 2),  # DEERLING_AUTUMN
+    (585, "winter", '0003', 3),  # DEERLING_WINTER
+    (586, "summer", '0001', 1),  # SAWSBUCK_SUMMER
+    (586, "autumn", '0002', 2),  # SAWSBUCK_AUTUMN
+    (586, "winter", '0003', 3),  # SAWSBUCK_WINTER
+    (676, "heart", '0001', "FURFROU_1.png"),  # FURFROU_HEART (SpriteCollab: portrait only)
+    (676, "star", None, "FURFROU_2.png"),  # FURFROU_STAR
+    (676, "diamond", None, "FURFROU_3.png"),  # FURFROU_DIAMOND
+    (676, "debutante", '0004', "FURFROU_4.png"),  # FURFROU_DEBUTANTE (SpriteCollab: portrait only)
+    (676, "matron", '0005', "FURFROU_5.png"),  # FURFROU_MATRON (SpriteCollab: portrait only)
+    (676, "dandy", None, "FURFROU_6.png"),  # FURFROU_DANDY
+    (676, "la_reine", None, "FURFROU_7.png"),  # FURFROU_LA_REINE
+    (676, "kabuki", '0008', "FURFROU_8.png"),  # FURFROU_KABUKI
+    (676, "pharaoh", None, "FURFROU_9.png"),  # FURFROU_PHARAOH
     # No source draws these apart from the base (SpriteCollab and the Gen 9 pack have one
     # sheet each), so they are listed to say so: they draw the base species' sprite.
     (854, "antique", None, None),  # SINISTEA_ANTIQUE
