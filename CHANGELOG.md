@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The PMDCollab style's art that comes from the original Mystery Dungeon games (about 500
+  Pokémon's animations and many of their portrait faces) is no longer in the download. Import
+  your own **Pokémon Mystery Dungeon: Explorers of Sky** ROM, USA or Europe (the launcher's mod
+  list: Vivid Worlds > Imported files; each piece Vivid Worlds uses is checked, not the whole
+  file, and any that differs is left out) and Vivid Worlds rebuilds that art from it in the background
+  the first time it runs (a few seconds); once it is done, every sprite on screen switches
+  over by itself. The download is about 27 MB (was about 40). Without the
+  import, those Pokémon use their HGSS / PokeMMO art and those portrait faces are not shown.
+  Art drawn by the PMDCollab community still comes with the mod. A progress bar in the top
+  right corner shows the rebuild. Playing the PMDCollab style without the import, a message
+  says so once, with the choice to keep the PMD style or switch to HGSS / PokeMMO sprites.
+  An imported file that is encrypted, or is not an Explorers of Sky ROM (another game, a
+  `.zip`), gets its own message saying so, once per file.
+- Shiny versions of that art are recoloured from the normal sprite, so a few shinies' details
+  can differ slightly from PMDCollab's hand-touched ones.
+
 ## 2.1.3 (2026-11-30)
 
 ### Changed

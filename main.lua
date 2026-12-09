@@ -58,6 +58,9 @@ return function(mod)
   local FlyMount = V.require("fly_mount")
   local EnginePatch = V.require("engine_patch")
   local SpriteAtlas = V.require("sprite_atlas")
+  local PmdRip = V.require("pmd_rip")
+  local PmdRipHud = V.require("pmd_rip_hud")
+  local PmdNotice = V.require("pmd_notice")
   local SpawnFilters = V.require("spawn_filters")
   local OptionsPage = V.require("options_page")
   local SpawnManager = V.require("spawn_manager")
@@ -175,6 +178,50 @@ return function(mod)
   local companion = Companion.new(mod)
   local partyRoles = PartyRoles.new(companion)
   local followerAdapter = FollowerAdapter.new(mod, companion)
+  -- the official PMD art (rebuilt from the player's Explorers of Sky ROM, lib/pmd_rip.lua):
+  -- hidden until its cache is complete, then every sprite on the field is rebuilt with it
+  if Config.hasPmdArt(mod) then
+    local SpriteSource = V.require("sprite_source")
+    PmdRip.init(mod, SpriteSource.pmdIndex(mod), SpriteSource.portraitIndex(mod),
+      Config.spriteStyle(mod) == "pmd")
+    mod.log:info("[wilds_of_hoenn] official PMD art: %s", PmdRip.status())
+    PmdRip.onReady(function()
+      spawnManager:refreshSpriteStyle()
+      followerAdapter:refreshArt()
+      skyFlyers:clear()
+      waterLife:clear()
+      localScenes:clear()
+    end)
+  end
+  -- "off" | "building" | "ready" | why it cannot build (read only; for other mods and test drivers)
+  mod.exports.officialPmdArt = function() return PmdRip.status() end
+  local pmdNotice
+  if PmdRip.active() then
+    -- the rebuild's progress bar, top right over the game on every screen (the title too: the
+    -- jobs are polled from here as well, so it moves before the field runs)
+    local ripHud = PmdRipHud.new()
+    mod.hooks:wrap("render.hud", function(next, game, viewport)
+      next(game, viewport)
+      PmdRip.tick()
+      pcall(ripHud.draw, ripHud, viewport, ripHud:shown(PmdRip.progress(), PmdRip.ready()))
+    end)
+    -- on the PMD style, when the Explorers of Sky import is missing (once per install), encrypted
+    -- or not that game (once per imported file): what to import, or switch to HGSS / PokeMMO
+    pmdNotice = PmdNotice.new(mod, {
+      reason = function()
+        if Config.spriteStyle(mod) ~= "pmd" then return nil end
+        return PmdRip.problem()
+      end,
+      identity = function() return PmdRip.identity(mod) end,
+      free = function()
+        return EnginePatch.gameFree() and not EnginePatch.uiBusy() and not EnginePatch.isMessageOpen()
+      end,
+      toHgss = function()
+        EnginePatch.setModOption(EnginePatch.currentGame(), mod.id, "sprite_style", "pokemmo")
+      end,
+    })
+    mod.exports.pmdNotice = pmdNotice
+  end
   -- what a levelled-up companion is waiting for ("New move ready!" / "Ready to evolve!")
   local levelReady = LevelReady.new(mod, {
     movesLearnedAt = EnginePatch.movesLearnedAt, knowsMove = EnginePatch.knowsMove,
@@ -393,6 +440,8 @@ return function(mod)
     followerTick = function(game)
       HdField.beginFrame()
       ActorRenderer.newFrame() -- (a fresh sprite-loading window: one shard decode)
+      PmdRip.tick()
+      if pmdNotice then pmdNotice:tick() end
       spritePrefetch:tick()
       SignatureFx.tick()
       Config.tickOptions()
@@ -572,6 +621,7 @@ return function(mod)
     elseif ev.key == "species_sizes" then
       HdField.setSpeciesSizes(ev.value)
     elseif ev.key == "sprite_style" then
+      if Config.spriteStyle(mod) == "pmd" then PmdRip.start() end -- (once, when the art is missing)
       -- Re-point every already-spawned entity's renderer immediately,
       -- rather than waiting for the next map transition.
       spawnManager:refreshSpriteStyle()

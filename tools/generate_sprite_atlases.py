@@ -66,6 +66,22 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN = "assets/wilds_generated"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pmd_release  # noqa: E402
+
+# The official PMD art a release must not carry (tools/pmd_release.py): those sheets are left
+# out, official portrait columns are packed blank. Filled in by main().
+OFFICIAL: set[str] = set()
+BLANK: dict[str, list[int]] = {}
+
+
+def open_source(d: str, name: str, blank: list[int] | None = None) -> Image.Image:
+    """A source sheet as the atlas keeps it (RGBA; official portrait columns cleared)."""
+    with Image.open(ROOT / d / name) as im:
+        img = im.convert("RGBA")
+    if blank is None:
+        blank = BLANK.get(f"{d}/{name}")
+    return pmd_release.blanked(img, blank) if blank else img
 
 # family -> list of directory globs (repo-relative). Only top-level PNGs
 # of each directory are packed.
@@ -124,6 +140,8 @@ def collect(dirs: list[str]):
     items = []
     for d in dirs:
         for f in sorted((ROOT / d).glob("*.png"), key=lambda p: natural_key(p.name)):
+            if f"{d}/{f.name}" in OFFICIAL:
+                continue  # official art: never shipped
             with Image.open(f) as im:
                 w, h = im.size
             items.append((d, f.name, w, h))
@@ -172,8 +190,7 @@ def build_family(name: str, dirs: list[str], out_dir: Path, max_px: int) -> dict
         width, height, placed = pack_shard(group)
         atlas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         for d, fname, x, y, w, h in placed:
-            with Image.open(ROOT / d / fname) as im:
-                atlas.paste(im.convert("RGBA"), (x, y))
+            atlas.paste(open_source(d, fname), (x, y))
             index["dirs"][d][fname] = [n, x, y, w, h]
         rel = f"assets/atlas/{name}_{n}.png"
         atlas.save(out_dir / f"{name}_{n}.png", "PNG", optimize=True)
@@ -211,15 +228,15 @@ def colour_groups(items):
     return groups
 
 
-def number_group(d: str, names: list[str]):
+def number_group(d: str, names: list[str], blanks=None):
     """(index bytes, [colour row per member]) or None when it needs > 256 numbers.
     At most two members (a normal + shiny pair; see colour_groups).
     Numbers are given by how often a pair occurs (most common = 0), which keeps the
     greyscale image as compressible as possible."""
     cols = []
-    for n in names:
-        with Image.open(ROOT / d / n) as im:
-            cols.append(np.frombuffer(im.convert("RGBA").tobytes(), dtype="<u4"))
+    for i, n in enumerate(names):
+        img = open_source(d, n, (blanks or [None] * len(names))[i] or [])
+        cols.append(np.frombuffer(img.tobytes(), dtype="<u4"))
     # one 64-bit key per pixel = its colour in each member (normal low, shiny high); a 1-D
     # unique is far faster than np.unique(axis=0) on rows
     key = cols[0].astype(np.uint64)
@@ -289,11 +306,13 @@ def build_family_indexed(name: str, dirs: list[str], out_dir: Path, max_px: int)
     # numbering reads every PNG: spread it over JOBS worker processes (results come back in
     # order), each at below-normal priority
     with ProcessPoolExecutor(max_workers=JOBS, initializer=lower_priority) as pool:
-        results = list(pool.map(_number_group_args, [(d, names) for d, names, _, _ in groups], chunksize=8))
+        results = list(pool.map(_number_group_args,
+                                [(d, names, [BLANK.get(f"{d}/{n}") for n in names]) for d, names, _, _ in groups],
+                                chunksize=8))
     for (d, names, w, h), got in zip(groups, results):
         if got is None and len(names) > 1:
             for n in names:  # the pair together needs too many: try each alone
-                alone = number_group(d, [n])
+                alone = number_group(d, [n], [BLANK.get(f"{d}/{n}")])
                 if alone:
                     numbered.append((d, [n], w, h, *alone))
                 else:
@@ -330,8 +349,7 @@ def build_family_indexed(name: str, dirs: list[str], out_dir: Path, max_px: int)
         width, height, placed = pack_shard(group)
         atlas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         for d, fname, x, y, w, h in placed:
-            with Image.open(ROOT / d / fname) as im:
-                atlas.paste(im.convert("RGBA"), (x, y))
+            atlas.paste(open_source(d, fname), (x, y))
             index["dirs"][d][fname] = [n, x, y, w, h]
         atlas.save(out_dir / f"{name}_{n}.png", "PNG", optimize=True)
         index["shards"].append({"file": f"assets/atlas/{name}_{n}.png", "w": width, "h": height, "mode": "rgba"})
@@ -370,6 +388,12 @@ def main() -> int:
     if unknown:
         print(f"unknown families: {unknown}; known: {sorted(FAMILIES)}", file=sys.stderr)
         return 2
+
+    OFFICIAL.update(pmd_release.official_files())
+    BLANK.update(pmd_release.blank_columns())
+    if OFFICIAL or BLANK:
+        print(f"official PMD art left out: {len(OFFICIAL)} sheets, "
+              f"{sum(len(c) for c in BLANK.values()) // 2} portrait columns blanked")
 
     out_dir = ROOT / args.out
     if out_dir.exists():

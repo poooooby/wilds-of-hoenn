@@ -91,6 +91,10 @@ eq(fa.renderer.dex, 252, "renderer uses the party lead's NATIONAL dex, not the i
 local same = npc.sprite
 fa:tick()
 check(npc.sprite == same, "same lead species -> renderer is not rebuilt")
+fa:refreshArt() -- the art behind the style changed (the official PMD art arrived)
+fa:tick()
+check(npc.sprite ~= same and fa.renderer.dex == 252, "refreshArt: the same lead rebuilt on the next tick")
+same = npc.sprite
 
 -- ------- a lead species change rebuilds the renderer
 fakeEngine.leadPartySpecies = function() return 1 end

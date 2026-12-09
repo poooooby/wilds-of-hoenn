@@ -27,6 +27,7 @@
 local V = ...
 local SpriteSource = V.require("sprite_source")
 local SpriteAtlas = V.require("sprite_atlas")
+local PmdRip = V.require("pmd_rip")
 local Config = V.require("config")
 local RecallMath = V.require("recall_math")
 local HdField = V.require("hd_field")
@@ -199,8 +200,13 @@ local function clock()
   return os.clock()
 end
 
+-- new sheets decoded so far: atlas shards + official PMD sheets rebuilt from the ROM's cache
+local function decodeCount()
+  return SpriteAtlas.decodeCount() + PmdRip.decodeCount()
+end
+
 local function startWindow(now)
-  local fresh = SpriteAtlas.decodeCount()
+  local fresh = decodeCount()
   loadWin.quiet = fresh == loadWin.decodes0 and not loadWin.deferred
   loadWin.at, loadWin.spent, loadWin.decodes0, loadWin.deferred = now, 0, fresh, false
 end
@@ -230,8 +236,10 @@ local function decodeWaits(mod, path, pixels, quietly)
   if not mod then return false end
   local now = clock()
   if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
-  if SpriteAtlas.decodeCount() == loadWin.decodes0 then return false end
-  if not (SpriteAtlas.only() and SpriteAtlas.needsDecode(path, pixels)) then return false end
+  if decodeCount() == loadWin.decodes0 then return false end
+  if not ((SpriteAtlas.only() and SpriteAtlas.needsDecode(path, pixels)) or PmdRip.needsDecode(path)) then
+    return false
+  end
   if not quietly then loadWin.deferred = true end
   return true
 end
@@ -243,22 +251,28 @@ local function loadImage(mod, path)
   local t0 = clock()
   if t0 - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(t0) end
   local img
+  -- official PMD art comes from the player's ROM (lib/pmd_rip.lua), never a shipped file
+  local ripped = mod and PmdRip.serves(path)
+  if ripped then
+    local ok, loaded = pcall(PmdRip.image, mod, path)
+    if ok then img = loaded end
+  end
   -- a release ZIP has no per-file sheets: the atlas first (two failing file loads
   -- per new sheet otherwise, each building an error string)
-  local atlased = mod and SpriteAtlas.only() and SpriteAtlas.has(path)
+  local atlased = not ripped and mod and SpriteAtlas.only() and SpriteAtlas.has(path)
   if atlased then
     local ok, loaded = pcall(SpriteAtlas.image, mod, path)
     if ok then img = loaded end
   end
-  if not img and mod and mod.assets and type(mod.assets.image) == "function" then
+  if not img and not ripped and mod and mod.assets and type(mod.assets.image) == "function" then
     local ok, loaded = pcall(mod.assets.image, mod, path)
     if ok then img = loaded end
   end
-  if not img and love and love.graphics and love.graphics.newImage then
+  if not img and not ripped and love and love.graphics and love.graphics.newImage then
     local ok, loaded = pcall(love.graphics.newImage, path)
     if ok then img = loaded end
   end
-  if not img and mod and SpriteAtlas.installed() and not atlased then
+  if not img and not ripped and mod and SpriteAtlas.installed() and not atlased then
     local ok, loaded = pcall(SpriteAtlas.image, mod, path)
     if ok then img = loaded end
   end
@@ -425,6 +439,10 @@ end
 function ActorRenderer.sheetData(mod, path)
   if not (love and love.image and love.image.newImageData) then return nil end
   if decodeWaits(mod, path, true) then return nil, "later" end
+  if mod and PmdRip.serves(path) then
+    local okR, r = pcall(PmdRip.imageData, mod, path)
+    return okR and r or nil
+  end
   if mod and SpriteAtlas.only() and SpriteAtlas.has(path) then
     local okA, a = pcall(SpriteAtlas.sheetData, mod, path)
     if okA and a then return a end

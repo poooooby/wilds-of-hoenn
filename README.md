@@ -78,7 +78,8 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
 - 👻 **Local scenes:** a few special places have their own moments, in Lavender Town, Petalburg
   Woods and Fortree City.
 - 🎨 **Two sprite styles:** HGSS / PokeMMO art or animated PMDCollab sprites, with alternate and
-  regional forms.
+  regional forms. For the full PMD look, import your own *Pokémon Mystery Dungeon: Explorers of
+  Sky* (see Installation).
 - 🦅 **Fly on your own Pokémon** (turn on **Fly Mount**): when you use Fly, the Pokémon that knows it carries you off
   and sets you down at the other end, in place of the plain black bird (Pidgeot steps in if
   nobody in your party knows Fly).
@@ -119,9 +120,20 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 ## 💾 Installation
 
 1. Download the latest ZIP from [Releases](https://github.com/poooooby/wilds-of-hoenn/releases)
-   (about 40 MB, both sprite styles).
+   (about 27 MB, both sprite styles).
 2. Import it with the Gen1Recomp Mod Manager, or drop it in your mods folder.
 3. Enable **Vivid Worlds**.
+4. *Optional, for the PMDCollab style:* in the launcher's mod list, select Vivid Worlds, open
+   **Imported files** and **Choose file**: your own **Pokémon Mystery Dungeon: Explorers of Sky**
+   ROM (`.nds`, USA or Europe: Vivid Worlds checks each piece it uses rather than the whole
+   file, and leaves out any that differ). About 500 Pokémon's PMD sprites and many portrait faces come from the
+   original Mystery Dungeon games, so they are not in the download: Vivid Worlds rebuilds them
+   from your ROM in the background the first time you play (a few seconds, with a progress bar
+   in the top right corner), and every sprite on screen switches over by itself. Without it,
+   those Pokémon use their HGSS / PokeMMO art and those portraits are not shown; the first time
+   you play without it, a message explains this and offers to switch to HGSS / PokeMMO sprites.
+   If the file you imported is encrypted, or is not an Explorers of Sky ROM at all (another
+   game, a `.zip`), a message says which, so you know what to import instead.
 
 ## 🔗 Works With
 
@@ -159,6 +171,8 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   ([full credits](THIRD_PARTY_NOTICES.md)).
 - **PMDCollab sprites and portraits:** [PMDCollab/SpriteCollab](https://github.com/PMDCollab/SpriteCollab),
   **CC BY-NC 4.0** (non-commercial). Per-species artists are in `assets/pmd/CREDITS.txt`.
+- **Art from the original Mystery Dungeon games:** © Spike Chunsoft / Nintendo / The Pokémon
+  Company. Never included: it is rebuilt on your machine from your own Explorers of Sky ROM.
 - **Zygarde 100% overworld sprite:** [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion)
   (Liamjd14, kittenchilly).
 - **The community:** many features began as player suggestions on Discord. See

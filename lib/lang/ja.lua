@@ -196,6 +196,17 @@ return {
   ["{name} ignores you.\nIt needs some time alone."] = "{name}は しらんぷりだ\nしばらく ひとりに させよう",
 
   -- the trainer call-outs (one "|" break each, %s = the partner's name)
+  -- the official PMD art (lib/pmd_rip_hud.lua, lib/pmd_notice.lua)
+  ["PMD sprites"] = "PMDスプライト",
+  ["Vivid Worlds: some PMD sprites now\nneed your own Explorers of Sky ROM."] = "PMDスプライトの いちぶに\nExplorers of Skyの ROMが ひつようです。",
+  ["Import it in the launcher: select\nVivid Worlds, then Imported files."] = "ランチャーで Vivid Worldsを えらび\nImported filesから インポートしてね。",
+  ["Until then, those POKéMON use HGSS\nart. Switch to HGSS sprites only?"] = "それまで その ポケモンは HGSSの えです。\nHGSSスプライトだけに しますか？",
+  ["Vivid Worlds: the ROM you imported\nis encrypted and cannot be read."] = "インポートした ROMは あんごうか\nされていて よみこめません。",
+  ["PMD sprites need a decrypted .nds:\nreplace it under Imported files."] = "ふくごうした .ndsを Imported files\nで いれなおしてね。",
+  ["Vivid Worlds: the file you imported\nis not an Explorers of Sky ROM."] = "インポートした ファイルは\nExplorers of Skyの ROMでは ありません。",
+  ["Import a USA or European .nds copy\nunder Imported files (not a .zip)."] = "USAか ヨーロッパの .ndsを Imported\nfilesに いれてね。.zipは だめです。",
+  ["notice|KEEP PMD"] = "PMDの まま",
+  ["notice|HGSS ONLY"] = "HGSSだけ",
   ["list:send"] = {
     "いけっ！|%s！", "たのんだぞ|%s！", "ちからを|みせてやれ！", "いってこい|%s！",
     "ゆけっ！|%s！", "でばんだ|%s！", "がんばれ|%s！", "まかせたぞ|%s！",

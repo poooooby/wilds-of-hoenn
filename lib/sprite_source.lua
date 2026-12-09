@@ -288,6 +288,9 @@ local function portraitIndex(mod)
   return index or nil
 end
 
+--- The decoded portraits.json (nil without one).
+function SpriteSource.portraitIndex(mod) return portraitIndex(mod) end
+
 --- { emotions = {...}, shiny = bool, size = 40 } for a national dex number,
 --- or nil when it has no portrait art.
 function SpriteSource.portraitInfo(mod, dex)

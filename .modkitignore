@@ -72,7 +72,10 @@ tests/partner_fx_unit_test.lua
 tests/party_roles_unit_test.lua
 tests/perch_spots_unit_test.lua
 tests/pixel_shapes_unit_test.lua
+tests/pmd_notice_unit_test.lua
 tests/pmd_renderer_unit_test.lua
+tests/pmd_rip_hud_unit_test.lua
+tests/pmd_rip_unit_test.lua
 tests/pmd_water_unit_test.lua
 tests/popup_text_unit_test.lua
 tests/portrait_ui_unit_test.lua
@@ -102,7 +105,9 @@ tests/wild_reactions_unit_test.lua
 
 # bake / validation / asset tools
 tools/check_modkitignore.py
+tools/check_pmd_rip.py
 tools/copy_wilds_assets.py
+tools/eos_rom.py
 tools/form_art_map.py
 tools/generate_fly_seats.py
 tools/generate_pmd_scale.py
@@ -110,6 +115,11 @@ tools/generate_pmd_sprites.py
 tools/generate_pmd_water.py
 tools/generate_sprite_atlases.py
 tools/generate_true_size_18frame.py
+tools/pmd_official.py
+tools/pmd_release.py
+tools/pmd_rip.py
+tools/pmd_rip_fingerprints.py
+tools/pmd_rip_map.json
 tools/stress_bake.py
 tools/validate_option_labels.py
 tools/validate_pmd_sprites.py
@@ -175,6 +185,8 @@ dist/vivid-worlds-v2.1.1-hgss-pmd.zip
 dist/vivid-worlds-v2.1.1.zip
 dist/vivid-worlds-v2.1.2-hgss-pmd.zip
 dist/vivid-worlds-v2.1.2.zip
+dist/vivid-worlds-v2.1.3-hgss-pmd.zip
+dist/vivid-worlds-v2.1.3.zip
 dist/wilds-of-hoenn-v1.10.0-hgss-pmd.zip
 dist/wilds-of-hoenn-v1.10.0-hgss.zip
 dist/wilds-of-hoenn-v1.10.1-hgss-pmd.zip
