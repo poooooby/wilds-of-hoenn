@@ -5,9 +5,15 @@ sheet never ships in the release: the player's own Explorers of Sky import suppl
 (lib/pmd_import.lua). Community-made sheets ship as before.
 
 Rule (the user, 2026-12-09): an animation (sprite folder) or emotion (portrait folder) is
-official when ANY line of that folder's credits.txt naming it is credited CHUNSOFT -- a
-community edit of an official sheet is still drawn from it. A shiny folder's sheets follow
-their normal sheet (a shiny is a recolour of the same pixels).
+official when ANY line of that folder's credits.txt naming it is credited CHUNSOFT. A shiny
+folder's sheets follow their normal sheet (a shiny is a recolour of the same pixels).
+
+COMMUNITY EDITS (the user, 2026-12-09: "keep the edited ones, those are community sprites"):
+an official name whose LATEST credit line is a community artist (`community_edits`) AND whose
+SpriteCollab art differs from the ROM's (`same_art`, decided by the bake) is community art:
+SpriteCollab's sheet / face ships, shiny included, as before the import. Today: Mareep's
+Walk / Idle / Hurt, and 8 portrait faces. One the community edited that still equals the ROM
+(or that CHUNSOFT re-credited later) comes from the ROM.
 
     python3 tools/pmd_official.py [--src ../SpriteCollab]   # summary
 """
@@ -33,6 +39,39 @@ def credited_names(credits: Path, author: str = OFFICIAL_AUTHOR) -> set[str]:
             continue
         names.update(n.strip() for n in cols[4].split(",") if n.strip())
     return names
+
+
+def community_edits(folder: Path, author: str = OFFICIAL_AUTHOR) -> set[str]:
+    """Official names (credited `author` somewhere) whose latest credit line is someone else's."""
+    credits = folder / "credits.txt"
+    if not credits.is_file():
+        return set()
+    latest: dict[str, tuple[str, str]] = {}
+    official: set[str] = set()
+    for line in credits.read_text(encoding="utf-8", errors="replace").splitlines():
+        cols = line.split("\t")
+        if len(cols) < 5:
+            continue
+        when, who = cols[0].strip(), cols[1].strip()
+        for n in (x.strip() for x in cols[4].split(",")):
+            if not n:
+                continue
+            if who == author:
+                official.add(n)
+            if n not in latest or when >= latest[n][0]:
+                latest[n] = (when, who)
+    return {n for n in official if latest[n][1] != author}
+
+
+def same_art(a, b) -> bool:
+    """Two RGBA images with the same visible pixels (transparent ones' colour ignored)."""
+    import numpy as np
+    if a is None or b is None or a.size != b.size:
+        return False
+    x, y = np.asarray(a.convert("RGBA")).copy(), np.asarray(b.convert("RGBA")).copy()
+    x[x[..., 3] == 0] = 0
+    y[y[..., 3] == 0] = 0
+    return bool((x == y).all())
 
 
 def official_anims(folder: Path) -> set[str]:

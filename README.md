@@ -137,7 +137,9 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 
 ## 🔗 Works With
 
-- [WoobleDex](https://github.com/poooooby/national_dex_gen3): wild Pokémon up to #1025.
+- [WoobleDex](https://github.com/poooooby/national_dex_gen3): wild Pokémon up to #1025, and your
+  partner shows the form it is in: Arceus's and Silvally's types, Genesect's Drives, Burmy's cloak,
+  Deerling's and Sawsbuck's season, Furfrou's trim and more.
 - [WoobleSpritePack](https://github.com/poooooby/g9-battle-sprites-gen3): battle sprites for the new species.
 - [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.

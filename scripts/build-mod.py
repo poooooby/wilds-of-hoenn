@@ -62,7 +62,7 @@ RAW_SPRITE_DIRS = [
 # PMDCollab sheets (tools/generate_pmd_sprites.py): OPTIONAL -- a checkout
 # without SpriteCollab simply has no PMDCollab style. Same treatment as
 # RAW_SPRITE_DIRS in atlas mode (packed into assets/atlas/, per-file copies
-# left out), but never required. assets/pmd/index.json, portraits.json and
+# left out), but never required. assets/pmd/index.json, portraits.json, shinyfix.bin and
 # CREDITS.txt always ship as they are.
 OPTIONAL_RAW_SPRITE_DIRS = [
     "assets/pmd/walk",

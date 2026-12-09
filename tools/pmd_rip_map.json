@@ -10491,6 +10491,54 @@
   },
   "sprite": 327
  },
+ "412-sandy": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    447,
+    0
+   ]
+  },
+  "sprite": 326
+ },
+ "412-trash": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    449,
+    0
+   ]
+  },
+  "sprite": 328
+ },
  "413": {
   "anims": {
    "Attack": 1,
@@ -10780,6 +10828,30 @@
    ]
   },
   "sprite": 337
+ },
+ "421-sunshine": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    461,
+    0
+   ]
+  },
+  "sprite": 338
  },
  "422": {
   "anims": {

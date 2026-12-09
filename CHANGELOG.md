@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- With WoobleDex, your partner shows the form it changes into, in both sprite styles: Arceus's
+  17 Plate types, Silvally's 17 Memory types, Keldeo's Resolute Form, Genesect's four Drives,
+  Burmy's Sandy and Trash Cloaks, Deerling's and Sawsbuck's seasons and Furfrou's nine trims
+  (in the PMDCollab style, Resolute Keldeo and every trim but Kabuki use their HGSS / PokeMMO
+  art). It changes over the moment its form does.
+
 ### Changed
 
 - The PMDCollab style's art that comes from the original Mystery Dungeon games (about 500
@@ -12,13 +20,14 @@
   the first time it runs (a few seconds); once it is done, every sprite on screen switches
   over by itself. The download is about 27 MB (was about 40). Without the
   import, those Pokémon use their HGSS / PokeMMO art and those portrait faces are not shown.
-  Art drawn by the PMDCollab community still comes with the mod. A progress bar in the top
+  Art drawn by the PMDCollab community still comes with the mod, including community
+  redraws of original sprites and faces. A progress bar in the top
   right corner shows the rebuild. Playing the PMDCollab style without the import, a message
   says so once, with the choice to keep the PMD style or switch to HGSS / PokeMMO sprites.
   An imported file that is encrypted, or is not an Explorers of Sky ROM (another game, a
   `.zip`), gets its own message saying so, once per file.
-- Shiny versions of that art are recoloured from the normal sprite, so a few shinies' details
-  can differ slightly from PMDCollab's hand-touched ones.
+- Shiny versions of that art are rebuilt in PMDCollab's shiny colours, the community's
+  hand-touched details included, so they look just as before.
 
 ## 2.1.3 (2026-11-30)
 

@@ -120,6 +120,7 @@ tools/pmd_release.py
 tools/pmd_rip.py
 tools/pmd_rip_fingerprints.py
 tools/pmd_rip_map.json
+tools/pmd_shiny_fix.py
 tools/stress_bake.py
 tools/validate_option_labels.py
 tools/validate_pmd_sprites.py

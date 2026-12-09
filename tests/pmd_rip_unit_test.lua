@@ -232,6 +232,42 @@ do
   eq(shiny:sub(45, 48), string.char(232, 232, 248, 255), "decodeSheet: foam keeps its colour")
   check(PmdRip.decodeSheet("nope") == nil, "decodeSheet: not a sheet file -> nil")
   check(PmdRip.decodeSheet(file:sub(1, #file - 1)) == nil, "decodeSheet: a cut file -> nil")
+
+  -- shiny touch-ups: bytes written by tools/pmd_shiny_fix.py (walk/7: pixels 0, 2, 3, 7, 8,
+  -- 11; idle/7: pixel 300)
+  local bin = "\80\83\70\49\2\0\6\105\100\108\101\47\55\36\0\0\0\9\0\0\0\6\119\97\108\107\47\55\45\0\0\0"
+    .. "\31\0\0\0\1\0\1\2\3\172\2\1\0\5\0\5\5\5\7\7\7\8\8\8\6\6\6\1\1\1\0\1\0\1\2\1\2\3\2\3\3\2\1\4"
+  local tbl = PmdRip.parseFixTable(bin)
+  check(tbl and tbl["walk/7"] and tbl["idle/7"], "parseFixTable: both sheets")
+  check(PmdRip.parseFixTable("nope") == nil, "parseFixTable: not a fix file -> nil")
+  local idle = PmdRip.decodeFixes(bin, tbl["idle/7"][1], tbl["idle/7"][2])
+  eq(idle.n, 1, "decodeFixes: one pixel")
+  eq(idle.pos[1], 300, "decodeFixes: a two-byte gap")
+  eq(idle.col[1], string.char(1, 2, 3, 255), "decodeFixes: its colour")
+  local fix = PmdRip.decodeFixes(bin, tbl["walk/7"][1], tbl["walk/7"][2])
+  eq(table.concat(fix.pos, ","), "0,2,3,7,8,11", "decodeFixes: runs and gaps")
+  local _, _, fixed = PmdRip.decodeSheet(file, cmap, fix)
+  local function at(s, k) return s:sub(k * 4 + 1, k * 4 + 4) end
+  eq(at(fixed, 0), "\0\0\0\0", "fix: never paints a blank pixel")
+  eq(at(fixed, 1), string.char(1, 2, 3, 255), "fix: other pixels keep the map's colour")
+  eq(at(fixed, 2), string.char(7, 7, 7, 255), "fix: a touched pixel (literal run)")
+  eq(at(fixed, 3), string.char(8, 8, 8, 255), "fix: the next one")
+  eq(at(fixed, 6), string.char(70, 80, 90, 255), "fix: before a touched pair")
+  eq(at(fixed, 7), string.char(6, 6, 6, 255), "fix: inside a run")
+  eq(at(fixed, 8), string.char(6, 6, 6, 255), "fix: inside a run, next")
+  eq(at(fixed, 9), string.char(70, 80, 90, 255), "fix: the run goes on")
+  eq(at(fixed, 11), string.char(232, 232, 248, 255), "fix: never paints the foam")
+  eq(#fixed, W * H * 4, "fix: size kept")
+  -- a long run split by touch-ups (first, middle pair, last pixel)
+  local long = {}
+  for k = 1, 20 do long[k] = 1 end
+  local runFile = Rip.sheetFile(long, 20, 1, palette, nil)
+  local c = string.char(9, 8, 7, 255)
+  local _, _, split = PmdRip.decodeSheet(runFile, nil, { pos = { 0, 5, 6, 19 }, col = { c, c, c, c }, n = 4 })
+  local o = string.char(10, 20, 30, 255)
+  eq(split, c .. o:rep(4) .. c .. c .. o:rep(12) .. c, "fix: a run split at its touch-ups")
+  local _, _, plain = PmdRip.decodeSheet(runFile)
+  eq(plain, o:rep(20), "fix: none -> the plain run")
 end
 
 do -- faces

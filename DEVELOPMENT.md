@@ -35,6 +35,14 @@ python3 tools/generate_true_size_18frame.py
 # them from the player's own imported ROM (manifest optional_imports "pmd_eos", the background
 # job jobs/pmd_rip.lua -> mod_cache, lib/pmd_rip.lua serves them). --no-rom = SpriteCollab only
 # (dev use: the result cannot be released).
+# COMMUNITY EDITS: an official name whose LATEST credit line is a community artist was redrawn
+# after the rip (Mareep's Walk / Idle / Hurt, a few faces). When its SpriteCollab art differs
+# from the ROM's (or the ROM has no such face) it is community art and ships as before, shiny
+# included (pmd_official.community_edits / same_art); identical art still comes from the ROM.
+# SHINY TOUCH-UPS: an official shiny = the ROM sheet through the colour maps plus
+# assets/pmd/shinyfix.bin (tools/pmd_shiny_fix.py): per sheet the pixels whose PMDCollab shiny
+# colour no one-to-one map can say (hand touch-ups), colours only, painted over the drawn art
+# as lib/pmd_rip.lua decodes it (its foam band too). Shipped; check_pmd_rip.py applies it.
 # ANY REGION: the import is `"verify": "mod"` (no whole-file MD5; USA C2SE and Europe C2SP read
 # the same bytes). A --rom bake also writes lib/pmd_rip_fingerprints.lua (CRC-32 + size of every
 # MONSTER pack entry and kaomado portrait record a recipe reads, from the USA ROM); the job checks

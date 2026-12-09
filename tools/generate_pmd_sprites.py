@@ -56,13 +56,15 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from form_art_map import FORM_ART, SHINY_DIR_OVERRIDE  # noqa: E402
-from pmd_official import official_anims, official_emotions  # noqa: E402
+from pmd_official import community_edits, official_anims, official_emotions, same_art  # noqa: E402
 from pmd_rip import load_map as load_rip_map  # noqa: E402
+import pmd_shiny_fix  # noqa: E402
 DEFAULT_SRC = ROOT.parent / "SpriteCollab"
 DEFAULT_OUT = ROOT / "assets" / "pmd"
 
@@ -419,9 +421,14 @@ def bake_anim(src_dir: Path, shiny_dir: Path | None, anim_name: str, meta: dict,
             shiny = None
     shiny_map = None
     if rip is not None:
-        # the shiny = the ROM's frames in SpriteCollab's shiny colours (never its pixels)
+        # the shiny = the ROM's frames in SpriteCollab's shiny colours (never its pixels):
+        # a colour map plus the community's touch-ups (shiny_maps -> shinyfix.bin)
         shiny_map = colour_map(sheet, shiny) if shiny is not None else None
-        shiny = apply_colour_map(sheet, shiny_map) if shiny_map else None
+        if shiny_map:
+            sc_normal = eight_rows(load_sheet(src_dir, source, "Anim"), fh)
+            shiny = community_shiny(sheet, sc_normal, shiny, shiny_map)
+        else:
+            shiny = None
         shadow = eight_rows(rom_shadow, fh)
     else:
         shadow = eight_rows(load_sheet(src_dir, source, "Shadow"), fh)
@@ -509,6 +516,30 @@ def apply_colour_map(sheet: Image.Image, cmap: dict) -> Image.Image:
     return out
 
 
+def community_shiny(rom: Image.Image, sc_normal: Image.Image | None, sc_shiny: Image.Image,
+                    cmap: dict) -> Image.Image:
+    """The ROM sheet in PMDCollab's shiny colours: recoloured by `cmap`, then every pixel the
+    ROM draws where PMDCollab's normal sheet is the very same pixel and its shiny is drawn
+    takes that shiny's colour (its hand touch-ups). Only colours: the shape is the ROM's."""
+    out = np.array(apply_colour_map(rom, cmap))
+    if sc_normal is None or sc_normal.size != rom.size or sc_shiny.size != rom.size:
+        return Image.fromarray(out, "RGBA")
+    r, n, s = (np.array(i.convert("RGBA")) for i in (rom, sc_normal, sc_shiny))
+    take = (r[..., 3] > 0) & (s[..., 3] > 0) & (r == n).all(axis=2)
+    out[take, :3] = s[take, :3]
+    return Image.fromarray(out, "RGBA")
+
+
+def shiny_fixes(normal: Image.Image, shiny: Image.Image, cmap: dict) -> list:
+    """[(pixel index, rgb)] where `shiny` is not `normal` through `cmap` (drawn pixels)."""
+    want = np.array(shiny.convert("RGBA"))
+    got = np.array(apply_colour_map(normal, cmap))
+    diff = (got[..., 3] > 0) & (want[..., 3] > 0) & (got[..., :3] != want[..., :3]).any(axis=2)
+    ys, xs = np.nonzero(diff)
+    w = want.shape[1]
+    return [(int(y) * w + int(x), tuple(int(v) for v in want[y, x, :3])) for y, x in zip(ys, xs)]
+
+
 def map_list(cmap: dict, keep_same: bool = False) -> list:
     """A colour map as index.json keeps it: [r, g, b, r2, g2, b2, ...] (changed colours only,
     unless `keep_same`: an animation's exceptions must say "this one stays")."""
@@ -519,12 +550,13 @@ def map_list(cmap: dict, keep_same: bool = False) -> list:
     return out
 
 
-def shiny_maps(entry: dict, ripped: list) -> None:
+def shiny_maps(entry: dict, ripped: list, key: str | None = None, fixes: dict | None = None) -> None:
     """The shiny colours of a species' ROM-baked animations as the game rebuilds them: one
     species map (`entry["shinyMap"]`, the majority answer per colour) plus, on an animation
-    whose own shiny differs from it, that animation's exceptions (`rip.smap`). Every shiny
-    here is a per-colour recolour of its normal sheet (bake_anim / the recolorers), so
-    applying the maps to the normal sheet gives the baked shiny back exactly."""
+    whose own shiny differs from it, that animation's exceptions (`rip.smap`), plus the
+    pixels no map can say (PMDCollab's touch-ups, community_shiny) into `fixes`
+    ("<anim>/<key>" -> [(pixel, rgb)], tools/pmd_shiny_fix.py). Maps + fixes applied to the
+    normal sheet give the baked shiny back exactly."""
     per_anim, votes = {}, {}
     for anim, normal, shiny in ripped:
         if shiny is None:
@@ -541,6 +573,10 @@ def shiny_maps(entry: dict, ripped: list) -> None:
         diff = {n: sc for n, sc in m.items() if species.get(n, n) != sc}
         if diff:
             entry[anim]["rip"]["smap"] = map_list(diff, keep_same=True)
+    if fixes is not None and key is not None:
+        for anim, normal, shiny in ripped:
+            if shiny is not None:
+                fixes[f"{anim}/{key}"] = shiny_fixes(normal, shiny, {**species, **per_anim[anim]})
 
 
 # True size. The HGSS 18-frame bake (tools/generate_true_size_18frame.py) draws
@@ -890,7 +926,9 @@ def bake_portraits(src: Path, out: Path, dex: int, include_shiny: bool = False,
     species with official portraits (tools/pmd_rip.py): those columns come from the ROM
     (tools/eos_rom.py portrait) and the entry gets `rip = {b = <block>, e = [per column: a ROM
     emotion in block b, a {block, emotion} pair elsewhere, or -1 = not official]}`; an official
-    face the ROM does not have is left out.
+    face the ROM does not have is left out. rip[3] = the names whose latest credit is a community
+    artist's (pmd_official.community_edits): such a face that differs from the ROM's, or that the
+    ROM does not have, is community art and SpriteCollab's ships.
 
     Shiny portraits are skipped unless `include_shiny`: they are about half of
     all portrait art and a shiny Pokemon talking with its normal face is a
@@ -905,12 +943,19 @@ def bake_portraits(src: Path, out: Path, dex: int, include_shiny: bool = False,
         if not p.is_file():
             continue
         rom_e = rip[1].get(emotion, -1) if rip else -1
+        img = None
         if rom_e != -1:
             img = rip[0].portrait(rom_e[0], rom_e[1])
             if img is None:
                 continue
-        elif rip and emotion in rip[2]:
-            continue  # official, but not in the ROM: never shipped
+            if len(rip) > 3 and emotion in rip[3]:
+                own = Image.open(p).convert("RGBA")
+                if not same_art(img, own):
+                    # a community edit of an official face: community art (SpriteCollab's ships)
+                    print(f"  portrait {folder.name} {emotion}: community edit of the official face -> SpriteCollab's")
+                    img, rom_e = own, -1
+        elif rip and emotion in rip[2] and not (len(rip) > 3 and emotion in rip[3]):
+            continue  # official, but not in the ROM: never shipped (a community edit of it ships)
         else:
             img = Image.open(p).convert("RGBA")
         if img.size != (PORTRAIT_SIZE, PORTRAIT_SIZE):
@@ -1087,6 +1132,9 @@ def main() -> int:
             index["dex"] = json.loads(index_path.read_text(encoding="utf-8")).get("dex", {})
         except (OSError, ValueError):
             pass
+    # the shiny touch-ups of the official sheets (tools/pmd_shiny_fix.py); a partial bake
+    # keeps the other species'
+    fixes = pmd_shiny_fix.read(out / pmd_shiny_fix.FILE_NAME) if wanted is not None else {}
 
     rom, rip_map = None, {}
     if not args.rom and not args.no_rom:
@@ -1131,9 +1179,26 @@ def main() -> int:
         rinfo = rip_map.get(index_key(dex, key)) if rom is not None else None
         ripped: list = []  # (anim, normal, shiny) of every animation baked from the ROM
 
+        edits = community_edits(folder) if rinfo else set()
+        edited: dict[str, bool] = {}
+
         def rip_of(meta):
             got = rinfo and rinfo["anims"].get(meta["source"]) if meta else None
-            return (rom, rinfo["sprite"], got) if got is not None else None
+            if got is None:
+                return None
+            source = meta["source"]
+            if source in edits:
+                # a community edit of an official sheet: community art (SpriteCollab's ships)
+                # unless its pixels are still exactly the ROM's
+                if source not in edited:
+                    rom_raw = rom.group_sheet(rinfo["sprite"], got)
+                    edited[source] = not same_art(rom_raw[0] if rom_raw else None,
+                                                  load_sheet(folder, source, "Anim"))
+                    if edited[source]:
+                        print(f"  {key} {source}: community edit of the official sheet -> SpriteCollab's")
+                if edited[source]:
+                    return None
+            return (rom, rinfo["sprite"], got)
         for anim in ANIMS:
             meta = anims.get(anim.capitalize())
             if meta is None and anim == "walk" and anims.get("Idle"):
@@ -1241,8 +1306,11 @@ def main() -> int:
             index["dex"].pop(index_key(dex, key), None)
             stats["unusable"] += 1
             continue
+        ikey = index_key(dex, key)
+        for name in [n for n in fixes if n.split("/", 1)[1] == ikey]:
+            del fixes[name]  # this species' old fixes (a re-bake)
         if ripped:
-            shiny_maps(entry, ripped)
+            shiny_maps(entry, ripped, ikey, fixes)
         index["dex"][index_key(dex, key)] = entry
         line = credit_line(src, dex, names) if key == f"{dex:03d}" else None  # a form is credited with its base
         if line:
@@ -1254,6 +1322,11 @@ def main() -> int:
         index["ripVersion"] = rip_version({k: {a: v["rip"] for a, v in e.items() if isinstance(v, dict) and "rip" in v}
                                            for k, e in index["dex"].items()}, index["dex"])
     index_path.write_text(json.dumps(index, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    fixes = {n: v for n, v in fixes.items() if rom is not None and n.split("/", 1)[1] in index["dex"]}
+    pmd_shiny_fix.write(out / pmd_shiny_fix.FILE_NAME, fixes)
+    if fixes:
+        print(f"shiny touch-ups: {sum(len(v) for v in fixes.values() if v)} px over "
+              f"{sum(1 for v in fixes.values() if v)} sheets -> {pmd_shiny_fix.FILE_NAME}")
 
     # portraits: assets/pmd/portraits/<dex>-<normal|shiny>.png + portraits.json
     # (kept OUTSIDE the portraits/ dir: that dir is atlas-packed and left out
@@ -1283,7 +1356,7 @@ def main() -> int:
         prip = None
         if pinfo and pinfo.get("faces"):
             pfolder_official = official_emotions(folder)
-            prip = (rom, pinfo["faces"], pfolder_official)
+            prip = (rom, pinfo["faces"], pfolder_official, community_edits(folder))
         result = bake_portraits(src, out, dex, args.shiny_portraits, folder, prip)
         if result is None:
             pstats["none"] += 1

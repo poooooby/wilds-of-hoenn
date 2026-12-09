@@ -21,7 +21,8 @@
 -- Serving: lib/actor_renderer.lua loads a sheet through `image` / `imageData` when `serves`
 -- says so. A cache file is palette indices packed in runs (see jobs/pmd_rip.lua): the shiny
 -- sheet is the same file with its colours mapped (index.json `shinyMap` per species,
--- `rip.smap` per animation); a portrait sheet is the shipped one (official columns blank)
+-- `rip.smap` per animation) and PMDCollab's shiny touch-ups painted over it (FIXES, per
+-- sheet the pixels no colour map can say: tools/pmd_shiny_fix.py); a portrait sheet is the shipped one (official columns blank)
 -- with the ROM's faces pasted in.
 local V = ...
 local SpriteSource = V.require("sprite_source")
@@ -43,9 +44,11 @@ PmdRip.NO_IMPORT = "no Explorers of Sky import"
 -- what is wrong with an import (PmdRip.problem; lib/pmd_notice.lua tells the player)
 PmdRip.ENCRYPTED = "encrypted"
 PmdRip.INVALID = "invalid"
+PmdRip.FIXES = "assets/pmd/shinyfix.bin" -- the shiny touch-ups (shipped; may be absent)
 
 local byte, char, rep, concat = string.byte, string.char, string.rep, table.concat
 local floor = math.floor
+local HUGE = math.huge
 
 local state -- set by init: { mod, version, sheets = {[path] = spec}, ready, jobs, ... }
 
@@ -160,6 +163,79 @@ local function mapOf(list, into)
   return into
 end
 PmdRip._mapOf = mapOf
+
+-- ------------------------------------------------------------------ shiny touch-ups
+
+local function u16(s, i) return byte(s, i) + byte(s, i + 1) * 256 end
+local function u32(s, i) return u16(s, i) + u16(s, i + 2) * 65536 end
+local function leb(s, i)
+  local n, mul = 0, 1
+  while true do
+    local c = byte(s, i)
+    if not c then return nil, i end
+    i = i + 1
+    if c < 128 then return n + c * mul, i end
+    n, mul = n + (c - 128) * mul, mul * 128
+  end
+end
+
+--- The fix file's bytes -> { [name] = {offset, length} } (nil when not one).
+function PmdRip.parseFixTable(bytes)
+  if type(bytes) ~= "string" or bytes:sub(1, 4) ~= "PSF1" then return nil end
+  local out, i = {}, 7
+  for _ = 1, u16(bytes, 5) do
+    local n = byte(bytes, i)
+    if not n then return nil end
+    local name = bytes:sub(i + 1, i + n)
+    out[name] = { u32(bytes, i + 1 + n), u32(bytes, i + 5 + n) }
+    i = i + 1 + n + 8
+  end
+  return out
+end
+
+--- One sheet's touch-ups: { pos = {pixel index (0-based), ...} ascending, col = {rgba, ...} }.
+function PmdRip.decodeFixes(bytes, offset, length)
+  if type(bytes) ~= "string" then return nil end
+  local o, last = offset + 1, offset + length
+  local ncol = u16(bytes, o)
+  local wide = ncol > 256
+  local cols = {}
+  for k = 0, ncol - 1 do
+    local p = o + 2 + 3 * k
+    cols[k] = char(byte(bytes, p), byte(bytes, p + 1), byte(bytes, p + 2), 255)
+  end
+  local pos, col, n, at = {}, {}, 0, 0
+  local i = o + 2 + 3 * ncol
+  while i <= last do
+    local gap, run
+    gap, i = leb(bytes, i)
+    run, i = leb(bytes, i)
+    if not (gap and run) then return nil end
+    at = at + gap
+    for _ = 1, run do
+      local c
+      if wide then c, i = u16(bytes, i), i + 2 else c, i = byte(bytes, i), i + 1 end
+      n = n + 1
+      pos[n], col[n] = at, cols[c]
+      at = at + 1
+    end
+  end
+  return { pos = pos, col = col, n = n }
+end
+
+-- the touch-ups of "<anim>/<key>", or nil (the file is read once, on the first shiny)
+local function fixesFor(mod, anim, key)
+  if state.fixTable == nil then
+    local DataFile = V.require("data_file")
+    local bytes = DataFile.read(mod, PmdRip.FIXES)
+    state.fixBytes = bytes
+    state.fixTable = PmdRip.parseFixTable(bytes) or false
+  end
+  local at = state.fixTable and state.fixTable[anim .. "/" .. key]
+  if not at then return nil end
+  local ok, fx = pcall(PmdRip.decodeFixes, state.fixBytes, at[1], at[2])
+  return ok and fx or nil
+end
 
 -- ------------------------------------------------------------------ the sheets it serves
 
@@ -502,8 +578,10 @@ end
 
 -- ------------------------------------------------------------------ decoding
 
---- A cache sheet's bytes -> width, height, RGBA string (shiny colours through `cmap`).
-function PmdRip.decodeSheet(bytes, cmap)
+--- A cache sheet's bytes -> width, height, RGBA string (shiny colours through `cmap`, then
+--- `fix`'s pixels -- decodeFixes -- wherever the sheet draws its art: never a blank pixel nor
+--- a foam band's foam).
+function PmdRip.decodeSheet(bytes, cmap, fix)
   if type(bytes) ~= "string" or bytes:sub(1, 4) ~= "PMR1" then return nil end
   local w = byte(bytes, 5) + byte(bytes, 6) * 256
   local h = byte(bytes, 7) + byte(bytes, 8) * 256
@@ -523,19 +601,51 @@ function PmdRip.decodeSheet(bytes, cmap)
   local parts, n = {}, 0
   local i, last = o + 3 * ncol + 2, #bytes
   local total, want = 0, w * h
+  local fpos, fcol = fix and fix.pos, fix and fix.col
+  local fi, fnext = 1, fpos and fpos[1] or HUGE
   while i <= last and total < want do
     local c = byte(bytes, i)
     if c < 128 then
       if i + c + 1 > last then return nil end -- a cut file
+      local at = total
       for k = i + 1, i + c + 1 do
+        local idx = byte(bytes, k)
         n = n + 1
-        parts[n] = pal[byte(bytes, k)] or pal[0]
+        if at == fnext then
+          parts[n] = (idx ~= 0 and idx ~= foam) and fcol[fi] or pal[idx] or pal[0]
+          fi = fi + 1
+          fnext = fpos[fi] or HUGE
+        else
+          parts[n] = pal[idx] or pal[0]
+        end
+        at = at + 1
       end
       total, i = total + c + 1, i + c + 2
     else
       if i + 1 > last then return nil end
-      n = n + 1
-      parts[n] = rep(pal[byte(bytes, i + 1)] or pal[0], c - 126)
+      local idx = byte(bytes, i + 1)
+      local px = pal[idx] or pal[0]
+      local left, at = c - 126, total
+      while fnext < at do -- (fixes ascend: never) a stale one
+        fi = fi + 1
+        fnext = fpos[fi] or HUGE
+      end
+      while fnext < at + left do
+        local before = fnext - at
+        if before > 0 then
+          n = n + 1
+          parts[n] = rep(px, before)
+        end
+        n = n + 1
+        parts[n] = (idx ~= 0 and idx ~= foam) and fcol[fi] or px
+        fi = fi + 1
+        fnext = fpos[fi] or HUGE
+        left, at = left - before - 1, at + before + 1
+      end
+      if left > 0 then
+        n = n + 1
+        parts[n] = rep(px, left)
+      end
       total, i = total + c - 126, i + 2
     end
   end
@@ -636,12 +746,13 @@ function PmdRip.imageData(mod, path)
       end
     end
   else
-    local cmap
+    local cmap, fix
     if spec.shiny then
       cmap = mapOf(spec.species and spec.species.shinyMap, {})
       cmap = mapOf(spec.entry.rip and spec.entry.rip.smap, cmap)
+      fix = fixesFor(mod or state.mod, spec.anim, spec.key)
     end
-    local w, h, rgba = PmdRip.decodeSheet(bytes, cmap)
+    local w, h, rgba = PmdRip.decodeSheet(bytes, cmap, fix)
     data = w and newImageData(w, h, rgba)
   end
   if data then recentPut(path, data) end
