@@ -35,10 +35,11 @@ python3 tools/generate_true_size_18frame.py
 # them from the player's own imported ROM (manifest optional_imports "pmd_eos", the background
 # job jobs/pmd_rip.lua -> mod_cache, lib/pmd_rip.lua serves them). --no-rom = SpriteCollab only
 # (dev use: the result cannot be released).
-# COMMUNITY EDITS: an official name whose LATEST credit line is a community artist was redrawn
-# after the rip (Mareep's Walk / Idle / Hurt, a few faces). When its SpriteCollab art differs
-# from the ROM's (or the ROM has no such face) it is community art and ships as before, shiny
-# included (pmd_official.community_edits / same_art); identical art still comes from the ROM.
+# COMMUNITY EDITS: an official name whose LATEST credit line is a community artist was edited
+# after the rip. When the edit redrew at least pmd_official.EDIT_MIN (10 %) of the ROM's visible
+# pixels (or the ROM has no such face) it is community art and ships, shiny included
+# (pmd_official.community_edits / community_redraw); a smaller touch-up (Mareep's and Grovyle's
+# few pixels) still comes from the ROM.
 # SHINY TOUCH-UPS: an official shiny = the ROM sheet through the colour maps plus
 # assets/pmd/shinyfix.bin (tools/pmd_shiny_fix.py): per sheet the pixels whose PMDCollab shiny
 # colour no one-to-one map can say (hand touch-ups), colours only, painted over the drawn art

@@ -63,6 +63,33 @@ def community_edits(folder: Path, author: str = OFFICIAL_AUTHOR) -> set[str]:
     return {n for n in official if latest[n][1] != author}
 
 
+# A community edit counts as community art only when it redrew at least this share of the
+# official art's visible pixels (2026-12-09, the user: "set a minimum edit size"). Measured: the
+# edits fall in two groups, touch-ups of 0.01-1.5 % (a few pixels on Mareep's and Grovyle's
+# sheets, Psyduck / Machop / Cubone / Armaldo faces) and redraws of 73-90 % (Butterfree,
+# Gardevoir, Bidoof faces).
+EDIT_MIN = 0.10
+
+
+def edit_share(official, edited) -> float:
+    """The share of `official`'s visible pixels `edited` changed (1.0: no official to compare,
+    or another size)."""
+    import numpy as np
+    if official is None or edited is None or official.size != edited.size:
+        return 1.0
+    x, y = np.asarray(official.convert("RGBA")).copy(), np.asarray(edited.convert("RGBA")).copy()
+    x[x[..., 3] == 0] = 0
+    y[y[..., 3] == 0] = 0
+    shown = int(((x[..., 3] > 0) | (y[..., 3] > 0)).sum())
+    return float((x != y).any(axis=2).sum()) / max(1, shown)
+
+
+def community_redraw(official, edited, minimum: float = EDIT_MIN) -> bool:
+    """Is `edited` (a community edit of `official`) community art: a redraw of at least
+    `minimum` of it? Smaller touch-ups leave the art official."""
+    return edit_share(official, edited) >= minimum
+
+
 def same_art(a, b) -> bool:
     """Two RGBA images with the same visible pixels (transparent ones' colour ignored)."""
     import numpy as np

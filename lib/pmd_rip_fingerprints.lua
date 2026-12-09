@@ -2,8 +2,8 @@
 -- CRC-32 + size of every piece of Explorers of Sky that jobs/pmd_rip.lua reads, from the
 -- reference (USA) ROM; an imported ROM of any region is checked piece by piece against them.
 return {
-  ripVersion = "fdadce9a54ab5038",
-  portraitsVersion = "5fa57e4d4e72f97e",
+  ripVersion = "8c9f02f6e67c913c",
+  portraitsVersion = "5856e29d57a963b7",
   rows = {
     ["k:1:0"] = "f6aca7ab:759",
     ["k:1:1"] = "94a44b5e:724",
@@ -171,6 +171,7 @@ return {
     ["k:54:4"] = "69dc49ab:665",
     ["k:54:5"] = "f5da508d:701",
     ["k:54:6"] = "ff8469ac:693",
+    ["k:54:7"] = "81e8456e:700",
     ["k:54:8"] = "0c4b226a:698",
     ["k:54:9"] = "4085c5c6:697",
     ["k:54:11"] = "c9640dca:715",
@@ -195,6 +196,7 @@ return {
     ["k:66:4"] = "86f377f0:740",
     ["k:66:5"] = "a4c4f8e1:724",
     ["k:66:6"] = "87c19bd3:731",
+    ["k:66:7"] = "a1c468c2:742",
     ["k:66:8"] = "3a6249e9:695",
     ["k:66:9"] = "967c05f6:673",
     ["k:66:11"] = "1ca25d3e:702",
@@ -262,6 +264,7 @@ return {
     ["k:104:4"] = "40cf6e78:731",
     ["k:104:5"] = "93777e72:755",
     ["k:104:6"] = "d3e7fcdb:747",
+    ["k:104:7"] = "64142004:801",
     ["k:104:8"] = "ac9d9bfa:791",
     ["k:104:11"] = "0fd99736:784",
     ["k:104:12"] = "fda43435:789",
@@ -738,6 +741,7 @@ return {
     ["k:376:2"] = "a8ce7687:755",
     ["k:376:3"] = "68e7173a:793",
     ["k:376:4"] = "501e95dc:763",
+    ["k:376:5"] = "ab30a920:729",
     ["k:376:6"] = "371ed584:771",
     ["k:376:7"] = "5f870bf0:819",
     ["k:376:12"] = "4d7ef9c7:797",

@@ -62,7 +62,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from form_art_map import FORM_ART, SHINY_DIR_OVERRIDE  # noqa: E402
-from pmd_official import community_edits, official_anims, official_emotions, same_art  # noqa: E402
+from pmd_official import community_edits, community_redraw, official_anims, official_emotions  # noqa: E402
 from pmd_rip import load_map as load_rip_map  # noqa: E402
 import pmd_shiny_fix  # noqa: E402
 DEFAULT_SRC = ROOT.parent / "SpriteCollab"
@@ -950,7 +950,7 @@ def bake_portraits(src: Path, out: Path, dex: int, include_shiny: bool = False,
                 continue
             if len(rip) > 3 and emotion in rip[3]:
                 own = Image.open(p).convert("RGBA")
-                if not same_art(img, own):
+                if community_redraw(img, own):
                     # a community edit of an official face: community art (SpriteCollab's ships)
                     print(f"  portrait {folder.name} {emotion}: community edit of the official face -> SpriteCollab's")
                     img, rom_e = own, -1
@@ -1189,11 +1189,11 @@ def main() -> int:
             source = meta["source"]
             if source in edits:
                 # a community edit of an official sheet: community art (SpriteCollab's ships)
-                # unless its pixels are still exactly the ROM's
+                # when it redrew at least pmd_official.EDIT_MIN of it; a touch-up stays the ROM's
                 if source not in edited:
                     rom_raw = rom.group_sheet(rinfo["sprite"], got)
-                    edited[source] = not same_art(rom_raw[0] if rom_raw else None,
-                                                  load_sheet(folder, source, "Anim"))
+                    edited[source] = community_redraw(rom_raw[0] if rom_raw else None,
+                                                      load_sheet(folder, source, "Anim"))
                     if edited[source]:
                         print(f"  {key} {source}: community edit of the official sheet -> SpriteCollab's")
                 if edited[source]:
