@@ -619,6 +619,12 @@ end
 
 --- Forget what is displayed (a save was loaded / a map was entered): the next
 --- tick shows the companion as it is, with no scene.
+--- Rebuilds its sprite on the next tick (the same Pokemon, no swap scene): the art behind
+--- the style changed under it (the official PMD art arriving, lib/pmd_rip.lua).
+function FollowerAdapter:refreshArt()
+  self.style = nil
+end
+
 function FollowerAdapter:resetDisplay()
   self:_endSwap()
   self:_endBall()

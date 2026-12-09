@@ -25,8 +25,42 @@ python3 tools/generate_true_size_18frame.py
 # lib/local_scenes.lua; a one-row sheet like Sleep is repeated for every facing). An animation with no shiny
 # upstream is recoloured: from the species' own shiny Walk when the two Walk sheets line up,
 # else from its HGSS normal/shiny colours (shift in Lab, keeping the PMD shading).
-python3 tools/generate_pmd_sprites.py
+# OFFICIAL ART: SpriteCollab also holds art ripped from the Mystery Dungeon games (a CHUNSOFT
+# line in its credits.txt; tools/pmd_official.py). The release must never ship it, so the bake
+# takes those animations / portrait faces from an Explorers of Sky (USA) ROM instead
+# (--rom or $EOS_ROM; tools/eos_rom.py reads it, tools/pmd_rip_map.json says where each one is,
+# regenerate with tools/pmd_rip.py) and writes a small recipe per sheet (`rip` in index.json /
+# portraits.json) plus a normal -> shiny colour map. The atlas and the ZIP leave every official
+# sheet out and blank official portrait columns (tools/pmd_release.py); in game the mod rebuilds
+# them from the player's own imported ROM (manifest optional_imports "pmd_eos", the background
+# job jobs/pmd_rip.lua -> mod_cache, lib/pmd_rip.lua serves them). --no-rom = SpriteCollab only
+# (dev use: the result cannot be released).
+# COMMUNITY EDITS: an official name whose LATEST credit line is a community artist was edited
+# after the rip. When the edit redrew at least pmd_official.EDIT_MIN (10 %) of the ROM's visible
+# pixels (or the ROM has no such face) it is community art and ships, shiny included
+# (pmd_official.community_edits / community_redraw); a smaller touch-up (Mareep's and Grovyle's
+# few pixels) still comes from the ROM.
+# SHINY TOUCH-UPS: an official shiny = the ROM sheet through the colour maps plus
+# assets/pmd/shinyfix.bin (tools/pmd_shiny_fix.py): per sheet the pixels whose PMDCollab shiny
+# colour no one-to-one map can say (hand touch-ups), colours only, painted over the drawn art
+# as lib/pmd_rip.lua decodes it (its foam band too). Shipped; check_pmd_rip.py applies it.
+# ANY REGION: the import is `"verify": "mod"` (no whole-file MD5; USA C2SE and Europe C2SP read
+# the same bytes). A --rom bake also writes lib/pmd_rip_fingerprints.lua (CRC-32 + size of every
+# MONSTER pack entry and kaomado portrait record a recipe reads, from the USA ROM); the job checks
+# each piece against it and skips one that differs (kept hidden: mod_cache .../pmdrip/skipped).
+# build-mod.py refuses a ZIP whose fingerprints are not for the current ripVersion.
+# Before reading, the job sorts the file (Rip.inspect): a DS header (logo CRC 0xCF56 + header
+# CRC-16) with game code C2S? = usable; no DS header and >= 7.6 bits/byte = "encrypted"; else
+# "invalid" (another game, GBA / 3DS, an archive; also an EoS header where every piece differs).
+# A bad file is remembered by its identity (size + a hash of three samples: mod-verified imports
+# report no MD5 / date) in .../pmdrip/bad, and lib/pmd_notice.lua shows that reason's text once
+# per file. (An encrypted SECURE AREA is fine: nothing at 0x4000-0x7FFF is read.)
+python3 tools/pmd_rip_fingerprints.py --rom "<Explorers of Sky (USA).nds>"   # just the fingerprints
+python3 tools/generate_pmd_sprites.py --rom "<Explorers of Sky (USA).nds>"
 python3 tools/validate_pmd_sprites.py
+# Proves the in-game rebuild (jobs/pmd_rip.lua under LuaJIT) equals the bake, byte for byte.
+# Any region's ROM; the job's fingerprint check runs too (--no-fp to skip it).
+python3 tools/check_pmd_rip.py --rom "<Explorers of Sky.nds>"
 
 # Link this repo into a sibling ../gen1recomp checkout's mods/ (a real NTFS junction on Windows)
 ./scripts/bootstrap.sh
@@ -64,7 +98,8 @@ python3 tools/check_modkitignore.py --write
 # Build the release ZIP. Releases ship only -hgss-pmd (HGSS / PokeMMO + PMDCollab): --variant pmd.
 # With no --variant both are built (-hgss = HGSS / PokeMMO art only, no longer released).
 # Sprites are packed into atlas shards first (--no-atlas for per-file sheets;
-# --variant hgss|pmd for one build; --no-pmd / --rebake-pmd for the PMD bake).
+# --variant hgss|pmd for one build; --no-pmd / --rebake-pmd for the PMD bake; the bake runs
+# only with --eos-rom / $EOS_ROM, else the existing assets/pmd bake (with its recipes) is used).
 # Shards hold colour NUMBERS (greyscale): a normal + shiny pair is stored once, its
 # real colours in <family>_pal.png, and lib/sprite_atlas.lua rebuilds the exact sheet
 # on first use (~1 ms). About a third of the full-colour size; the validator proves

@@ -68,20 +68,30 @@ the complete, authoritative credit list for this art.
 
 ## PMDCollab sprites
 
-The **PMDCollab** Sprite Style uses the Portraits and the Walk, Idle, Attack and Hurt sprites of
+The **PMDCollab** Sprite Style uses the Portraits and a selection of the sprite animations of
 [PMDCollab/SpriteCollab](https://github.com/PMDCollab/SpriteCollab)
 (https://sprites.pmdcollab.org/), repacked by `tools/generate_pmd_sprites.py`
 into `assets/pmd/` (cropped, padded, cardinal directions only -- no pixels
 altered). That art is not committed to this repo and is not covered by this
 mod's own licence: all custom graphics not originating from official PMD
 games are licensed under
-[Attribution-NonCommercial 4.0 International](http://creativecommons.org/licenses/by-nc/4.0/),
-and the official-game graphics are (c) Spike Chunsoft / Nintendo / The
-Pokemon Company. The per-species artist credits are generated into
+[Attribution-NonCommercial 4.0 International](http://creativecommons.org/licenses/by-nc/4.0/).
+The per-species artist credits are generated into
 `assets/pmd/CREDITS.txt`, which ships with any build that includes the
-PMDCollab sheets. **A build containing them (the `-hgss-pmd` release) is therefore
-non-commercial only.** The `-hgss` release contains none of this art; this
-section applies only to builds that ship `assets/pmd/`.
+PMDCollab sheets. **A build containing them is therefore non-commercial only.**
+
+**Official-game graphics are never shipped.** SpriteCollab also carries art
+ripped from the official Mystery Dungeon games ((c) Spike Chunsoft / Nintendo /
+The Pokemon Company; credited to CHUNSOFT in its `credits.txt`). The release
+leaves every such sheet and portrait face out (`tools/pmd_release.py`; the
+build refuses a ZIP containing one) and carries only a small recipe per sheet
+(which sprite, animation group and frames of the ROM, how it is cropped) plus a
+normal-to-shiny colour map. The mod rebuilds that art on the player's machine
+from the player's own **Pokemon Mystery Dungeon: Explorers of Sky** ROM (USA or Europe),
+imported through the Mod Manager (`optional_imports` in `manifest.json`), into
+its private cache (`jobs/pmd_rip.lua`, `lib/pmd_rip.lua`). Without the import
+those species use their HGSS / PokeMMO art and those portrait faces are not
+shown.
 
 ### Sprites added manually (not yet in the public SpriteCollab repo)
 

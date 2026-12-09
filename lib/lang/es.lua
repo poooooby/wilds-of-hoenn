@@ -195,6 +195,17 @@ return {
   ["{name} ignores you.\nIt needs some time alone."] = "{name} te ignora.\nNecesita estar solo.",
 
   -- the trainer call-outs (one "|" break each, %s = the partner's name)
+  -- the official PMD art (lib/pmd_rip_hud.lua, lib/pmd_notice.lua)
+  ["PMD sprites"] = "Sprites PMD",
+  ["Vivid Worlds: some PMD sprites now\nneed your own Explorers of Sky ROM."] = "Vivid Worlds: algunos sprites PMD\nrequieren tu ROM de Explorers of Sky.",
+  ["Import it in the launcher: select\nVivid Worlds, then Imported files."] = "Impórtala en el launcher: elige Vivid\nWorlds y luego Imported files.",
+  ["Until then, those POKéMON use HGSS\nart. Switch to HGSS sprites only?"] = "Hasta entonces, esos Pokémon usan\narte HGSS. ¿Usar solo sprites HGSS?",
+  ["Vivid Worlds: the ROM you imported\nis encrypted and cannot be read."] = "Vivid Worlds: la ROM que importaste\nestá cifrada y no se puede leer.",
+  ["PMD sprites need a decrypted .nds:\nreplace it under Imported files."] = "Los sprites PMD piden un .nds sin\ncifrar: cámbiala en Imported files.",
+  ["Vivid Worlds: the file you imported\nis not an Explorers of Sky ROM."] = "Vivid Worlds: el archivo importado\nno es una ROM de Explorers of Sky.",
+  ["Import a USA or European .nds copy\nunder Imported files (not a .zip)."] = "Importa un .nds de EE. UU. o Europa\nen Imported files (no un .zip).",
+  ["notice|KEEP PMD"] = "MANTENER PMD",
+  ["notice|HGSS ONLY"] = "SOLO HGSS",
   ["list:send"] = {
     "¡Adelante,|%s!", "¡A por ellos,|%s!", "¡Demuestra lo|que vales!", "¡Vamos,|%s!",
     "¡Ve a por todas,|%s!", "¡Te toca,|%s!", "¡Ánimo,|%s!", "¡Es tu turno,|%s!",

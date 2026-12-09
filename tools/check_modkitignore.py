@@ -30,7 +30,7 @@ SHIPPED_FILES = {
     "manifest.json", "main.lua", "options.lua",
     "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md", "COMMUNITY.md",
 }
-SHIPPED_DIRS = {"lib", "assets"}
+SHIPPED_DIRS = {"lib", "assets", "jobs"}
 
 # Repo-only: listed in .modkitignore file by file, in this order.
 EXCLUDED_DIRS = [
@@ -43,6 +43,8 @@ EXCLUDED_DIRS = [
 ]
 # local build output (names change with every build, so these go stale harmlessly)
 BUILD_DIRS = ["dist"]  # every build goes to dist/ (scripts/build-mod.py default)
+# never in the package: the launcher copies a player's imported ROM there (manifest optional_imports)
+IMPORT_DIRS = ["baseroms"]
 # local notes and the developer guide
 EXCLUDED_FILES = ["CLAUDE.md", "DEVELOPMENT.md", "TODO.md"]
 
@@ -80,7 +82,7 @@ def files_under(directory: str) -> list[str]:
 
 def unclassified() -> list[str]:
     """Top-level entries that are neither shipped nor known repo-only."""
-    known_dirs = SHIPPED_DIRS | {d for _, d in EXCLUDED_DIRS} | set(BUILD_DIRS)
+    known_dirs = SHIPPED_DIRS | {d for _, d in EXCLUDED_DIRS} | set(BUILD_DIRS) | set(IMPORT_DIRS)
     known_files = SHIPPED_FILES | set(EXCLUDED_FILES)
     bad = []
     for entry in sorted(os.listdir(ROOT)):

@@ -1,7 +1,7 @@
 {
   "id": "wilds_of_hoenn",
   "name": "Vivid Worlds",
-  "version": "2.1.3",
+  "version": "2.2.0-beta.1",
   "api": 2,
   "entry": "main.lua",
   "profile": "content",
@@ -21,7 +21,19 @@
     "wilds_of_firered",
     "untamed_advanced"
   ],
-  "permissions": ["engine_internals"],
+  "optional_imports": [
+    {
+      "id": "pmd_eos",
+      "name": "Pokemon Mystery Dungeon: Explorers of Sky (USA or Europe)",
+      "description": "Optional, for the PMDCollab Sprite Style: the official Mystery Dungeon sprites and portraits come from your own copy. Any USA or European .nds dump works; Vivid Worlds checks each piece it uses and skips any that differ. Without it, those Pokemon use the HGSS / PokeMMO art.",
+      "file": "pmd_eos.nds",
+      "verify": "mod",
+      "extensions": [".nds"],
+      "max_size": 134217728,
+      "md5": ["10af6a1a4d90ffb48bfb6c444324f7fd", "6735749e060e002efd88e61560e45567"]
+    }
+  ],
+  "permissions": ["engine_internals", "background"],
   "affects_link": false,
   "options_schema": "options.lua",
   "description": "Visible, reactive wild Pokemon that live like their kind, for Ruby, Sapphire, Emerald, FireRed and LeafGreen (formerly Wilds of Hoenn). Sister project to Wilds of Kanto Revival, built from scratch for Gen1Recomp's game3 engine.",

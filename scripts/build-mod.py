@@ -38,9 +38,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import pmd_release  # noqa: E402  (what of the PMD bake a release leaves out)
+import pmd_rip_fingerprints  # noqa: E402  (what an imported ROM is checked against)
 DIST = ROOT / "dist"
 
-INCLUDE_ROOTS = ["manifest.json", "main.lua", "options.lua", "lib", "assets"]
+INCLUDE_ROOTS = ["manifest.json", "main.lua", "options.lua", "lib", "jobs", "assets"]
 OPTIONAL_FILES = ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md", "COMMUNITY.md"]
 
 # Raw per-file sprite sheets -- read-only copies from a sibling
@@ -59,7 +62,7 @@ RAW_SPRITE_DIRS = [
 # PMDCollab sheets (tools/generate_pmd_sprites.py): OPTIONAL -- a checkout
 # without SpriteCollab simply has no PMDCollab style. Same treatment as
 # RAW_SPRITE_DIRS in atlas mode (packed into assets/atlas/, per-file copies
-# left out), but never required. assets/pmd/index.json, portraits.json and
+# left out), but never required. assets/pmd/index.json, portraits.json, shinyfix.bin and
 # CREDITS.txt always ship as they are.
 OPTIONAL_RAW_SPRITE_DIRS = [
     "assets/pmd/walk",
@@ -102,12 +105,17 @@ def find_spritecollab() -> Path | None:
     return None
 
 
-def bake_pmd(rebake: bool) -> bool:
+def bake_pmd(rebake: bool, rom: str | None) -> bool:
     """Bakes the PMDCollab Walk/Idle sheets + portraits (tools/generate_pmd_sprites.py)
-    from a local SpriteCollab checkout. Only sheets that do not exist yet are
-    written unless `rebake`, so a normal build is quick. Returns True when
-    assets/pmd/ is usable afterwards (baked now, or left over from an earlier
-    bake); a checkout without SpriteCollab simply has no PMDCollab style."""
+    from a local SpriteCollab checkout, the official ones from the Explorers of Sky ROM
+    `rom` (so the release can leave them out, tools/pmd_release.py). Only sheets that do
+    not exist yet are written unless `rebake`, so a normal build is quick. Returns True when
+    assets/pmd/ is usable afterwards (baked now, or left over from an earlier bake); a
+    checkout without SpriteCollab simply has no PMDCollab style. No ROM: no bake (the
+    existing one is used, and must carry the recipes)."""
+    if not rom:
+        print("PMDCollab: no Explorers of Sky ROM (--eos-rom or $EOS_ROM): using the existing assets/pmd bake")
+        return (ROOT / "assets" / "pmd" / "index.json").is_file()
     src = find_spritecollab()
     if src is None:
         have = (ROOT / "assets" / "pmd" / "index.json").is_file()
@@ -116,7 +124,7 @@ def bake_pmd(rebake: bool) -> bool:
               + ("using the existing assets/pmd bake" if have else "the PMDCollab style will not be in this build"))
         return have
     print(f"PMDCollab: baking from {src}")
-    args = ["tools/generate_pmd_sprites.py", "--src", str(src)]
+    args = ["tools/generate_pmd_sprites.py", "--src", str(src), "--rom", rom]
     if rebake:
         args.append("--force")
     run_tool(*args)
@@ -162,6 +170,16 @@ def build_variant(name: str, args, version: str, mod_id: str, out_dir: Path) -> 
     if with_pmd and not (ROOT / "assets" / "pmd" / "index.json").is_file():
         print("ERROR: the PMDCollab variant needs a PMD bake (assets/pmd/index.json): "
               "put SpriteCollab at ../SpriteCollab or set $SPRITECOLLAB", file=sys.stderr)
+        return None
+    if with_pmd and not pmd_release.has_recipes():
+        print("ERROR: assets/pmd was baked without the Explorers of Sky ROM (no recipes): its official "
+              "sheets cannot be told apart and must not ship -- rebake with --eos-rom / $EOS_ROM",
+              file=sys.stderr)
+        return None
+    if with_pmd and not pmd_rip_fingerprints.is_current():
+        print("ERROR: lib/pmd_rip_fingerprints.lua is not for the current recipes (ripVersion): every "
+              "official piece would be skipped in game -- run tools/pmd_rip_fingerprints.py --rom <ROM>",
+              file=sys.stderr)
         return None
 
     skip_dirs: set[Path] = set()
@@ -252,6 +270,9 @@ def build_variant(name: str, args, version: str, mod_id: str, out_dir: Path) -> 
                   or n.startswith("assets/pmd/portraits/")]
         if leaked:
             problems.append(f"atlas mode but {len(leaked)} raw sprite files leaked into the ZIP (first: {leaked[0]})")
+    official = sorted(set(names) & pmd_release.official_files())
+    if official:
+        problems.append(f"{len(official)} OFFICIAL PMD sheets in the ZIP (first: {official[0]})")
     if not with_pmd:
         pmd_files = [n for n in names if n.startswith("assets/pmd/") or n.startswith("assets/atlas/pmd_")]
         if pmd_files:
@@ -307,6 +328,9 @@ def main() -> int:
                          "every build of this mod goes to dist/")
     ap.add_argument("--no-pmd", action="store_true",
                     help="do not bake PMDCollab from SpriteCollab (an existing assets/pmd is still used by the pmd variant)")
+    ap.add_argument("--eos-rom", default=os.environ.get("EOS_ROM"),
+                    help="Pokemon Mystery Dungeon: Explorers of Sky (USA) ROM the official PMD art is baked "
+                         "from (default $EOS_ROM); without it the existing assets/pmd bake is used")
     ap.add_argument("--rebake-pmd", action="store_true",
                     help="rewrite every PMDCollab sheet, not just the missing ones (after updating SpriteCollab)")
     args = ap.parse_args()
@@ -327,7 +351,7 @@ def main() -> int:
 
     names = list(VARIANTS) if args.variant == "both" else [args.variant]
     if any(VARIANTS[n]["pmd"] for n in names) and not args.no_pmd:
-        bake_pmd(args.rebake_pmd)
+        bake_pmd(args.rebake_pmd, args.eos_rom)
 
     out_dir = (ROOT / args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)

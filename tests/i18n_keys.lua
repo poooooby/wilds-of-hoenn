@@ -54,6 +54,13 @@ add(WildHerd.TEXT, "battle message (%s = the leader's name)")
 add(WildHerd.CHEER_TEXT, "battle message (%s = the leader's name)")
 add(WildHerd.ROSE_TEXT, "battle message (%s = the leader's name)")
 add("toggle|ON", "options page value") add("toggle|OFF", "options page value")
+local PmdRipHud = V.require("pmd_rip_hud")
+add(PmdRipHud.LABEL, "progress bar label")
+local PmdNotice = V.require("pmd_notice")
+for _, pages in pairs(PmdNotice.TEXTS) do
+  for _, page in ipairs(pages) do add(page, "dialogue") end
+end
+add("notice|" .. PmdNotice.KEEP, "choice label") add("notice|" .. PmdNotice.HGSS, "choice label")
 
 -- literal tr("...") / trc("ctx", "...") calls in lib/
 local BS = string.char(92)

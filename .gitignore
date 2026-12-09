@@ -19,6 +19,10 @@ Thumbs.db
 # scripts/build-mod.py, never hand-edited.
 /assets/atlas/
 
+# The player's own Explorers of Sky ROM, copied here by the launcher's import
+# panel (manifest optional_imports) when this checkout is linked into mods/.
+/baseroms/
+
 
 # Local AI-assistant notes -- not part of the project
 CLAUDE.md

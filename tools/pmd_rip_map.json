@@ -1,0 +1,14924 @@
+{
+ "1": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "Dance": 4,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    1,
+    3
+   ],
+   "Crying": [
+    1,
+    6
+   ],
+   "Determined": [
+    1,
+    9
+   ],
+   "Dizzy": [
+    1,
+    13
+   ],
+   "Happy": [
+    1,
+    1
+   ],
+   "Inspired": [
+    1,
+    11
+   ],
+   "Joyous": [
+    1,
+    10
+   ],
+   "Normal": [
+    1,
+    0
+   ],
+   "Pain": [
+    1,
+    2
+   ],
+   "Sad": [
+    1,
+    5
+   ],
+   "Shouting": [
+    1,
+    7
+   ],
+   "Sigh": [
+    1,
+    16
+   ],
+   "Stunned": [
+    1,
+    17
+   ],
+   "Surprised": [
+    1,
+    12
+   ],
+   "Teary-Eyed": [
+    1,
+    8
+   ],
+   "Worried": [
+    1,
+    4
+   ]
+  },
+  "sprite": 0
+ },
+ "10": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Inspired": [
+    10,
+    11
+   ],
+   "Normal": [
+    10,
+    0
+   ],
+   "Teary-Eyed": [
+    10,
+    8
+   ]
+  },
+  "sprite": 10
+ },
+ "100": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    100,
+    0
+   ]
+  },
+  "sprite": 109
+ },
+ "101": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    101,
+    0
+   ]
+  },
+  "sprite": 110
+ },
+ "102": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    102,
+    0
+   ]
+  },
+  "sprite": 111
+ },
+ "103": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    103,
+    0
+   ]
+  },
+  "sprite": 112
+ },
+ "104": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    104,
+    3
+   ],
+   "Crying": [
+    104,
+    6
+   ],
+   "Happy": [
+    104,
+    1
+   ],
+   "Inspired": [
+    104,
+    11
+   ],
+   "Normal": [
+    104,
+    0
+   ],
+   "Pain": [
+    104,
+    2
+   ],
+   "Sad": [
+    104,
+    5
+   ],
+   "Shouting": [
+    104,
+    7
+   ],
+   "Surprised": [
+    104,
+    12
+   ],
+   "Teary-Eyed": [
+    104,
+    8
+   ],
+   "Worried": [
+    104,
+    4
+   ]
+  },
+  "sprite": 113
+ },
+ "105": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    105,
+    0
+   ]
+  },
+  "sprite": 114
+ },
+ "106": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    106,
+    0
+   ]
+  },
+  "sprite": 115
+ },
+ "107": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Uppercut": 4,
+   "Walk": 0
+  },
+  "sprite": 117
+ },
+ "108": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Lick": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    108,
+    0
+   ]
+  },
+  "sprite": 118
+ },
+ "109": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Gas": 2,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    109,
+    0
+   ]
+  },
+  "sprite": 119
+ },
+ "11": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    11,
+    0
+   ]
+  },
+  "sprite": 11
+ },
+ "110": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Gas": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    110,
+    0
+   ]
+  },
+  "sprite": 120
+ },
+ "111": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    111,
+    0
+   ]
+  },
+  "sprite": 121
+ },
+ "112": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    112,
+    0
+   ]
+  },
+  "sprite": 122
+ },
+ "113": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    113,
+    0
+   ]
+  },
+  "sprite": 123
+ },
+ "114": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    114,
+    0
+   ]
+  },
+  "sprite": 124
+ },
+ "115": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 12,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    115,
+    1
+   ],
+   "Normal": [
+    115,
+    0
+   ]
+  },
+  "sprite": 125
+ },
+ "116": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    116,
+    0
+   ]
+  },
+  "sprite": 126
+ },
+ "117": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    117,
+    0
+   ]
+  },
+  "sprite": 127
+ },
+ "118": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    118,
+    0
+   ]
+  },
+  "sprite": 128
+ },
+ "119": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    119,
+    0
+   ]
+  },
+  "sprite": 129
+ },
+ "12": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    12,
+    0
+   ]
+  },
+  "sprite": 12
+ },
+ "120": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    120,
+    0
+   ]
+  },
+  "sprite": 130
+ },
+ "121": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    121,
+    0
+   ]
+  },
+  "sprite": 131
+ },
+ "122": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    122,
+    0
+   ]
+  },
+  "sprite": 132
+ },
+ "123": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Slice": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    123,
+    0
+   ]
+  },
+  "sprite": 133
+ },
+ "124": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slap": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "sprite": 134
+ },
+ "125": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    125,
+    0
+   ]
+  },
+  "sprite": 135
+ },
+ "126": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    126,
+    0
+   ]
+  },
+  "sprite": 136
+ },
+ "127": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Slice": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    127,
+    0
+   ]
+  },
+  "sprite": 137
+ },
+ "128": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    128,
+    0
+   ]
+  },
+  "sprite": 138
+ },
+ "129": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    129,
+    0
+   ]
+  },
+  "sprite": 140
+ },
+ "13": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    13,
+    0
+   ]
+  },
+  "sprite": 13
+ },
+ "130": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    130,
+    0
+   ]
+  },
+  "sprite": 142
+ },
+ "131": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    131,
+    0
+   ]
+  },
+  "sprite": 143
+ },
+ "132": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    132,
+    0
+   ],
+   "Sad": [
+    132,
+    5
+   ]
+  },
+  "sprite": 144
+ },
+ "133": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    133,
+    3
+   ],
+   "Crying": [
+    133,
+    6
+   ],
+   "Determined": [
+    133,
+    9
+   ],
+   "Dizzy": [
+    133,
+    13
+   ],
+   "Happy": [
+    133,
+    1
+   ],
+   "Inspired": [
+    133,
+    11
+   ],
+   "Joyous": [
+    133,
+    10
+   ],
+   "Normal": [
+    133,
+    0
+   ],
+   "Pain": [
+    133,
+    2
+   ],
+   "Sad": [
+    133,
+    5
+   ],
+   "Shouting": [
+    133,
+    7
+   ],
+   "Sigh": [
+    133,
+    16
+   ],
+   "Stunned": [
+    133,
+    17
+   ],
+   "Surprised": [
+    133,
+    12
+   ],
+   "Teary-Eyed": [
+    133,
+    8
+   ],
+   "Worried": [
+    133,
+    4
+   ]
+  },
+  "sprite": 145
+ },
+ "134": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    134,
+    0
+   ]
+  },
+  "sprite": 146
+ },
+ "135": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    135,
+    0
+   ]
+  },
+  "sprite": 147
+ },
+ "136": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    136,
+    0
+   ]
+  },
+  "sprite": 148
+ },
+ "137": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    137,
+    0
+   ],
+   "Pain": [
+    137,
+    2
+   ],
+   "Surprised": [
+    137,
+    12
+   ]
+  },
+  "sprite": 149
+ },
+ "138": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    138,
+    0
+   ]
+  },
+  "sprite": 150
+ },
+ "139": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    139,
+    0
+   ]
+  },
+  "sprite": 151
+ },
+ "14": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    14,
+    0
+   ]
+  },
+  "sprite": 14
+ },
+ "140": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    140,
+    0
+   ]
+  },
+  "sprite": 152
+ },
+ "141": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    141,
+    0
+   ]
+  },
+  "sprite": 153
+ },
+ "142": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    142,
+    0
+   ]
+  },
+  "sprite": 154
+ },
+ "143": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    143,
+    0
+   ]
+  },
+  "sprite": 155
+ },
+ "144": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    144,
+    0
+   ]
+  },
+  "sprite": 156
+ },
+ "145": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    145,
+    0
+   ]
+  },
+  "sprite": 157
+ },
+ "146": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    146,
+    0
+   ]
+  },
+  "sprite": 158
+ },
+ "147": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    147,
+    0
+   ]
+  },
+  "sprite": 159
+ },
+ "148": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 0,
+   "MultiStrike": 2,
+   "Ricochet": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    148,
+    0
+   ]
+  },
+  "sprite": 160
+ },
+ "149": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    149,
+    0
+   ]
+  },
+  "sprite": 161
+ },
+ "15": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 0,
+   "Jab": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    15,
+    0
+   ]
+  },
+  "sprite": 15
+ },
+ "150": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    150,
+    0
+   ]
+  },
+  "sprite": 162
+ },
+ "151": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    151,
+    0
+   ]
+  },
+  "sprite": 163
+ },
+ "152": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Slam": 2,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    152,
+    3
+   ],
+   "Crying": [
+    152,
+    6
+   ],
+   "Determined": [
+    152,
+    9
+   ],
+   "Dizzy": [
+    152,
+    13
+   ],
+   "Happy": [
+    152,
+    1
+   ],
+   "Inspired": [
+    152,
+    11
+   ],
+   "Joyous": [
+    152,
+    10
+   ],
+   "Normal": [
+    152,
+    0
+   ],
+   "Pain": [
+    152,
+    2
+   ],
+   "Sad": [
+    152,
+    5
+   ],
+   "Shouting": [
+    152,
+    7
+   ],
+   "Sigh": [
+    152,
+    16
+   ],
+   "Stunned": [
+    152,
+    17
+   ],
+   "Surprised": [
+    152,
+    12
+   ],
+   "Teary-Eyed": [
+    152,
+    8
+   ],
+   "Worried": [
+    152,
+    4
+   ]
+  },
+  "sprite": 164
+ },
+ "153": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    153,
+    0
+   ]
+  },
+  "sprite": 165
+ },
+ "154": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    154,
+    0
+   ]
+  },
+  "sprite": 167
+ },
+ "155": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Twirl": 12,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    155,
+    3
+   ],
+   "Crying": [
+    155,
+    6
+   ],
+   "Determined": [
+    155,
+    9
+   ],
+   "Dizzy": [
+    155,
+    13
+   ],
+   "Happy": [
+    155,
+    1
+   ],
+   "Inspired": [
+    155,
+    11
+   ],
+   "Joyous": [
+    155,
+    10
+   ],
+   "Normal": [
+    155,
+    0
+   ],
+   "Pain": [
+    155,
+    2
+   ],
+   "Sad": [
+    155,
+    5
+   ],
+   "Shouting": [
+    155,
+    7
+   ],
+   "Sigh": [
+    155,
+    16
+   ],
+   "Stunned": [
+    155,
+    17
+   ],
+   "Surprised": [
+    155,
+    12
+   ],
+   "Teary-Eyed": [
+    155,
+    8
+   ],
+   "Worried": [
+    155,
+    4
+   ]
+  },
+  "sprite": 168
+ },
+ "156": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    156,
+    0
+   ]
+  },
+  "sprite": 169
+ },
+ "157": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    157,
+    0
+   ]
+  },
+  "sprite": 170
+ },
+ "158": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    158,
+    3
+   ],
+   "Crying": [
+    158,
+    6
+   ],
+   "Determined": [
+    158,
+    9
+   ],
+   "Dizzy": [
+    158,
+    13
+   ],
+   "Happy": [
+    158,
+    1
+   ],
+   "Inspired": [
+    158,
+    11
+   ],
+   "Joyous": [
+    158,
+    10
+   ],
+   "Normal": [
+    158,
+    0
+   ],
+   "Pain": [
+    158,
+    2
+   ],
+   "Sad": [
+    158,
+    5
+   ],
+   "Shouting": [
+    158,
+    7
+   ],
+   "Sigh": [
+    158,
+    16
+   ],
+   "Stunned": [
+    158,
+    17
+   ],
+   "Surprised": [
+    158,
+    12
+   ],
+   "Teary-Eyed": [
+    158,
+    8
+   ],
+   "Worried": [
+    158,
+    4
+   ]
+  },
+  "sprite": 171
+ },
+ "159": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    159,
+    0
+   ]
+  },
+  "sprite": 172
+ },
+ "16": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    16,
+    0
+   ]
+  },
+  "sprite": 16
+ },
+ "160": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    160,
+    0
+   ]
+  },
+  "sprite": 173
+ },
+ "161": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    161,
+    0
+   ]
+  },
+  "sprite": 174
+ },
+ "162": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    162,
+    0
+   ]
+  },
+  "sprite": 175
+ },
+ "163": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    163,
+    0
+   ]
+  },
+  "sprite": 176
+ },
+ "164": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    164,
+    0
+   ]
+  },
+  "sprite": 177
+ },
+ "165": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 3,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    165,
+    0
+   ]
+  },
+  "sprite": 179
+ },
+ "166": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 3,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    166,
+    0
+   ]
+  },
+  "sprite": 181
+ },
+ "167": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    167,
+    0
+   ]
+  },
+  "sprite": 182
+ },
+ "168": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    168,
+    0
+   ]
+  },
+  "sprite": 183
+ },
+ "169": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    169,
+    0
+   ]
+  },
+  "sprite": 184
+ },
+ "17": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    17,
+    0
+   ]
+  },
+  "sprite": 17
+ },
+ "170": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    170,
+    0
+   ]
+  },
+  "sprite": 185
+ },
+ "171": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    171,
+    0
+   ]
+  },
+  "sprite": 186
+ },
+ "172": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 3,
+   "Sing": 4,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    172,
+    0
+   ]
+  },
+  "sprite": 187
+ },
+ "173": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sing": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    173,
+    0
+   ]
+  },
+  "sprite": 188
+ },
+ "174": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sing": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Crying": [
+    174,
+    6
+   ],
+   "Happy": [
+    174,
+    1
+   ],
+   "Inspired": [
+    174,
+    17
+   ],
+   "Normal": [
+    174,
+    0
+   ],
+   "Sad": [
+    174,
+    5
+   ],
+   "Shouting": [
+    174,
+    7
+   ],
+   "Surprised": [
+    174,
+    12
+   ],
+   "Teary-Eyed": [
+    174,
+    8
+   ],
+   "Worried": [
+    174,
+    4
+   ]
+  },
+  "sprite": 189
+ },
+ "175": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 3,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    175,
+    0
+   ]
+  },
+  "sprite": 190
+ },
+ "176": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 3,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    176,
+    0
+   ]
+  },
+  "sprite": 191
+ },
+ "177": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    177,
+    0
+   ]
+  },
+  "sprite": 192
+ },
+ "178": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 12,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    178,
+    0
+   ]
+  },
+  "sprite": 193
+ },
+ "179": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    179,
+    0
+   ]
+  },
+  "sprite": 195
+ },
+ "18": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    18,
+    0
+   ]
+  },
+  "sprite": 18
+ },
+ "180": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    180,
+    0
+   ]
+  },
+  "sprite": 196
+ },
+ "181": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    181,
+    1
+   ],
+   "Normal": [
+    181,
+    0
+   ]
+  },
+  "sprite": 197
+ },
+ "182": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    182,
+    0
+   ]
+  },
+  "sprite": 198
+ },
+ "183": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Joyous": [
+    183,
+    10
+   ],
+   "Normal": [
+    183,
+    0
+   ],
+   "Teary-Eyed": [
+    183,
+    8
+   ]
+  },
+  "sprite": 199
+ },
+ "184": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    184,
+    0
+   ]
+  },
+  "sprite": 200
+ },
+ "185": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    185,
+    0
+   ]
+  },
+  "sprite": 201
+ },
+ "186": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    186,
+    0
+   ]
+  },
+  "sprite": 202
+ },
+ "187": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    187,
+    0
+   ]
+  },
+  "sprite": 203
+ },
+ "188": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    188,
+    0
+   ]
+  },
+  "sprite": 204
+ },
+ "189": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    189,
+    0
+   ],
+   "Sad": [
+    189,
+    1
+   ]
+  },
+  "sprite": 205
+ },
+ "19": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    19,
+    0
+   ]
+  },
+  "sprite": 19
+ },
+ "190": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    190,
+    0
+   ]
+  },
+  "sprite": 206
+ },
+ "191": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    191,
+    0
+   ]
+  },
+  "sprite": 207
+ },
+ "192": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    192,
+    3
+   ],
+   "Determined": [
+    192,
+    9
+   ],
+   "Happy": [
+    192,
+    1
+   ],
+   "Joyous": [
+    192,
+    10
+   ],
+   "Normal": [
+    192,
+    0
+   ],
+   "Pain": [
+    192,
+    2
+   ],
+   "Stunned": [
+    192,
+    17
+   ],
+   "Surprised": [
+    192,
+    12
+   ],
+   "Teary-Eyed": [
+    192,
+    8
+   ],
+   "Worried": [
+    192,
+    4
+   ]
+  },
+  "sprite": 208
+ },
+ "193": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    193,
+    0
+   ]
+  },
+  "sprite": 210
+ },
+ "194": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    194,
+    1
+   ],
+   "Normal": [
+    194,
+    0
+   ],
+   "Surprised": [
+    194,
+    12
+   ],
+   "Worried": [
+    194,
+    4
+   ]
+  },
+  "sprite": 212
+ },
+ "195": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    195,
+    0
+   ]
+  },
+  "sprite": 213
+ },
+ "196": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    196,
+    0
+   ]
+  },
+  "sprite": 214
+ },
+ "197": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    197,
+    0
+   ]
+  },
+  "sprite": 215
+ },
+ "198": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    198,
+    0
+   ]
+  },
+  "sprite": 216
+ },
+ "199": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    199,
+    0
+   ]
+  },
+  "sprite": 217
+ },
+ "2": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    2,
+    0
+   ]
+  },
+  "sprite": 1
+ },
+ "20": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    20,
+    0
+   ]
+  },
+  "sprite": 20
+ },
+ "200": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    200,
+    0
+   ]
+  },
+  "sprite": 218
+ },
+ "201": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    201,
+    0
+   ]
+  },
+  "sprite": 219
+ },
+ "202": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Happy": [
+    229,
+    1
+   ],
+   "Normal": [
+    229,
+    0
+   ]
+  },
+  "sprite": 248
+ },
+ "203": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 4,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    230,
+    0
+   ]
+  },
+  "sprite": 249
+ },
+ "204": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    231,
+    0
+   ]
+  },
+  "sprite": 250
+ },
+ "205": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    232,
+    0
+   ]
+  },
+  "sprite": 251
+ },
+ "206": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    233,
+    0
+   ],
+   "Surprised": [
+    233,
+    12
+   ]
+  },
+  "sprite": 252
+ },
+ "207": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    234,
+    3
+   ],
+   "Normal": [
+    234,
+    0
+   ],
+   "Pain": [
+    234,
+    2
+   ],
+   "Surprised": [
+    234,
+    12
+   ]
+  },
+  "sprite": 253
+ },
+ "208": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    235,
+    0
+   ]
+  },
+  "sprite": 255
+ },
+ "209": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    236,
+    0
+   ],
+   "Surprised": [
+    236,
+    1
+   ],
+   "Teary-Eyed": [
+    236,
+    2
+   ]
+  },
+  "sprite": 256
+ },
+ "21": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    21,
+    0
+   ]
+  },
+  "sprite": 21
+ },
+ "210": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    237,
+    0
+   ]
+  },
+  "sprite": 257
+ },
+ "211": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    238,
+    0
+   ]
+  },
+  "sprite": 258
+ },
+ "212": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "SpAttack": 11,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    239,
+    0
+   ]
+  },
+  "sprite": 259
+ },
+ "213": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    240,
+    0
+   ]
+  },
+  "sprite": 260
+ },
+ "214": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Slam": 4,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    241,
+    0
+   ]
+  },
+  "sprite": 262
+ },
+ "215": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    242,
+    0
+   ],
+   "Pain": [
+    242,
+    2
+   ]
+  },
+  "sprite": 263
+ },
+ "216": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    243,
+    0
+   ]
+  },
+  "sprite": 264
+ },
+ "217": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    244,
+    0
+   ]
+  },
+  "sprite": 265
+ },
+ "218": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    245,
+    3
+   ],
+   "Normal": [
+    245,
+    0
+   ]
+  },
+  "sprite": 266
+ },
+ "219": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    246,
+    0
+   ]
+  },
+  "sprite": 267
+ },
+ "22": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    22,
+    0
+   ]
+  },
+  "sprite": 22
+ },
+ "220": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    247,
+    0
+   ]
+  },
+  "sprite": 268
+ },
+ "221": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    248,
+    0
+   ]
+  },
+  "sprite": 269
+ },
+ "222": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    249,
+    0
+   ]
+  },
+  "sprite": 270
+ },
+ "223": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    250,
+    0
+   ]
+  },
+  "sprite": 271
+ },
+ "224": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    251,
+    0
+   ]
+  },
+  "sprite": 272
+ },
+ "225": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "SpAttack": 11,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    252,
+    0
+   ]
+  },
+  "sprite": 273
+ },
+ "226": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    253,
+    0
+   ]
+  },
+  "sprite": 274
+ },
+ "227": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    254,
+    0
+   ]
+  },
+  "sprite": 275
+ },
+ "228": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    255,
+    0
+   ]
+  },
+  "sprite": 276
+ },
+ "229": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    256,
+    0
+   ],
+   "Surprised": [
+    256,
+    12
+   ]
+  },
+  "sprite": 277
+ },
+ "23": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    23,
+    0
+   ],
+   "Surprised": [
+    23,
+    1
+   ]
+  },
+  "sprite": 23
+ },
+ "230": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    257,
+    0
+   ]
+  },
+  "sprite": 278
+ },
+ "231": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Angry": [
+    258,
+    3
+   ],
+   "Crying": [
+    258,
+    6
+   ],
+   "Determined": [
+    258,
+    9
+   ],
+   "Dizzy": [
+    258,
+    13
+   ],
+   "Happy": [
+    258,
+    1
+   ],
+   "Inspired": [
+    258,
+    11
+   ],
+   "Joyous": [
+    258,
+    10
+   ],
+   "Normal": [
+    258,
+    0
+   ],
+   "Pain": [
+    258,
+    2
+   ],
+   "Sad": [
+    258,
+    5
+   ],
+   "Shouting": [
+    258,
+    7
+   ],
+   "Sigh": [
+    258,
+    16
+   ],
+   "Stunned": [
+    258,
+    17
+   ],
+   "Surprised": [
+    258,
+    12
+   ],
+   "Teary-Eyed": [
+    258,
+    8
+   ],
+   "Worried": [
+    258,
+    4
+   ]
+  },
+  "sprite": 279
+ },
+ "232": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    259,
+    0
+   ]
+  },
+  "sprite": 281
+ },
+ "233": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    260,
+    0
+   ]
+  },
+  "sprite": 282
+ },
+ "234": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    261,
+    0
+   ]
+  },
+  "sprite": 283
+ },
+ "235": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    262,
+    0
+   ]
+  },
+  "sprite": 284
+ },
+ "236": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    263,
+    0
+   ]
+  },
+  "sprite": 285
+ },
+ "237": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    264,
+    0
+   ]
+  },
+  "sprite": 286
+ },
+ "238": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sing": 4,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    265,
+    3
+   ],
+   "Happy": [
+    265,
+    1
+   ],
+   "Normal": [
+    265,
+    0
+   ],
+   "Surprised": [
+    265,
+    12
+   ],
+   "Worried": [
+    265,
+    4
+   ]
+  },
+  "sprite": 287
+ },
+ "239": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    266,
+    0
+   ]
+  },
+  "sprite": 288
+ },
+ "24": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    24,
+    3
+   ],
+   "Normal": [
+    24,
+    0
+   ],
+   "Pain": [
+    24,
+    2
+   ],
+   "Surprised": [
+    24,
+    12
+   ]
+  },
+  "sprite": 24
+ },
+ "240": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    267,
+    0
+   ]
+  },
+  "sprite": 289
+ },
+ "241": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    268,
+    0
+   ]
+  },
+  "sprite": 290
+ },
+ "242": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    269,
+    0
+   ]
+  },
+  "sprite": 291
+ },
+ "243": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    270,
+    0
+   ]
+  },
+  "sprite": 292
+ },
+ "244": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    271,
+    0
+   ]
+  },
+  "sprite": 293
+ },
+ "245": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    272,
+    0
+   ]
+  },
+  "sprite": 294
+ },
+ "246": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    273,
+    0
+   ]
+  },
+  "sprite": 295
+ },
+ "247": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 12,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    274,
+    0
+   ]
+  },
+  "sprite": 296
+ },
+ "248": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    275,
+    0
+   ],
+   "Surprised": [
+    275,
+    1
+   ]
+  },
+  "sprite": 297
+ },
+ "249": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    276,
+    0
+   ]
+  },
+  "sprite": 298
+ },
+ "25": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    25,
+    3
+   ],
+   "Crying": [
+    25,
+    6
+   ],
+   "Determined": [
+    25,
+    9
+   ],
+   "Dizzy": [
+    25,
+    13
+   ],
+   "Happy": [
+    25,
+    1
+   ],
+   "Inspired": [
+    25,
+    11
+   ],
+   "Joyous": [
+    25,
+    10
+   ],
+   "Normal": [
+    25,
+    0
+   ],
+   "Pain": [
+    25,
+    2
+   ],
+   "Sad": [
+    25,
+    5
+   ],
+   "Shouting": [
+    25,
+    7
+   ],
+   "Sigh": [
+    25,
+    16
+   ],
+   "Stunned": [
+    25,
+    17
+   ],
+   "Surprised": [
+    25,
+    12
+   ],
+   "Teary-Eyed": [
+    25,
+    8
+   ],
+   "Worried": [
+    25,
+    4
+   ]
+  },
+  "sprite": 26
+ },
+ "250": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    277,
+    0
+   ]
+  },
+  "sprite": 299
+ },
+ "251": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    278,
+    1
+   ],
+   "Normal": [
+    278,
+    0
+   ],
+   "Special0": [
+    278,
+    16
+   ]
+  },
+  "sprite": 300
+ },
+ "252": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    280,
+    3
+   ],
+   "Crying": [
+    280,
+    6
+   ],
+   "Determined": [
+    280,
+    9
+   ],
+   "Dizzy": [
+    280,
+    13
+   ],
+   "Happy": [
+    280,
+    1
+   ],
+   "Inspired": [
+    280,
+    11
+   ],
+   "Joyous": [
+    280,
+    10
+   ],
+   "Normal": [
+    280,
+    0
+   ],
+   "Pain": [
+    280,
+    2
+   ],
+   "Sad": [
+    280,
+    5
+   ],
+   "Shouting": [
+    280,
+    7
+   ],
+   "Sigh": [
+    280,
+    16
+   ],
+   "Stunned": [
+    280,
+    17
+   ],
+   "Surprised": [
+    280,
+    12
+   ],
+   "Teary-Eyed": [
+    280,
+    8
+   ],
+   "Worried": [
+    280,
+    4
+   ]
+  },
+  "sprite": 440
+ },
+ "253": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    281,
+    0
+   ],
+   "Pain": [
+    281,
+    2
+   ],
+   "Surprised": [
+    281,
+    12
+   ]
+  },
+  "sprite": 441
+ },
+ "254": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    282,
+    0
+   ]
+  },
+  "sprite": 444
+ },
+ "255": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "Dance": 4,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    283,
+    3
+   ],
+   "Crying": [
+    283,
+    6
+   ],
+   "Determined": [
+    283,
+    9
+   ],
+   "Dizzy": [
+    283,
+    13
+   ],
+   "Happy": [
+    283,
+    1
+   ],
+   "Inspired": [
+    283,
+    11
+   ],
+   "Joyous": [
+    283,
+    10
+   ],
+   "Normal": [
+    283,
+    0
+   ],
+   "Pain": [
+    283,
+    2
+   ],
+   "Sad": [
+    283,
+    5
+   ],
+   "Shouting": [
+    283,
+    7
+   ],
+   "Sigh": [
+    283,
+    16
+   ],
+   "Stunned": [
+    283,
+    17
+   ],
+   "Surprised": [
+    283,
+    12
+   ],
+   "Teary-Eyed": [
+    283,
+    8
+   ],
+   "Worried": [
+    283,
+    4
+   ]
+  },
+  "sprite": 445
+ },
+ "256": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    284,
+    0
+   ]
+  },
+  "sprite": 447
+ },
+ "257": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    285,
+    0
+   ]
+  },
+  "sprite": 449
+ },
+ "258": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Twirl": 4,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    286,
+    3
+   ],
+   "Crying": [
+    286,
+    6
+   ],
+   "Determined": [
+    286,
+    9
+   ],
+   "Dizzy": [
+    286,
+    13
+   ],
+   "Happy": [
+    286,
+    1
+   ],
+   "Inspired": [
+    286,
+    11
+   ],
+   "Joyous": [
+    286,
+    10
+   ],
+   "Normal": [
+    286,
+    0
+   ],
+   "Pain": [
+    286,
+    2
+   ],
+   "Sad": [
+    286,
+    5
+   ],
+   "Shouting": [
+    286,
+    7
+   ],
+   "Sigh": [
+    286,
+    16
+   ],
+   "Stunned": [
+    286,
+    17
+   ],
+   "Surprised": [
+    286,
+    12
+   ],
+   "Teary-Eyed": [
+    286,
+    8
+   ],
+   "Worried": [
+    286,
+    4
+   ]
+  },
+  "sprite": 450
+ },
+ "259": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    287,
+    0
+   ]
+  },
+  "sprite": 451
+ },
+ "26": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    26,
+    0
+   ]
+  },
+  "sprite": 28
+ },
+ "260": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    288,
+    0
+   ]
+  },
+  "sprite": 452
+ },
+ "261": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    289,
+    0
+   ]
+  },
+  "sprite": 453
+ },
+ "262": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    290,
+    0
+   ]
+  },
+  "sprite": 454
+ },
+ "263": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    291,
+    0
+   ]
+  },
+  "sprite": 455
+ },
+ "264": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    292,
+    0
+   ]
+  },
+  "sprite": 456
+ },
+ "265": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    293,
+    0
+   ]
+  },
+  "sprite": 457
+ },
+ "266": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 0,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    294,
+    0
+   ]
+  },
+  "sprite": 458
+ },
+ "267": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    295,
+    0
+   ]
+  },
+  "sprite": 460
+ },
+ "268": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 0,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    296,
+    0
+   ]
+  },
+  "sprite": 461
+ },
+ "269": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    297,
+    0
+   ]
+  },
+  "sprite": 462
+ },
+ "27": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    27,
+    0
+   ]
+  },
+  "sprite": 29
+ },
+ "270": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    298,
+    0
+   ]
+  },
+  "sprite": 463
+ },
+ "271": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "QuickStrike": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    299,
+    1
+   ],
+   "Happy": [
+    299,
+    2
+   ],
+   "Normal": [
+    299,
+    0
+   ],
+   "Teary-Eyed": [
+    299,
+    3
+   ]
+  },
+  "sprite": 464
+ },
+ "272": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    300,
+    0
+   ]
+  },
+  "sprite": 465
+ },
+ "273": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    301,
+    0
+   ]
+  },
+  "sprite": 466
+ },
+ "274": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    302,
+    0
+   ]
+  },
+  "sprite": 467
+ },
+ "275": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 4,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    303,
+    2
+   ],
+   "Normal": [
+    303,
+    0
+   ],
+   "Teary-Eyed": [
+    303,
+    3
+   ]
+  },
+  "sprite": 469
+ },
+ "276": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    304,
+    0
+   ]
+  },
+  "sprite": 470
+ },
+ "277": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    305,
+    0
+   ]
+  },
+  "sprite": 471
+ },
+ "278": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    306,
+    0
+   ]
+  },
+  "sprite": 472
+ },
+ "279": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    307,
+    0
+   ]
+  },
+  "sprite": 473
+ },
+ "28": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    28,
+    0
+   ]
+  },
+  "sprite": 30
+ },
+ "280": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    308,
+    0
+   ]
+  },
+  "sprite": 474
+ },
+ "281": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    309,
+    0
+   ]
+  },
+  "sprite": 475
+ },
+ "282": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    310,
+    1
+   ],
+   "Inspired": [
+    310,
+    11
+   ],
+   "Normal": [
+    310,
+    0
+   ],
+   "Surprised": [
+    310,
+    12
+   ]
+  },
+  "sprite": 476
+ },
+ "283": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    311,
+    0
+   ]
+  },
+  "sprite": 477
+ },
+ "284": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    312,
+    0
+   ]
+  },
+  "sprite": 478
+ },
+ "285": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    313,
+    0
+   ]
+  },
+  "sprite": 479
+ },
+ "286": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    314,
+    1
+   ],
+   "Inspired": [
+    314,
+    11
+   ],
+   "Joyous": [
+    314,
+    10
+   ],
+   "Normal": [
+    314,
+    0
+   ],
+   "Surprised": [
+    314,
+    12
+   ],
+   "Worried": [
+    314,
+    4
+   ]
+  },
+  "sprite": 480
+ },
+ "287": {
+  "anims": {
+   "Appeal": 2,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    315,
+    0
+   ]
+  },
+  "sprite": 481
+ },
+ "288": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    316,
+    0
+   ]
+  },
+  "sprite": 482
+ },
+ "289": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    317,
+    0
+   ]
+  },
+  "sprite": 483
+ },
+ "29": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    29,
+    0
+   ]
+  },
+  "sprite": 31
+ },
+ "290": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    318,
+    0
+   ]
+  },
+  "sprite": 484
+ },
+ "291": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    319,
+    0
+   ]
+  },
+  "sprite": 485
+ },
+ "292": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    320,
+    0
+   ]
+  },
+  "sprite": 486
+ },
+ "293": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    321,
+    0
+   ]
+  },
+  "sprite": 487
+ },
+ "294": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Eat": 15,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    322,
+    3
+   ],
+   "Happy": [
+    322,
+    1
+   ],
+   "Joyous": [
+    322,
+    10
+   ],
+   "Normal": [
+    322,
+    0
+   ],
+   "Pain": [
+    322,
+    2
+   ],
+   "Sigh": [
+    322,
+    16
+   ],
+   "Stunned": [
+    322,
+    17
+   ],
+   "Surprised": [
+    322,
+    12
+   ]
+  },
+  "sprite": 488
+ },
+ "295": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "sprite": 490
+ },
+ "296": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    324,
+    0
+   ]
+  },
+  "sprite": 491
+ },
+ "297": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    325,
+    0
+   ]
+  },
+  "sprite": 492
+ },
+ "298": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Joyous": [
+    326,
+    10
+   ],
+   "Normal": [
+    326,
+    0
+   ],
+   "Pain": [
+    326,
+    2
+   ],
+   "Teary-Eyed": [
+    326,
+    8
+   ]
+  },
+  "sprite": 493
+ },
+ "299": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    327,
+    0
+   ]
+  },
+  "sprite": 494
+ },
+ "3": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    3,
+    0
+   ]
+  },
+  "sprite": 3
+ },
+ "30": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    30,
+    0
+   ]
+  },
+  "sprite": 32
+ },
+ "300": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    328,
+    3
+   ],
+   "Crying": [
+    328,
+    6
+   ],
+   "Determined": [
+    328,
+    9
+   ],
+   "Dizzy": [
+    328,
+    13
+   ],
+   "Happy": [
+    328,
+    1
+   ],
+   "Inspired": [
+    328,
+    11
+   ],
+   "Joyous": [
+    328,
+    10
+   ],
+   "Normal": [
+    328,
+    0
+   ],
+   "Pain": [
+    328,
+    2
+   ],
+   "Sad": [
+    328,
+    5
+   ],
+   "Shouting": [
+    328,
+    7
+   ],
+   "Sigh": [
+    328,
+    16
+   ],
+   "Stunned": [
+    328,
+    17
+   ],
+   "Surprised": [
+    328,
+    12
+   ],
+   "Teary-Eyed": [
+    328,
+    8
+   ],
+   "Worried": [
+    328,
+    4
+   ]
+  },
+  "sprite": 495
+ },
+ "301": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    329,
+    0
+   ]
+  },
+  "sprite": 496
+ },
+ "302": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    330,
+    3
+   ],
+   "Normal": [
+    330,
+    0
+   ],
+   "Pain": [
+    330,
+    2
+   ],
+   "Stunned": [
+    330,
+    17
+   ],
+   "Surprised": [
+    330,
+    12
+   ],
+   "Teary-Eyed": [
+    330,
+    8
+   ]
+  },
+  "sprite": 497
+ },
+ "303": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    331,
+    3
+   ],
+   "Happy": [
+    331,
+    1
+   ],
+   "Inspired": [
+    331,
+    11
+   ],
+   "Normal": [
+    331,
+    0
+   ],
+   "Surprised": [
+    331,
+    12
+   ],
+   "Worried": [
+    331,
+    4
+   ]
+  },
+  "sprite": 499
+ },
+ "304": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    332,
+    0
+   ]
+  },
+  "sprite": 500
+ },
+ "305": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    333,
+    0
+   ]
+  },
+  "sprite": 501
+ },
+ "306": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    334,
+    0
+   ]
+  },
+  "sprite": 502
+ },
+ "307": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    335,
+    0
+   ]
+  },
+  "sprite": 503
+ },
+ "308": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    336,
+    3
+   ],
+   "Happy": [
+    336,
+    1
+   ],
+   "Inspired": [
+    336,
+    11
+   ],
+   "Normal": [
+    336,
+    0
+   ],
+   "Pain": [
+    336,
+    2
+   ],
+   "Sad": [
+    336,
+    4
+   ],
+   "Stunned": [
+    336,
+    17
+   ],
+   "Surprised": [
+    336,
+    12
+   ]
+  },
+  "sprite": 505
+ },
+ "309": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    337,
+    0
+   ]
+  },
+  "sprite": 506
+ },
+ "31": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    31,
+    0
+   ]
+  },
+  "sprite": 33
+ },
+ "310": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    338,
+    0
+   ]
+  },
+  "sprite": 507
+ },
+ "311": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    339,
+    0
+   ]
+  },
+  "sprite": 508
+ },
+ "312": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shock": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    340,
+    0
+   ]
+  },
+  "sprite": 509
+ },
+ "313": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    341,
+    0
+   ]
+  },
+  "sprite": 510
+ },
+ "314": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    342,
+    0
+   ]
+  },
+  "sprite": 511
+ },
+ "315": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    343,
+    0
+   ]
+  },
+  "sprite": 512
+ },
+ "316": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    344,
+    0
+   ]
+  },
+  "sprite": 513
+ },
+ "317": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    345,
+    0
+   ]
+  },
+  "sprite": 514
+ },
+ "318": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    346,
+    0
+   ]
+  },
+  "sprite": 515
+ },
+ "319": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    347,
+    0
+   ]
+  },
+  "sprite": 516
+ },
+ "32": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    32,
+    0
+   ]
+  },
+  "sprite": 34
+ },
+ "320": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    348,
+    0
+   ]
+  },
+  "sprite": 517
+ },
+ "321": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    349,
+    0
+   ]
+  },
+  "sprite": 518
+ },
+ "322": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    350,
+    0
+   ]
+  },
+  "sprite": 519
+ },
+ "323": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    351,
+    0
+   ]
+  },
+  "sprite": 520
+ },
+ "324": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    352,
+    0
+   ],
+   "Surprised": [
+    352,
+    12
+   ],
+   "Worried": [
+    352,
+    16
+   ]
+  },
+  "sprite": 521
+ },
+ "325": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    353,
+    0
+   ]
+  },
+  "sprite": 522
+ },
+ "326": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    354,
+    0
+   ]
+  },
+  "sprite": 523
+ },
+ "327": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Joyous": [
+    355,
+    10
+   ],
+   "Normal": [
+    355,
+    0
+   ],
+   "Sad": [
+    355,
+    4
+   ],
+   "Shouting": [
+    355,
+    7
+   ],
+   "Surprised": [
+    355,
+    12
+   ]
+  },
+  "sprite": 524
+ },
+ "328": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    356,
+    0
+   ]
+  },
+  "sprite": 525
+ },
+ "329": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    357,
+    0
+   ]
+  },
+  "sprite": 526
+ },
+ "33": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    33,
+    0
+   ]
+  },
+  "sprite": 35
+ },
+ "330": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    358,
+    0
+   ]
+  },
+  "sprite": 527
+ },
+ "331": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    359,
+    0
+   ]
+  },
+  "sprite": 528
+ },
+ "332": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    360,
+    0
+   ]
+  },
+  "sprite": 529
+ },
+ "333": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    361,
+    0
+   ]
+  },
+  "sprite": 530
+ },
+ "334": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    362,
+    0
+   ]
+  },
+  "sprite": 531
+ },
+ "335": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    363,
+    0
+   ]
+  },
+  "sprite": 532
+ },
+ "336": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    364,
+    0
+   ]
+  },
+  "sprite": 533
+ },
+ "337": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    365,
+    0
+   ]
+  },
+  "sprite": 534
+ },
+ "338": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    366,
+    0
+   ]
+  },
+  "sprite": 535
+ },
+ "339": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    367,
+    0
+   ]
+  },
+  "sprite": 536
+ },
+ "34": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    34,
+    0
+   ],
+   "Surprised": [
+    34,
+    12
+   ]
+  },
+  "sprite": 36
+ },
+ "340": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    368,
+    1
+   ],
+   "Normal": [
+    368,
+    0
+   ]
+  },
+  "sprite": 537
+ },
+ "341": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Eat": 15,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    369,
+    0
+   ],
+   "Sad": [
+    369,
+    5
+   ],
+   "Worried": [
+    369,
+    4
+   ]
+  },
+  "sprite": 538
+ },
+ "342": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    370,
+    0
+   ]
+  },
+  "sprite": 540
+ },
+ "343": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    371,
+    0
+   ]
+  },
+  "sprite": 541
+ },
+ "344": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    372,
+    0
+   ]
+  },
+  "sprite": 542
+ },
+ "345": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 0,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    373,
+    0
+   ]
+  },
+  "sprite": 543
+ },
+ "346": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    374,
+    0
+   ]
+  },
+  "sprite": 544
+ },
+ "347": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    375,
+    0
+   ]
+  },
+  "sprite": 545
+ },
+ "348": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    376,
+    3
+   ],
+   "Crying": [
+    376,
+    6
+   ],
+   "Normal": [
+    376,
+    0
+   ],
+   "Pain": [
+    376,
+    2
+   ],
+   "Sad": [
+    376,
+    5
+   ],
+   "Shouting": [
+    376,
+    7
+   ],
+   "Surprised": [
+    376,
+    12
+   ],
+   "Worried": [
+    376,
+    4
+   ]
+  },
+  "sprite": 546
+ },
+ "349": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    377,
+    0
+   ]
+  },
+  "sprite": 547
+ },
+ "35": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 3
+  },
+  "faces": {
+   "Normal": [
+    35,
+    0
+   ]
+  },
+  "sprite": 37
+ },
+ "350": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    378,
+    0
+   ]
+  },
+  "sprite": 549
+ },
+ "351": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    379,
+    0
+   ]
+  },
+  "sprite": 552
+ },
+ "352": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    383,
+    3
+   ],
+   "Normal": [
+    383,
+    0
+   ],
+   "Sad": [
+    383,
+    5
+   ]
+  },
+  "sprite": 556
+ },
+ "353": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    385,
+    0
+   ]
+  },
+  "sprite": 557
+ },
+ "354": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    386,
+    0
+   ],
+   "Pain": [
+    386,
+    2
+   ],
+   "Sad": [
+    386,
+    5
+   ],
+   "Surprised": [
+    386,
+    12
+   ],
+   "Teary-Eyed": [
+    386,
+    8
+   ]
+  },
+  "sprite": 558
+ },
+ "355": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    387,
+    0
+   ]
+  },
+  "sprite": 559
+ },
+ "356": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    388,
+    0
+   ]
+  },
+  "sprite": 560
+ },
+ "357": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    389,
+    0
+   ]
+  },
+  "sprite": 561
+ },
+ "358": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Eat": 15,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    390,
+    1
+   ],
+   "Normal": [
+    390,
+    0
+   ],
+   "Surprised": [
+    390,
+    12
+   ]
+  },
+  "sprite": 562
+ },
+ "359": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    391,
+    0
+   ]
+  },
+  "sprite": 564
+ },
+ "36": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 3
+  },
+  "faces": {
+   "Normal": [
+    36,
+    0
+   ]
+  },
+  "sprite": 38
+ },
+ "360": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    392,
+    0
+   ]
+  },
+  "sprite": 565
+ },
+ "361": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    393,
+    3
+   ],
+   "Happy": [
+    393,
+    1
+   ],
+   "Normal": [
+    393,
+    0
+   ],
+   "Surprised": [
+    393,
+    12
+   ]
+  },
+  "sprite": 566
+ },
+ "362": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    394,
+    0
+   ]
+  },
+  "sprite": 567
+ },
+ "363": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    395,
+    0
+   ]
+  },
+  "sprite": 568
+ },
+ "364": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    396,
+    0
+   ]
+  },
+  "sprite": 569
+ },
+ "365": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "sprite": 570
+ },
+ "366": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    398,
+    0
+   ]
+  },
+  "sprite": 571
+ },
+ "367": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    399,
+    0
+   ]
+  },
+  "sprite": 572
+ },
+ "368": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    400,
+    0
+   ]
+  },
+  "sprite": 573
+ },
+ "369": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    401,
+    0
+   ]
+  },
+  "sprite": 575
+ },
+ "37": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    37,
+    3
+   ],
+   "Crying": [
+    37,
+    6
+   ],
+   "Determined": [
+    37,
+    9
+   ],
+   "Dizzy": [
+    37,
+    13
+   ],
+   "Happy": [
+    37,
+    1
+   ],
+   "Inspired": [
+    37,
+    11
+   ],
+   "Joyous": [
+    37,
+    10
+   ],
+   "Normal": [
+    37,
+    0
+   ],
+   "Pain": [
+    37,
+    2
+   ],
+   "Sad": [
+    37,
+    5
+   ],
+   "Shouting": [
+    37,
+    7
+   ],
+   "Sigh": [
+    37,
+    16
+   ],
+   "Stunned": [
+    37,
+    17
+   ],
+   "Surprised": [
+    37,
+    12
+   ],
+   "Teary-Eyed": [
+    37,
+    8
+   ],
+   "Worried": [
+    37,
+    4
+   ]
+  },
+  "sprite": 39
+ },
+ "370": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    402,
+    0
+   ]
+  },
+  "sprite": 576
+ },
+ "371": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    403,
+    0
+   ],
+   "Pain": [
+    403,
+    2
+   ],
+   "Surprised": [
+    403,
+    12
+   ]
+  },
+  "sprite": 577
+ },
+ "372": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    404,
+    0
+   ]
+  },
+  "sprite": 578
+ },
+ "373": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    405,
+    0
+   ]
+  },
+  "sprite": 579
+ },
+ "374": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    406,
+    0
+   ]
+  },
+  "sprite": 580
+ },
+ "375": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    407,
+    0
+   ]
+  },
+  "sprite": 581
+ },
+ "376": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    408,
+    0
+   ]
+  },
+  "sprite": 582
+ },
+ "377": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    409,
+    0
+   ]
+  },
+  "sprite": 583
+ },
+ "378": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    410,
+    0
+   ]
+  },
+  "sprite": 584
+ },
+ "379": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    411,
+    0
+   ]
+  },
+  "sprite": 585
+ },
+ "38": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    38,
+    0
+   ]
+  },
+  "sprite": 40
+ },
+ "380": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    412,
+    1
+   ],
+   "Normal": [
+    412,
+    0
+   ]
+  },
+  "sprite": 586
+ },
+ "381": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    413,
+    1
+   ],
+   "Normal": [
+    413,
+    0
+   ]
+  },
+  "sprite": 587
+ },
+ "382": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Stomp": 2,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    414,
+    0
+   ]
+  },
+  "sprite": 588
+ },
+ "383": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    415,
+    0
+   ]
+  },
+  "sprite": 589
+ },
+ "384": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    416,
+    0
+   ]
+  },
+  "sprite": 590
+ },
+ "385": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    417,
+    0
+   ],
+   "Special0": [
+    417,
+    1
+   ]
+  },
+  "sprite": 591
+ },
+ "386": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    418,
+    0
+   ]
+  },
+  "sprite": 592
+ },
+ "387": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Angry": [
+    422,
+    3
+   ],
+   "Crying": [
+    422,
+    6
+   ],
+   "Determined": [
+    422,
+    9
+   ],
+   "Dizzy": [
+    422,
+    13
+   ],
+   "Happy": [
+    422,
+    1
+   ],
+   "Inspired": [
+    422,
+    11
+   ],
+   "Joyous": [
+    422,
+    10
+   ],
+   "Normal": [
+    422,
+    0
+   ],
+   "Pain": [
+    422,
+    2
+   ],
+   "Sad": [
+    422,
+    5
+   ],
+   "Shouting": [
+    422,
+    7
+   ],
+   "Sigh": [
+    422,
+    16
+   ],
+   "Stunned": [
+    422,
+    17
+   ],
+   "Surprised": [
+    422,
+    12
+   ],
+   "Teary-Eyed": [
+    422,
+    8
+   ],
+   "Worried": [
+    422,
+    4
+   ]
+  },
+  "sprite": 302
+ },
+ "388": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    423,
+    0
+   ]
+  },
+  "sprite": 303
+ },
+ "389": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    424,
+    0
+   ]
+  },
+  "sprite": 304
+ },
+ "39": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    39,
+    0
+   ]
+  },
+  "sprite": 41
+ },
+ "390": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "MultiStrike": 4,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    425,
+    3
+   ],
+   "Crying": [
+    425,
+    6
+   ],
+   "Determined": [
+    425,
+    9
+   ],
+   "Dizzy": [
+    425,
+    13
+   ],
+   "Happy": [
+    425,
+    1
+   ],
+   "Inspired": [
+    425,
+    11
+   ],
+   "Joyous": [
+    425,
+    10
+   ],
+   "Normal": [
+    425,
+    0
+   ],
+   "Pain": [
+    425,
+    2
+   ],
+   "Sad": [
+    425,
+    5
+   ],
+   "Shouting": [
+    425,
+    7
+   ],
+   "Sigh": [
+    425,
+    16
+   ],
+   "Stunned": [
+    425,
+    17
+   ],
+   "Surprised": [
+    425,
+    12
+   ],
+   "Teary-Eyed": [
+    425,
+    8
+   ],
+   "Worried": [
+    425,
+    4
+   ]
+  },
+  "sprite": 305
+ },
+ "391": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    426,
+    0
+   ]
+  },
+  "sprite": 306
+ },
+ "392": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    427,
+    0
+   ]
+  },
+  "sprite": 307
+ },
+ "393": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    428,
+    3
+   ],
+   "Crying": [
+    428,
+    6
+   ],
+   "Determined": [
+    428,
+    9
+   ],
+   "Dizzy": [
+    428,
+    13
+   ],
+   "Happy": [
+    428,
+    1
+   ],
+   "Inspired": [
+    428,
+    11
+   ],
+   "Joyous": [
+    428,
+    10
+   ],
+   "Normal": [
+    428,
+    0
+   ],
+   "Pain": [
+    428,
+    2
+   ],
+   "Sad": [
+    428,
+    5
+   ],
+   "Shouting": [
+    428,
+    7
+   ],
+   "Sigh": [
+    428,
+    16
+   ],
+   "Stunned": [
+    428,
+    17
+   ],
+   "Surprised": [
+    428,
+    12
+   ],
+   "Teary-Eyed": [
+    428,
+    8
+   ],
+   "Worried": [
+    428,
+    4
+   ]
+  },
+  "sprite": 308
+ },
+ "394": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    429,
+    0
+   ]
+  },
+  "sprite": 309
+ },
+ "395": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    430,
+    0
+   ]
+  },
+  "sprite": 310
+ },
+ "396": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    431,
+    0
+   ]
+  },
+  "sprite": 311
+ },
+ "397": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    432,
+    0
+   ]
+  },
+  "sprite": 312
+ },
+ "398": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    433,
+    0
+   ]
+  },
+  "sprite": 313
+ },
+ "399": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Determined": [
+    434,
+    9
+   ],
+   "Dizzy": [
+    434,
+    13
+   ],
+   "Happy": [
+    434,
+    1
+   ],
+   "Inspired": [
+    434,
+    17
+   ],
+   "Normal": [
+    434,
+    0
+   ],
+   "Pain": [
+    434,
+    2
+   ],
+   "Sad": [
+    434,
+    5
+   ],
+   "Surprised": [
+    434,
+    12
+   ],
+   "Teary-Eyed": [
+    434,
+    8
+   ]
+  },
+  "sprite": 316
+ },
+ "4": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 2,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 4,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    4,
+    3
+   ],
+   "Crying": [
+    4,
+    6
+   ],
+   "Determined": [
+    4,
+    9
+   ],
+   "Dizzy": [
+    4,
+    13
+   ],
+   "Happy": [
+    4,
+    1
+   ],
+   "Inspired": [
+    4,
+    11
+   ],
+   "Joyous": [
+    4,
+    10
+   ],
+   "Normal": [
+    4,
+    0
+   ],
+   "Pain": [
+    4,
+    2
+   ],
+   "Sad": [
+    4,
+    5
+   ],
+   "Shouting": [
+    4,
+    7
+   ],
+   "Sigh": [
+    4,
+    16
+   ],
+   "Stunned": [
+    4,
+    17
+   ],
+   "Surprised": [
+    4,
+    12
+   ],
+   "Teary-Eyed": [
+    4,
+    8
+   ],
+   "Worried": [
+    4,
+    4
+   ]
+  },
+  "sprite": 4
+ },
+ "40": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Crying": [
+    40,
+    6
+   ],
+   "Happy": [
+    40,
+    1
+   ],
+   "Normal": [
+    40,
+    0
+   ],
+   "Sad": [
+    40,
+    5
+   ],
+   "Surprised": [
+    40,
+    12
+   ],
+   "Teary-Eyed": [
+    40,
+    8
+   ],
+   "Worried": [
+    40,
+    4
+   ]
+  },
+  "sprite": 42
+ },
+ "400": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    435,
+    0
+   ]
+  },
+  "sprite": 318
+ },
+ "401": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    436,
+    0
+   ]
+  },
+  "sprite": 319
+ },
+ "402": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    437,
+    0
+   ]
+  },
+  "sprite": 320
+ },
+ "403": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    438,
+    3
+   ],
+   "Crying": [
+    438,
+    6
+   ],
+   "Determined": [
+    438,
+    9
+   ],
+   "Dizzy": [
+    438,
+    13
+   ],
+   "Happy": [
+    438,
+    1
+   ],
+   "Inspired": [
+    438,
+    11
+   ],
+   "Joyous": [
+    438,
+    10
+   ],
+   "Normal": [
+    438,
+    0
+   ],
+   "Pain": [
+    438,
+    2
+   ],
+   "Sad": [
+    438,
+    5
+   ],
+   "Shouting": [
+    438,
+    7
+   ],
+   "Sigh": [
+    438,
+    16
+   ],
+   "Stunned": [
+    438,
+    17
+   ],
+   "Surprised": [
+    438,
+    12
+   ],
+   "Teary-Eyed": [
+    438,
+    8
+   ],
+   "Worried": [
+    438,
+    4
+   ]
+  },
+  "sprite": 321
+ },
+ "404": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    439,
+    0
+   ]
+  },
+  "sprite": 322
+ },
+ "405": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    440,
+    0
+   ]
+  },
+  "sprite": 323
+ },
+ "406": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    441,
+    1
+   ],
+   "Normal": [
+    441,
+    0
+   ],
+   "Sad": [
+    441,
+    5
+   ],
+   "Worried": [
+    441,
+    4
+   ]
+  },
+  "sprite": 324
+ },
+ "407": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    442,
+    0
+   ]
+  },
+  "sprite": 325
+ },
+ "408": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    443,
+    0
+   ]
+  },
+  "sprite": 366
+ },
+ "409": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    444,
+    0
+   ]
+  },
+  "sprite": 367
+ },
+ "41": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 3,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    41,
+    0
+   ]
+  },
+  "sprite": 45
+ },
+ "410": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    445,
+    0
+   ]
+  },
+  "sprite": 364
+ },
+ "411": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    446,
+    0
+   ]
+  },
+  "sprite": 365
+ },
+ "412": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    448,
+    0
+   ]
+  },
+  "sprite": 327
+ },
+ "412-sandy": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    447,
+    0
+   ]
+  },
+  "sprite": 326
+ },
+ "412-trash": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    449,
+    0
+   ]
+  },
+  "sprite": 328
+ },
+ "413": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    451,
+    0
+   ]
+  },
+  "sprite": 330
+ },
+ "413-sandy": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    450,
+    0
+   ]
+  },
+  "sprite": 329
+ },
+ "413-trash": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    452,
+    0
+   ]
+  },
+  "sprite": 331
+ },
+ "414": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 0,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    453,
+    0
+   ]
+  },
+  "sprite": 332
+ },
+ "415": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    454,
+    0
+   ]
+  },
+  "sprite": 334
+ },
+ "416": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    455,
+    0
+   ]
+  },
+  "sprite": 335
+ },
+ "417": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    456,
+    0
+   ]
+  },
+  "sprite": 341
+ },
+ "418": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    457,
+    0
+   ]
+  },
+  "sprite": 347
+ },
+ "419": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    458,
+    0
+   ]
+  },
+  "sprite": 349
+ },
+ "42": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    42,
+    0
+   ]
+  },
+  "sprite": 46
+ },
+ "420": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    459,
+    0
+   ]
+  },
+  "sprite": 336
+ },
+ "421": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    460,
+    0
+   ]
+  },
+  "sprite": 337
+ },
+ "421-sunshine": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    461,
+    0
+   ]
+  },
+  "sprite": 338
+ },
+ "422": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    463,
+    0
+   ]
+  },
+  "sprite": 343
+ },
+ "422-east": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    462,
+    0
+   ]
+  },
+  "sprite": 342
+ },
+ "423": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    465,
+    0
+   ]
+  },
+  "sprite": 345
+ },
+ "423-east": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    464,
+    0
+   ]
+  },
+  "sprite": 344
+ },
+ "424": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    466,
+    0
+   ]
+  },
+  "sprite": 350
+ },
+ "425": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swell": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    467,
+    0
+   ]
+  },
+  "sprite": 339
+ },
+ "426": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    468,
+    0
+   ]
+  },
+  "sprite": 340
+ },
+ "427": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    469,
+    0
+   ]
+  },
+  "sprite": 351
+ },
+ "428": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    470,
+    3
+   ],
+   "Happy": [
+    470,
+    1
+   ],
+   "Inspired": [
+    470,
+    11
+   ],
+   "Normal": [
+    470,
+    0
+   ],
+   "Pain": [
+    470,
+    2
+   ],
+   "Stunned": [
+    470,
+    16
+   ],
+   "Surprised": [
+    470,
+    12
+   ]
+  },
+  "sprite": 352
+ },
+ "429": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    471,
+    0
+   ]
+  },
+  "sprite": 353
+ },
+ "43": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    43,
+    0
+   ]
+  },
+  "sprite": 47
+ },
+ "430": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    472,
+    0
+   ]
+  },
+  "sprite": 354
+ },
+ "431": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    473,
+    0
+   ]
+  },
+  "sprite": 370
+ },
+ "432": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    474,
+    0
+   ]
+  },
+  "sprite": 371
+ },
+ "433": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Sound": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    475,
+    0
+   ]
+  },
+  "sprite": 359
+ },
+ "434": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    476,
+    0
+   ]
+  },
+  "sprite": 355
+ },
+ "435": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    477,
+    0
+   ],
+   "Surprised": [
+    477,
+    12
+   ]
+  },
+  "sprite": 356
+ },
+ "436": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    478,
+    0
+   ]
+  },
+  "sprite": 360
+ },
+ "437": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    479,
+    0
+   ]
+  },
+  "sprite": 361
+ },
+ "438": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    480,
+    0
+   ]
+  },
+  "sprite": 363
+ },
+ "439": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 3,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    481,
+    0
+   ]
+  },
+  "sprite": 369
+ },
+ "44": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    44,
+    0
+   ]
+  },
+  "sprite": 49
+ },
+ "440": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Dance": 4,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    482,
+    0
+   ]
+  },
+  "sprite": 368
+ },
+ "441": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    483,
+    3
+   ],
+   "Dizzy": [
+    483,
+    13
+   ],
+   "Happy": [
+    483,
+    1
+   ],
+   "Joyous": [
+    483,
+    10
+   ],
+   "Normal": [
+    483,
+    0
+   ],
+   "Pain": [
+    483,
+    2
+   ],
+   "Sad": [
+    483,
+    17
+   ],
+   "Surprised": [
+    483,
+    12
+   ],
+   "Worried": [
+    483,
+    4
+   ]
+  },
+  "sprite": 357
+ },
+ "442": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    484,
+    0
+   ],
+   "Stunned": [
+    484,
+    16
+   ]
+  },
+  "sprite": 385
+ },
+ "443": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    485,
+    0
+   ]
+  },
+  "sprite": 393
+ },
+ "444": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    486,
+    0
+   ]
+  },
+  "sprite": 395
+ },
+ "445": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    487,
+    0
+   ]
+  },
+  "sprite": 397
+ },
+ "446": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Twirl": 4,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    488,
+    3
+   ],
+   "Crying": [
+    488,
+    6
+   ],
+   "Determined": [
+    488,
+    9
+   ],
+   "Dizzy": [
+    488,
+    13
+   ],
+   "Happy": [
+    488,
+    1
+   ],
+   "Inspired": [
+    488,
+    11
+   ],
+   "Joyous": [
+    488,
+    10
+   ],
+   "Normal": [
+    488,
+    0
+   ],
+   "Pain": [
+    488,
+    2
+   ],
+   "Sad": [
+    488,
+    5
+   ],
+   "Shouting": [
+    488,
+    7
+   ],
+   "Sigh": [
+    488,
+    16
+   ],
+   "Special2": [
+    488,
+    18
+   ],
+   "Stunned": [
+    488,
+    17
+   ],
+   "Surprised": [
+    488,
+    12
+   ],
+   "Teary-Eyed": [
+    488,
+    8
+   ],
+   "Worried": [
+    488,
+    4
+   ]
+  },
+  "sprite": 372
+ },
+ "447": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 3,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    489,
+    3
+   ],
+   "Crying": [
+    489,
+    6
+   ],
+   "Determined": [
+    489,
+    9
+   ],
+   "Dizzy": [
+    489,
+    13
+   ],
+   "Happy": [
+    489,
+    1
+   ],
+   "Inspired": [
+    489,
+    11
+   ],
+   "Joyous": [
+    489,
+    10
+   ],
+   "Normal": [
+    489,
+    0
+   ],
+   "Pain": [
+    489,
+    2
+   ],
+   "Sad": [
+    489,
+    5
+   ],
+   "Shouting": [
+    489,
+    7
+   ],
+   "Sigh": [
+    489,
+    16
+   ],
+   "Stunned": [
+    489,
+    17
+   ],
+   "Surprised": [
+    489,
+    12
+   ],
+   "Teary-Eyed": [
+    489,
+    8
+   ],
+   "Worried": [
+    489,
+    4
+   ]
+  },
+  "sprite": 390
+ },
+ "448": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 3,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    490,
+    0
+   ]
+  },
+  "sprite": 391
+ },
+ "449": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    491,
+    0
+   ]
+  },
+  "sprite": 379
+ },
+ "45": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "sprite": 50
+ },
+ "450": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    492,
+    0
+   ]
+  },
+  "sprite": 381
+ },
+ "451": {
+  "anims": {
+   "Attack": 1,
+   "Bite": 2,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    493,
+    0
+   ],
+   "Pain": [
+    493,
+    2
+   ],
+   "Sad": [
+    493,
+    5
+   ],
+   "Surprised": [
+    493,
+    12
+   ],
+   "Teary-Eyed": [
+    493,
+    8
+   ],
+   "Worried": [
+    493,
+    4
+   ]
+  },
+  "sprite": 373
+ },
+ "452": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    494,
+    3
+   ],
+   "Normal": [
+    494,
+    0
+   ],
+   "Pain": [
+    494,
+    2
+   ],
+   "Surprised": [
+    494,
+    12
+   ]
+  },
+  "sprite": 374
+ },
+ "453": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    495,
+    0
+   ]
+  },
+  "sprite": 375
+ },
+ "454": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    496,
+    0
+   ]
+  },
+  "sprite": 376
+ },
+ "455": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    497,
+    0
+   ]
+  },
+  "sprite": 377
+ },
+ "456": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    498,
+    0
+   ]
+  },
+  "sprite": 383
+ },
+ "457": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    499,
+    0
+   ]
+  },
+  "sprite": 384
+ },
+ "458": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    500,
+    0
+   ]
+  },
+  "sprite": 382
+ },
+ "459": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Inspired": [
+    501,
+    11
+   ],
+   "Normal": [
+    501,
+    0
+   ],
+   "Pain": [
+    501,
+    2
+   ],
+   "Surprised": [
+    501,
+    12
+   ],
+   "Worried": [
+    501,
+    4
+   ]
+  },
+  "sprite": 387
+ },
+ "46": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    46,
+    0
+   ]
+  },
+  "sprite": 51
+ },
+ "460": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    502,
+    0
+   ]
+  },
+  "sprite": 388
+ },
+ "461": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    503,
+    3
+   ],
+   "Normal": [
+    503,
+    0
+   ],
+   "Pain": [
+    503,
+    2
+   ],
+   "Surprised": [
+    503,
+    12
+   ]
+  },
+  "sprite": 389
+ },
+ "462": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    504,
+    0
+   ],
+   "Surprised": [
+    504,
+    12
+   ]
+  },
+  "sprite": 408
+ },
+ "463": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    505,
+    0
+   ]
+  },
+  "sprite": 409
+ },
+ "464": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    506,
+    0
+   ]
+  },
+  "sprite": 410
+ },
+ "465": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    507,
+    0
+   ]
+  },
+  "sprite": 411
+ },
+ "466": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    508,
+    0
+   ]
+  },
+  "sprite": 412
+ },
+ "467": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 3,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    509,
+    0
+   ],
+   "Surprised": [
+    509,
+    12
+   ]
+  },
+  "sprite": 413
+ },
+ "468": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    510,
+    0
+   ]
+  },
+  "sprite": 414
+ },
+ "469": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    511,
+    0
+   ]
+  },
+  "sprite": 415
+ },
+ "47": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    47,
+    0
+   ]
+  },
+  "sprite": 52
+ },
+ "470": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    512,
+    0
+   ]
+  },
+  "sprite": 416
+ },
+ "471": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "TailWhip": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    513,
+    0
+   ]
+  },
+  "sprite": 417
+ },
+ "472": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    514,
+    0
+   ]
+  },
+  "sprite": 418
+ },
+ "473": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    515,
+    0
+   ]
+  },
+  "sprite": 419
+ },
+ "474": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    516,
+    0
+   ]
+  },
+  "sprite": 420
+ },
+ "475": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    517,
+    0
+   ]
+  },
+  "sprite": 421
+ },
+ "476": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    518,
+    0
+   ]
+  },
+  "sprite": 422
+ },
+ "477": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    519,
+    0
+   ],
+   "Pain": [
+    519,
+    2
+   ]
+  },
+  "sprite": 423
+ },
+ "478": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    520,
+    0
+   ]
+  },
+  "sprite": 427
+ },
+ "479": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    521,
+    0
+   ]
+  },
+  "sprite": 428
+ },
+ "48": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    48,
+    0
+   ]
+  },
+  "sprite": 53
+ },
+ "480": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    522,
+    0
+   ]
+  },
+  "sprite": 398
+ },
+ "481": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    523,
+    0
+   ],
+   "Pain": [
+    523,
+    2
+   ]
+  },
+  "sprite": 400
+ },
+ "482": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hover": 4,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    524,
+    0
+   ]
+  },
+  "sprite": 402
+ },
+ "483": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    525,
+    0
+   ]
+  },
+  "sprite": 404
+ },
+ "484": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Scratch": 2,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    526,
+    0
+   ]
+  },
+  "sprite": 406
+ },
+ "485": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    527,
+    0
+   ]
+  },
+  "sprite": 429
+ },
+ "486": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    528,
+    0
+   ]
+  },
+  "sprite": 430
+ },
+ "487": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    529,
+    0
+   ]
+  },
+  "sprite": 432
+ },
+ "487-origin": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Scratch": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    536,
+    0
+   ]
+  },
+  "sprite": 433
+ },
+ "488": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    530,
+    0
+   ]
+  },
+  "sprite": 434
+ },
+ "489": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    531,
+    0
+   ]
+  },
+  "sprite": 435
+ },
+ "49": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "FlapAround": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    49,
+    0
+   ]
+  },
+  "sprite": 54
+ },
+ "490": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Crying": [
+    532,
+    6
+   ],
+   "Happy": [
+    532,
+    1
+   ],
+   "Joyous": [
+    532,
+    10
+   ],
+   "Normal": [
+    532,
+    0
+   ],
+   "Stunned": [
+    532,
+    17
+   ],
+   "Surprised": [
+    532,
+    12
+   ],
+   "Teary-Eyed": [
+    532,
+    8
+   ]
+  },
+  "sprite": 407
+ },
+ "491": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    533,
+    0
+   ]
+  },
+  "sprite": 436
+ },
+ "492": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Emit": 4,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    534,
+    3
+   ],
+   "Determined": [
+    534,
+    9
+   ],
+   "Happy": [
+    534,
+    1
+   ],
+   "Inspired": [
+    534,
+    11
+   ],
+   "Normal": [
+    534,
+    0
+   ],
+   "Pain": [
+    534,
+    2
+   ],
+   "Shouting": [
+    534,
+    7
+   ],
+   "Special0": [
+    534,
+    14
+   ],
+   "Surprised": [
+    534,
+    12
+   ],
+   "Worried": [
+    534,
+    4
+   ]
+  },
+  "sprite": 438
+ },
+ "492-sky": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    535,
+    0
+   ]
+  },
+  "sprite": 439
+ },
+ "5": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    5,
+    0
+   ]
+  },
+  "sprite": 5
+ },
+ "50": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    50,
+    0
+   ],
+   "Stunned": [
+    50,
+    2
+   ]
+  },
+  "sprite": 55
+ },
+ "51": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "SpAttack": 11,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    51,
+    0
+   ]
+  },
+  "sprite": 57
+ },
+ "52": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "MultiStrike": 4,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    52,
+    3
+   ],
+   "Crying": [
+    52,
+    6
+   ],
+   "Determined": [
+    52,
+    9
+   ],
+   "Dizzy": [
+    52,
+    13
+   ],
+   "Happy": [
+    52,
+    1
+   ],
+   "Inspired": [
+    52,
+    11
+   ],
+   "Joyous": [
+    52,
+    10
+   ],
+   "Normal": [
+    52,
+    0
+   ],
+   "Pain": [
+    52,
+    2
+   ],
+   "Sad": [
+    52,
+    5
+   ],
+   "Shouting": [
+    52,
+    7
+   ],
+   "Sigh": [
+    52,
+    16
+   ],
+   "Stunned": [
+    52,
+    17
+   ],
+   "Surprised": [
+    52,
+    12
+   ],
+   "Teary-Eyed": [
+    52,
+    8
+   ],
+   "Worried": [
+    52,
+    4
+   ]
+  },
+  "sprite": 59
+ },
+ "53": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 11,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    53,
+    0
+   ]
+  },
+  "sprite": 60
+ },
+ "54": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    54,
+    3
+   ],
+   "Crying": [
+    54,
+    6
+   ],
+   "Happy": [
+    54,
+    9
+   ],
+   "Inspired": [
+    54,
+    11
+   ],
+   "Normal": [
+    54,
+    0
+   ],
+   "Pain": [
+    54,
+    2
+   ],
+   "Sad": [
+    54,
+    5
+   ],
+   "Shouting": [
+    54,
+    7
+   ],
+   "Surprised": [
+    54,
+    12
+   ],
+   "Teary-Eyed": [
+    54,
+    8
+   ],
+   "Worried": [
+    54,
+    4
+   ]
+  },
+  "sprite": 61
+ },
+ "55": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiScratch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    55,
+    0
+   ]
+  },
+  "sprite": 62
+ },
+ "56": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Chop": 2,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    56,
+    1
+   ],
+   "Normal": [
+    56,
+    0
+   ]
+  },
+  "sprite": 63
+ },
+ "57": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 4,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    57,
+    0
+   ]
+  },
+  "sprite": 64
+ },
+ "58": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    58,
+    0
+   ]
+  },
+  "sprite": 65
+ },
+ "59": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "QuickStrike": 2,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    59,
+    0
+   ]
+  },
+  "sprite": 66
+ },
+ "6": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    6,
+    1
+   ],
+   "Normal": [
+    6,
+    0
+   ],
+   "Pain": [
+    6,
+    2
+   ],
+   "Special0": [
+    6,
+    9
+   ],
+   "Surprised": [
+    6,
+    12
+   ],
+   "Teary-Eyed": [
+    6,
+    8
+   ]
+  },
+  "sprite": 6
+ },
+ "60": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    60,
+    0
+   ]
+  },
+  "sprite": 67
+ },
+ "61": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    61,
+    0
+   ]
+  },
+  "sprite": 68
+ },
+ "62": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    62,
+    0
+   ]
+  },
+  "sprite": 69
+ },
+ "63": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 2,
+   "Rotate": 12,
+   "Shoot": 4,
+   "Sleep": 5,
+   "SpAttack": 11,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    63,
+    0
+   ]
+  },
+  "sprite": 70
+ },
+ "64": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    64,
+    0
+   ]
+  },
+  "sprite": 71
+ },
+ "65": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    65,
+    2
+   ],
+   "Normal": [
+    65,
+    0
+   ],
+   "Surprised": [
+    65,
+    1
+   ]
+  },
+  "sprite": 72
+ },
+ "66": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 4,
+   "Pose": 17,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    66,
+    3
+   ],
+   "Crying": [
+    66,
+    6
+   ],
+   "Happy": [
+    66,
+    9
+   ],
+   "Inspired": [
+    66,
+    11
+   ],
+   "Normal": [
+    66,
+    0
+   ],
+   "Pain": [
+    66,
+    2
+   ],
+   "Sad": [
+    66,
+    5
+   ],
+   "Shouting": [
+    66,
+    7
+   ],
+   "Surprised": [
+    66,
+    12
+   ],
+   "Teary-Eyed": [
+    66,
+    8
+   ],
+   "Worried": [
+    66,
+    4
+   ]
+  },
+  "sprite": 73
+ },
+ "67": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 4,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    67,
+    0
+   ]
+  },
+  "sprite": 74
+ },
+ "68": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Kick": 4,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "sprite": 75
+ },
+ "69": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    69,
+    0
+   ],
+   "Pain": [
+    69,
+    1
+   ]
+  },
+  "sprite": 76
+ },
+ "7": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Cringe": 30,
+   "DeepBreath": 21,
+   "Double": 9,
+   "Eat": 15,
+   "EventSleep": 13,
+   "Faint": 33,
+   "Float": 20,
+   "Head": 29,
+   "HitGround": 34,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Laying": 27,
+   "LeapForth": 28,
+   "LookUp": 24,
+   "LostBalance": 31,
+   "Nod": 22,
+   "Pain": 19,
+   "Pose": 17,
+   "Pull": 18,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sink": 25,
+   "Sit": 23,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Trip": 26,
+   "Tumble": 16,
+   "TumbleBack": 32,
+   "Wake": 14,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Angry": [
+    7,
+    3
+   ],
+   "Crying": [
+    7,
+    6
+   ],
+   "Determined": [
+    7,
+    9
+   ],
+   "Dizzy": [
+    7,
+    13
+   ],
+   "Happy": [
+    7,
+    1
+   ],
+   "Inspired": [
+    7,
+    11
+   ],
+   "Joyous": [
+    7,
+    10
+   ],
+   "Normal": [
+    7,
+    0
+   ],
+   "Pain": [
+    7,
+    2
+   ],
+   "Sad": [
+    7,
+    5
+   ],
+   "Shouting": [
+    7,
+    7
+   ],
+   "Sigh": [
+    7,
+    16
+   ],
+   "Stunned": [
+    7,
+    17
+   ],
+   "Surprised": [
+    7,
+    12
+   ],
+   "Teary-Eyed": [
+    7,
+    8
+   ],
+   "Worried": [
+    7,
+    4
+   ]
+  },
+  "sprite": 7
+ },
+ "70": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    70,
+    0
+   ]
+  },
+  "sprite": 77
+ },
+ "71": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    71,
+    0
+   ]
+  },
+  "sprite": 78
+ },
+ "72": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 4,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    72,
+    0
+   ]
+  },
+  "sprite": 79
+ },
+ "73": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    73,
+    0
+   ]
+  },
+  "sprite": 80
+ },
+ "74": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    74,
+    0
+   ]
+  },
+  "sprite": 81
+ },
+ "75": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Rumble": 4,
+   "Shoot": 4,
+   "Slam": 2,
+   "Sleep": 5,
+   "SpAttack": 3,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    75,
+    3
+   ],
+   "Joyous": [
+    75,
+    10
+   ],
+   "Normal": [
+    75,
+    0
+   ],
+   "Surprised": [
+    75,
+    12
+   ]
+  },
+  "sprite": 82
+ },
+ "76": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    76,
+    0
+   ]
+  },
+  "sprite": 83
+ },
+ "77": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    77,
+    0
+   ]
+  },
+  "sprite": 84
+ },
+ "78": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "RearUp": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    78,
+    0
+   ]
+  },
+  "sprite": 85
+ },
+ "79": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    79,
+    0
+   ]
+  },
+  "sprite": 86
+ },
+ "8": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    8,
+    0
+   ]
+  },
+  "sprite": 8
+ },
+ "80": {
+  "anims": {
+   "Appeal": 4,
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shake": 4,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    80,
+    0
+   ]
+  },
+  "sprite": 87
+ },
+ "81": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Joyous": [
+    81,
+    10
+   ],
+   "Normal": [
+    81,
+    0
+   ],
+   "Surprised": [
+    81,
+    12
+   ]
+  },
+  "sprite": 88
+ },
+ "82": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    82,
+    0
+   ]
+  },
+  "sprite": 89
+ },
+ "83": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    83,
+    0
+   ]
+  },
+  "sprite": 90
+ },
+ "84": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 4,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    84,
+    0
+   ]
+  },
+  "sprite": 92
+ },
+ "85": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Jab": 4,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 11,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    85,
+    0
+   ]
+  },
+  "sprite": 94
+ },
+ "86": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    86,
+    0
+   ]
+  },
+  "sprite": 95
+ },
+ "87": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    87,
+    0
+   ]
+  },
+  "sprite": 96
+ },
+ "88": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    88,
+    0
+   ],
+   "Pain": [
+    88,
+    2
+   ],
+   "Surprised": [
+    88,
+    12
+   ]
+  },
+  "sprite": 97
+ },
+ "89": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    89,
+    0
+   ]
+  },
+  "sprite": 98
+ },
+ "9": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Ricochet": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Angry": [
+    9,
+    3
+   ],
+   "Normal": [
+    9,
+    0
+   ],
+   "Pain": [
+    9,
+    2
+   ]
+  },
+  "sprite": 9
+ },
+ "90": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    90,
+    0
+   ]
+  },
+  "sprite": 99
+ },
+ "91": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0,
+   "Withdraw": 4
+  },
+  "faces": {
+   "Normal": [
+    91,
+    0
+   ]
+  },
+  "sprite": 100
+ },
+ "92": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Lick": 4,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 1,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    92,
+    0
+   ]
+  },
+  "sprite": 101
+ },
+ "93": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Lick": 4,
+   "MultiStrike": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    93,
+    3
+   ],
+   "Dizzy": [
+    93,
+    13
+   ],
+   "Joyous": [
+    93,
+    16
+   ],
+   "Normal": [
+    93,
+    0
+   ],
+   "Pain": [
+    93,
+    2
+   ],
+   "Surprised": [
+    93,
+    12
+   ]
+  },
+  "sprite": 102
+ },
+ "94": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Lick": 3,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Angry": [
+    94,
+    2
+   ],
+   "Happy": [
+    94,
+    1
+   ],
+   "Normal": [
+    94,
+    0
+   ],
+   "Pain": [
+    94,
+    3
+   ],
+   "Sad": [
+    94,
+    4
+   ],
+   "Surprised": [
+    94,
+    6
+   ]
+  },
+  "sprite": 103
+ },
+ "95": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 1,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    95,
+    0
+   ]
+  },
+  "sprite": 104
+ },
+ "96": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Happy": [
+    96,
+    1
+   ],
+   "Normal": [
+    96,
+    0
+   ],
+   "Sad": [
+    96,
+    16
+   ]
+  },
+  "sprite": 105
+ },
+ "97": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Punch": 2,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "SpAttack": 4,
+   "Swing": 8,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    97,
+    0
+   ]
+  },
+  "sprite": 106
+ },
+ "98": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Slam": 2,
+   "Sleep": 5,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    98,
+    0
+   ]
+  },
+  "sprite": 107
+ },
+ "99": {
+  "anims": {
+   "Attack": 1,
+   "Charge": 11,
+   "Double": 9,
+   "Hop": 10,
+   "Hurt": 6,
+   "Idle": 7,
+   "Rotate": 12,
+   "Shoot": 3,
+   "Sleep": 5,
+   "Strike": 2,
+   "Swing": 8,
+   "Twirl": 12,
+   "Walk": 0
+  },
+  "faces": {
+   "Normal": [
+    99,
+    0
+   ]
+  },
+  "sprite": 108
+ }
+}

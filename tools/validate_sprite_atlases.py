@@ -23,6 +23,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pmd_release  # noqa: E402
+
+
 def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -34,6 +38,9 @@ def validate(atlas_dir: Path) -> tuple[list[str], dict]:
     if not root_path.is_file():
         return [f"missing {root_path.relative_to(ROOT).as_posix()}"], stats
     root = load_json(root_path)
+    # official PMD art (tools/pmd_release.py): never in the atlas; official portrait columns blank
+    official = pmd_release.official_files()
+    blank = pmd_release.blank_columns()
     if root.get("version") != 1:
         errors.append(f"unsupported root index version {root.get('version')!r}")
 
@@ -76,8 +83,11 @@ def validate(atlas_dir: Path) -> tuple[list[str], dict]:
             if base.is_dir():
                 fam_dirs |= {p.parent.relative_to(ROOT).as_posix() for p in base.rglob("*.png")}
         for d in sorted(fam_dirs):
-            src_names = sorted(p.name for p in (ROOT / d).glob("*.png"))
+            src_names = sorted(p.name for p in (ROOT / d).glob("*.png") if f"{d}/{p.name}" not in official)
             indexed = idx["dirs"].get(d, {})
+            leaked = sorted(n for n in indexed if f"{d}/{n}" in official)
+            if leaked:
+                errors.append(f"{fam}: {len(leaked)} OFFICIAL PMD sheets packed in {d} (first: {leaked[0]})")
             missing = sorted(set(src_names) - set(indexed))
             extra = sorted(set(indexed) - set(src_names))
             if missing:
@@ -101,6 +111,8 @@ def validate(atlas_dir: Path) -> tuple[list[str], dict]:
                     continue
                 with Image.open(src) as sim:
                     want = sim.convert("RGBA")
+                if f"{d}/{name}" in blank:
+                    want = pmd_release.blanked(want, blank[f"{d}/{name}"])
                 if want.size != (w, h):
                     errors.append(f"{fam}: {d}/{name} is {want.size}, index says {(w, h)}")
                     continue
