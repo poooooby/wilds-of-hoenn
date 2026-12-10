@@ -65,6 +65,7 @@ from form_art_map import FORM_ART, SHINY_DIR_OVERRIDE  # noqa: E402
 from pmd_official import community_edits, community_redraw, official_anims, official_emotions  # noqa: E402
 from pmd_rip import load_map as load_rip_map  # noqa: E402
 import pmd_shiny_fix  # noqa: E402
+import gen10_art  # noqa: E402
 DEFAULT_SRC = ROOT.parent / "SpriteCollab"
 DEFAULT_OUT = ROOT / "assets" / "pmd"
 
@@ -1374,6 +1375,10 @@ def main() -> int:
             if shiny is not None:
                 shiny.save(out / "portraits" / f"{key}-shiny.png", "PNG", optimize=True)
         pstats["baked"] += 1
+    # WoobleDex's Generation X first stages (Browt, Pombon, Gecqua): Emmuffin's portraits from
+    # the reference folder (tools/gen10_art.py; nothing without it). Not ROM pieces: no `rip`.
+    if wanted is None or any(d in wanted for d in gen10_art.PORTRAITS):
+        pstats["baked"] += gen10_art.add_portraits(out, pindex["dex"])
     pindex.pop("ripVersion", None)
     if rom is not None:
         pindex["ripVersion"] = rip_version({k: e["rip"] for k, e in pindex["dex"].items() if "rip" in e})

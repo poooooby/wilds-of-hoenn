@@ -1026,4 +1026,15 @@ return {
   [1023] = 0.91, -- Iron Crown (quadruped, 29 px -> 26 px)
   [1024] = 0.71, -- Terapagos (quadruped, 19 px -> 13 px)
   [1025] = 0.96, -- Pecharunt (ball, 14 px -> 13 px)
+  -- WoobleDex's Generation X starters (tools/gen10_art.py): the evolutions are drawn at
+  -- their stage's size already; the first stages' sheets are bigger than their stage
+  [1026] = 0.71, -- Browt (legs, 21 px -> 15 px)
+  [1027] = 1.00, -- Brumpeak (legs, 19 px -> 19 px)
+  [1028] = 1.00, -- Bushawk (wings, 27 px -> 27 px)
+  [1029] = 0.79, -- Pombon (quadruped, 19 px -> 15 px)
+  [1030] = 1.00, -- Bonshin (quadruped, 19 px -> 19 px)
+  [1031] = 1.00, -- Baronguard (quadruped, 27 px -> 27 px)
+  [1032] = 0.64, -- Gecqua (upright, 25 px -> 16 px)
+  [1033] = 1.00, -- Tailash (upright, 19 px -> 19 px)
+  [1034] = 1.00, -- Shengong (squiggle, 28 px -> 28 px)
 }

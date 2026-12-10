@@ -1,8 +1,14 @@
 # Changelog
 
-## 2.2.0-beta.1 (2026-12-09)
+## 2.2.0 (2026-12-09)
 
 ### Added
+
+- **WoobleDex's Generation X starters** in the overworld, in both sprite styles: Browt, Pombon and
+  Gecqua with their evolutions (Brumpeak, Bushawk, Bonshin, Baronguard, Tailash and Shengong),
+  normal and shiny, as wild Pokémon and as your partner. Browt, Pombon and Gecqua also have a
+  portrait. They appear in the wild with WoobleSpawns' GENERATION X option on (WoobleDex
+  v1.23.0+, WoobleSpawns 0.21.0+).
 
 - With WoobleDex v1.23.0+, your partner shows the form it changes into, in both sprite styles: Arceus's
   17 Plate types, Silvally's 17 Memory types, Keldeo's Resolute Form, Genesect's four Drives,

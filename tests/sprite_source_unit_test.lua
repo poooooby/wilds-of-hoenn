@@ -113,7 +113,13 @@ check(p700Hgss ~= nil and p700Hgss:find("true_size18/hgss", 1, true) ~= nil,
 
 -- Out-of-range dex numbers resolve to nothing, not a garbage path.
 eq(SpriteSource.normalPath(mod, 0), nil, "dex 0 resolves to nothing")
-eq(SpriteSource.normalPath(mod, 1026), nil, "dex 1026 (beyond Wilds' own coverage) resolves to nothing")
+eq(SpriteSource.normalPath(mod, 1035), nil, "dex 1035 (beyond WoobleDex's Generation X) resolves to nothing")
+-- WoobleDex's Generation X starters (#1026-1034, tools/gen10_art.py) have land art of their own
+for dex = 1026, 1034 do
+  local p = SpriteSource.normalPath(mod, dex)
+  check(p ~= nil and p:find("true_size18/hgss/" .. dex .. "-normal", 1, true) ~= nil,
+    "Generation X #" .. dex .. " resolves to its own land sheet")
+end
 eq(SpriteSource.normalPath(mod, 999999), nil, "absurd dex resolves to nothing")
 
 -- pathFor: shiny requested and present -> shiny path.
@@ -179,8 +185,11 @@ eq(pStale, pSwim, "a stale 'followers' style resolves exactly like HGSS / PokeMM
 
 -- A dex with no water-kind art at all falls through to land (narrower
 -- water coverage than land is expected).
-local pWaterFallback = SpriteSource.normalPath(mod, 1026, SpriteSource.STYLE_POKEMMO, SpriteSource.PRESENTATION_SWIMMING)
+local pWaterFallback = SpriteSource.normalPath(mod, 1035, SpriteSource.STYLE_POKEMMO, SpriteSource.PRESENTATION_SWIMMING)
 eq(pWaterFallback, nil, "a dex beyond Wilds' own coverage resolves to nothing even for water presentation")
+local pGecquaSwim = SpriteSource.normalPath(mod, 1032, SpriteSource.STYLE_POKEMMO, SpriteSource.PRESENTATION_SWIMMING)
+check(pGecquaSwim ~= nil and pGecquaSwim:find("true_size18/hgss/1032-normal", 1, true) ~= nil,
+  "Gecqua in water (no water art) draws its land sheet")
 
 -- A nil/unrecognized style defaults to HGSS / PokeMMO, matching
 -- SpriteSource.DEFAULT_STYLE -- never a silent empty path.
@@ -286,6 +295,12 @@ do
     end
     check(SS.pmdInfo(realMod, "479-heat") ~= nil, "...and a form under its <dex3>-<form> key")
     check(SS.portraitInfo(realMod, 25) ~= nil, "the real portrait index has dex 25 under its plain number")
+    for _, dex in ipairs({ 1026, 1029, 1032 }) do  -- Generation X's first stages (tools/gen10_art.py)
+      local info = SS.portraitInfo(realMod, dex)
+      check(info ~= nil and info.emotions[1] == "Normal", "the real portrait index has Generation X #" .. dex)
+      check(SS.portraitCell(info, dex, false, "Happy") == "assets/pmd/portraits/" .. dex .. "-normal.png",
+        "...its one face stands in for every emotion")
+    end
   else
     print("skip: no baked assets/pmd (a fresh clone)")
   end

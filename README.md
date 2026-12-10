@@ -137,7 +137,9 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 
 ## 🔗 Works With
 
-- [WoobleDex](https://github.com/poooooby/national_dex_gen3): wild Pokémon up to #1025, and (with
+- [WoobleDex](https://github.com/poooooby/national_dex_gen3): wild Pokémon up to #1025, plus its
+  Generation X starters (Browt, Pombon, Gecqua and their evolutions) with WoobleSpawns' GENERATION X
+  option on, and (with
   WoobleDex v1.23.0+) your partner shows the form it is in: Arceus's and Silvally's types, Genesect's Drives, Burmy's cloak,
   Deerling's and Sawsbuck's season, Furfrou's trim and more.
 - [WoobleSpritePack](https://github.com/poooooby/g9-battle-sprites-gen3): battle sprites for the new species.
@@ -175,6 +177,9 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   **CC BY-NC 4.0** (non-commercial). Per-species artists are in `assets/pmd/CREDITS.txt`.
 - **Art from the original Mystery Dungeon games:** © Spike Chunsoft / Nintendo / The Pokémon
   Company. Never included: it is rebuilt on your machine from your own Explorers of Sky ROM.
+- **WoobleDex's Generation X starters:** Browt, Pombon and Gecqua's overworld sprites by TOBALCR
+  and portraits by Emmuffin; their evolutions drawn from Sprite Fusion stills of fan designs by
+  sbg1990 and Nooklaus ([full credits](THIRD_PARTY_NOTICES.md)).
 - **Zygarde 100% overworld sprite:** [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion)
   (Liamjd14, kittenchilly).
 - **The community:** many features began as player suggestions on Discord. See

@@ -39,7 +39,8 @@ def bad_index_key(key: str) -> str | None:
     "<dex3>-<form>" key ("479-heat"); anything else is never found, so the whole PMD
     style silently falls back to HGSS (this shipped broken once with "006")."""
     if key.isdigit():
-        return None if key == str(int(key)) and 1 <= int(key) <= 1025 else "base keys are plain dex numbers (no zero padding)"
+        # 1026-1034: WoobleDex's Generation X (portraits only, tools/gen10_art.py)
+        return None if key == str(int(key)) and 1 <= int(key) <= 1034 else "base keys are plain dex numbers (no zero padding)"
     base, _, form = key.partition("-")
     if len(base) >= 3 and base.isdigit() and form:
         return None
