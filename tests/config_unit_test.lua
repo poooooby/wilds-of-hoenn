@@ -113,6 +113,26 @@ check(Config.portraitsEnabled(mod), "Portraits: on when never set")
 optionStore = { portraits = false }
 check(not Config.portraitsEnabled(mod), "...off when switched off")
 optionStore = {}
+-- Re-Extract PMD: only with the official art's recipes, shown only on the PMD style
+local function rowOf(key)
+  for _, row in ipairs(definedSchema or {}) do if row.key == key then return row end end
+end
+check(rowOf("pmd_reextract") == nil, "no recipes in the PMD index (a development bake): no Re-Extract row")
+Config.defineOptions(modNoPmd)
+check(rowOf("pmd_reextract") == nil, "the HGSS-only release: no Re-Extract row")
+local modRip = newMod(true)
+local plainRead = modRip.read
+modRip.read = function(m, rel)
+  if rel == "assets/pmd/index.json" then return '{"version":1,"ripVersion":"abc","dex":{}}' end
+  return plainRead(m, rel)
+end
+check(Config.hasRipRecipes(modRip), "hasRipRecipes: the index carries a ripVersion")
+Config.defineOptions(modRip)
+local rx = rowOf("pmd_reextract")
+check(rx ~= nil and rx.type == "toggle" and rx.default == false, "with recipes: a Re-Extract toggle, off")
+check(rx and type(rx.visible_if) == "table" and rx.visible_if.key == "sprite_style" and rx.visible_if.equals == "pmd",
+  "...shown only while Sprite Style is PMD")
+eq(Config.get(mod, "pmd_reextract"), false, "Re-Extract reads OFF when never set")
 
 -- ------- options.lua loads and defines cleanly
 optionStore = {}

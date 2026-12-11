@@ -7,6 +7,7 @@ Config.DEFAULTS = {
   language = "en",
   enabled = true,
   sprite_style = "pmd",
+  pmd_reextract = false,
   classic_enc = true,
   wild_silhouettes = "off",
   species_sizes = true,
@@ -793,6 +794,8 @@ function Config.defineOptions(mod)
   -- would silently draw HGSS anyway.
   -- (nor portraits: they are PMDCollab art too)
   if not Config.hasPmdArt(mod) then Config.withoutPmdStyle(schema) Config.withoutRow(schema, "portraits") end
+  -- nothing to re-extract without official-art recipes (an HGSS-only or development bake)
+  if not Config.hasRipRecipes(mod) then Config.withoutRow(schema, "pmd_reextract") end
   Config.translateSchema(schema)
   mod.options:define(schema)
 end
@@ -836,6 +839,14 @@ function Config.hasPmdArt(mod)
   local has = V.require("data_file").exists(mod, "assets/pmd/index.json")
   pmdArtCache[mod] = has
   return has
+end
+
+--- Does the PMD index carry the official art's recipes (rebuilt from the player's ROM,
+--- lib/pmd_rip.lua)? (The index is decoded once and kept: main.lua reads it at boot anyway.)
+function Config.hasRipRecipes(mod)
+  if not Config.hasPmdArt(mod) then return false end
+  local ok, index = pcall(function() return V.require("sprite_source").pmdIndex(mod) end)
+  return ok and type(index) == "table" and index.ripVersion ~= nil
 end
 
 --- Removes the PMDCollab choice from the Sprite Style row of an option schema

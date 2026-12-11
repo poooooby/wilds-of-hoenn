@@ -7,12 +7,15 @@
 --   "invalid"   the imported file is not an Explorers of Sky ROM (another game, a GBA / 3DS
 --               file, an archive, nothing matching): import a USA or European .nds. Once per
 --               imported file.
+--   "failed"    the rebuild stopped (a job failed or ran out of time): it carries on from
+--               where it stopped at the next start. Once per session.
 -- Until then those Pokemon use HGSS art; each ends in a choice: keep the PMD style as it is,
 -- or switch Sprite Style to HGSS / PokeMMO.
 --
 -- The flags live in mod.cache (no save or checkpoint rewinds them) and are set once the last
 -- page is up (taken down before that, it comes back); it opens the first time the field is
--- free after boot (and the rebuild has answered). Driven from main.lua's follower tick, like the
+-- free after boot (and the rebuild has answered); once answered it looks again every RECHECK
+-- ticks, so a reason that comes up later (a rebuild that fails mid-session) is told too. Driven from main.lua's follower tick, like the
 -- partner's menu: the engine's choice callback runs inside the HUD's input handling, so it
 -- only records the pick and the next tick acts on it.
 local V = ...
@@ -38,6 +41,7 @@ Notice.__index = Notice
 Notice.FLAG = "notice/pmd_import"  -- mod.cache: written once the "missing" message has been shown
 Notice.BAD_FLAG = "notice/pmd_bad" -- mod.cache: "<reason>\n<import identity>" of the last bad-import message
 Notice.SETTLE = 60                 -- free field ticks before it opens (after a load's fade)
+Notice.RECHECK = 120               -- ticks between looks for a new reason once answered
 -- one message box each (two lines), shown one after another
 Notice.LAST = "Until then, those POKéMON use HGSS\nart. Switch to HGSS sprites only?"
 Notice.TEXTS = {
@@ -56,6 +60,11 @@ Notice.TEXTS = {
     "Import a USA or European .nds copy\nunder Imported files (not a .zip).",
     Notice.LAST,
   },
+  failed = {
+    "Vivid Worlds: building the PMD\nsprites from your ROM stopped.",
+    "It carries on where it left off\nthe next time you start the game.",
+    Notice.LAST,
+  },
 }
 Notice.PAGES = Notice.TEXTS.missing
 Notice.KEEP = "KEEP PMD"
@@ -63,7 +72,7 @@ Notice.HGSS = "HGSS ONLY"
 local LAYOUT = { top = 3, maxRight = 29 } -- as the partner's menu: clear of the dialogue box
 local PAGE_BREAK = string.char(12)        -- the engine's page break (TextIR.splitPages)
 
---- deps: reason() -> "missing" | "encrypted" | "invalid" (tell the player), "wait" (ask again
+--- deps: reason() -> "missing" | "encrypted" | "invalid" | "failed" (tell the player), "wait" (ask again
 --- later: still building) or nil (nothing to tell: ready, the HGSS style ...); identity() ->
 --- the imported file's identity (a bad-import message is shown once per file); free() -> the
 --- field is free for a message; toHgss() -> switch Sprite Style.
@@ -86,6 +95,7 @@ function Notice:flagFor(reason)
 end
 
 function Notice:seen(reason)
+  if reason == "failed" then return self.failedShown == true end -- once per session
   local cache = self.mod and self.mod.cache
   if not (cache and cache.read) then return false end
   local file, value = self:flagFor(reason)
@@ -95,6 +105,10 @@ function Notice:seen(reason)
 end
 
 function Notice:markSeen(reason)
+  if reason == "failed" then
+    self.failedShown = true
+    return
+  end
   local cache = self.mod and self.mod.cache
   local file, value = self:flagFor(reason or "missing")
   if cache and cache.write then pcall(cache.write, cache, file, value) end
@@ -107,7 +121,14 @@ end
 --- Once per follower tick.
 function Notice:tick()
   local st, deps = self.state, self.deps
-  if st == "done" then return end
+  if st == "done" then
+    self.recheck = (self.recheck or 0) + 1
+    if self.recheck < Notice.RECHECK then return end
+    self.recheck = 0
+    local reason = deps.reason and deps.reason()
+    if Notice.TEXTS[reason] and not self:seen(reason) then self.state, self.settle = "wait", 0 end
+    return
+  end
   if st == "wait" then
     if not (deps.free and deps.free()) then
       self.settle = 0

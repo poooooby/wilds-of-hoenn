@@ -106,6 +106,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Pokecology** | ON / OFF | ON | Species behaviour and reactions to you. Off: they just wander. |
 | **Safe Towns** | ON / OFF | ON | Nothing comes at you in towns and cities: no bird swoops down, no wild Pokémon charges. |
 | **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
+| **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
 | **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
@@ -129,7 +130,8 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
    file, and leaves out any that differ). About 500 Pokémon's PMD sprites and many portrait faces come from the
    original Mystery Dungeon games, so they are not in the download: Vivid Worlds rebuilds them
    from your ROM in the background the first time you play (a few seconds, with a progress bar
-   in the top right corner), and every sprite on screen switches over by itself. Without it,
+   in the top right corner), and every sprite on screen switches over by itself. If that is
+   interrupted, it carries on where it left off the next time you play. Without it,
    those Pokémon use their HGSS / PokeMMO art and those portraits are not shown; the first time
    you play without it, a message explains this and offers to switch to HGSS / PokeMMO sprites.
    If the file you imported is encrypted, or is not an Explorers of Sky ROM at all (another

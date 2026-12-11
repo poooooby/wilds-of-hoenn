@@ -88,6 +88,16 @@ return {
     description = "Overworld sprite style for wild Pokemon and your follower. HGSS / PokeMMO draws each species at its own native size (\"True Size\"), anchored at its feet -- a Snorlax is drawn much bigger than a Rattata. PMDCollab uses the PMD Explorers-style sprites with fully animated walking and idle loops (species without PMD art fall back to HGSS / PokeMMO).",
   },
   {
+    -- a button in toggle form (the Mod Manager has no button rows): ON starts the rebuild,
+    -- and main.lua puts it back to OFF once it is over (lib/pmd_rip.lua PmdRip.reextract)
+    key = "pmd_reextract",
+    label = "Re-Extract PMD",
+    type = "toggle",
+    default = false,
+    visible_if = { key = "sprite_style", equals = "pmd" },
+    description = "Builds the Mystery Dungeon sprites and portraits from your imported Explorers of Sky ROM again, from scratch, with the progress bar in the top right corner. Only needed if some of them look wrong or are missing. It turns itself back OFF when it is done.",
+  },
+  {
     key = "show_follower",
     label = "Follower",
     type = "toggle",

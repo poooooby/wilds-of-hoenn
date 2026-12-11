@@ -23,6 +23,7 @@ return {
   ["option|Silhouette"] = "Silhouette",
   ["option|Species Sizes"] = "Größen",
   ["option|Portraits"] = "Porträts",
+  ["option|Re-Extract PMD"] = "PMD neu bauen",
 
   -- options: choices
   ["choice|LOW"] = "NIEDRIG",
@@ -61,6 +62,8 @@ return {
     "Sprite-Stil für wilde Pokémon und deinen Begleiter. HGSS / PokeMMO zeichnet jede Art in ihrer echten Größe, an den Füßen verankert: ein Relaxo ist viel größer als ein Rattfratz.",
   ["PMDCollab uses the PMD Explorers-style sprites with fully animated walking and idle loops (species without PMD art fall back to HGSS / PokeMMO)."] =
     "PMDCollab nutzt Sprites im Stil von Mystery Dungeon, mit voll animiertem Laufen und Stehen (Arten ohne PMD-Grafik nutzen HGSS / PokeMMO).",
+  ["Builds the Mystery Dungeon sprites and portraits from your imported Explorers of Sky ROM again, from scratch, with the progress bar in the top right corner. Only needed if some of them look wrong or are missing. It turns itself back OFF when it is done."] =
+    "Baut die Mystery-Dungeon-Sprites und -Porträts aus deinem importierten Explorers-of-Sky-ROM noch einmal ganz neu, mit dem Fortschrittsbalken oben rechts. Nur nötig, wenn manche falsch aussehen oder fehlen. Stellt sich danach von selbst wieder auf AUS.",
   ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again). Changing your party order still changes who your partner is."] =
     "Dein Partner-Pokémon läuft hinter dir her. Aus: es bleibt in seinem Pokéball (Kämpfen und Suchen sowie Streicheln / Spielen / Reden warten, bis es wieder draußen ist). Eine neue Team-Reihenfolge wechselt weiterhin deinen Partner.",
   ["A controller shoulder button that switches your partner between Battle and Follow while you walk around -- you call it out like a trainer in battle ('Go! Mudkip!', 'Come back, Mudkip!'). In FireRed / LeafGreen that button then no longer opens Help in the overworld; the other shoulder still does."] =
@@ -204,6 +207,8 @@ return {
   ["PMD sprites need a decrypted .nds:\nreplace it under Imported files."] = "Nötig ist ein entschlüsseltes .nds:\nersetze es unter Imported files.",
   ["Vivid Worlds: the file you imported\nis not an Explorers of Sky ROM."] = "Vivid Worlds: Die importierte Datei\nist kein Explorers-of-Sky-ROM.",
   ["Import a USA or European .nds copy\nunder Imported files (not a .zip)."] = "Importiere ein US- oder EU-.nds\nunter Imported files (kein .zip).",
+  ["Vivid Worlds: building the PMD\nsprites from your ROM stopped."] = "Vivid Worlds: Das Erstellen der PMD-\nSprites aus deinem ROM brach ab.",
+  ["It carries on where it left off\nthe next time you start the game."] = "Beim nächsten Spielstart geht es\ndort weiter, wo es aufhörte.",
   ["notice|KEEP PMD"] = "PMD BEHALTEN",
   ["notice|HGSS ONLY"] = "NUR HGSS",
   ["list:send"] = {

@@ -24,6 +24,7 @@ return {
   ["option|Silhouette"] = "シルエット",
   ["option|Species Sizes"] = "おおきさ",
   ["option|Portraits"] = "ポートレート",
+  ["option|Re-Extract PMD"] = "PMDさいこうちく",
 
   -- options: choices
   ["choice|LOW"] = "すくない",
@@ -62,6 +63,8 @@ return {
     "やせいの ポケモンと パートナーの スプライト。 HGSS / PokeMMO は それぞれの ポケモンを ほんらいの おおきさで あしもとから えがきます： カビゴンは コラッタより ずっと おおきく えがかれます。",
   ["PMDCollab uses the PMD Explorers-style sprites with fully animated walking and idle loops (species without PMD art fall back to HGSS / PokeMMO)."] =
     "PMDCollab は ふしぎのダンジョンふうの スプライトで あるきも たちすがたも すべて うごきます(PMD の え が ない ポケモンは HGSS / PokeMMO に なります)。",
+  ["Builds the Mystery Dungeon sprites and portraits from your imported Explorers of Sky ROM again, from scratch, with the progress bar in the top right corner. Only needed if some of them look wrong or are missing. It turns itself back OFF when it is done."] =
+    "インポートした Explorers of Skyの ROMから ふしぎのダンジョンの スプライトと ポートレートを はじめから つくりなおします。みぎうえに しんちょくの バーが でます。おかしく みえたり たりなかったり するときだけ ひつようです。おわると じぶんで オフに もどります。",
   ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again). Changing your party order still changes who your partner is."] =
     "パートナーの ポケモンが うしろを ついて あるきます。 オフ： モンスターボールの なかに います(たたかう さがす の やくわりと なでる あそぶ はなす は でてくるまで まちます)。 てもちの じゅんばんを かえると パートナーも かわります。",
   ["A controller shoulder button that switches your partner between Battle and Follow while you walk around -- you call it out like a trainer in battle ('Go! Mudkip!', 'Come back, Mudkip!'). In FireRed / LeafGreen that button then no longer opens Help in the overworld; the other shoulder still does."] =
@@ -205,6 +208,8 @@ return {
   ["PMD sprites need a decrypted .nds:\nreplace it under Imported files."] = "ふくごうした .ndsを Imported files\nで いれなおしてね。",
   ["Vivid Worlds: the file you imported\nis not an Explorers of Sky ROM."] = "インポートした ファイルは\nExplorers of Skyの ROMでは ありません。",
   ["Import a USA or European .nds copy\nunder Imported files (not a .zip)."] = "USAか ヨーロッパの .ndsを Imported\nfilesに いれてね。.zipは だめです。",
+  ["Vivid Worlds: building the PMD\nsprites from your ROM stopped."] = "Vivid Worlds: ROMからの PMDスプライト\nづくりが とちゅうで とまりました。",
+  ["It carries on where it left off\nthe next time you start the game."] = "つぎに ゲームを はじめると\nとまった ところから つづけます。",
   ["notice|KEEP PMD"] = "PMDの まま",
   ["notice|HGSS ONLY"] = "HGSSだけ",
   ["list:send"] = {

@@ -168,6 +168,36 @@ do -- a bad import: its own text, once per imported file; "wait" holds it until 
     "three different messages")
 end
 
+do -- a reason that comes up after it answered (a rebuild failing mid-session): told then,
+   -- "failed" once a session (nothing written), told again in a new session
+  E.open, E.shown, E.choice, E.lastPage = false, nil, nil, false
+  local mod, files = newMod()
+  local reason = nil
+  local n = Notice.new(mod, { reason = function() return reason end, free = function() return true end })
+  for _ = 1, Notice.SETTLE do n:tick() end
+  eq(n.state, "done", "later reason: done while there is nothing to tell")
+  reason = "failed"
+  for _ = 1, Notice.RECHECK - 1 do n:tick() end
+  eq(n.state, "done", "later reason: looked for only every RECHECK ticks")
+  n:tick()
+  eq(n.state, "wait", "later reason: found, it waits to open")
+  for _ = 1, Notice.SETTLE do n:tick() end
+  check(E.shown and E.shown:find("stopped", 1, true) and E.shown:find("carries on", 1, true), "failed: its own text")
+  E.lastPage = true
+  n:tick()
+  E.choice.cb(0) E.choice = nil n:tick()
+  eq(n.state, "done", "failed: answered")
+  local wrote = 0
+  for _ in pairs(files) do wrote = wrote + 1 end
+  eq(wrote, 0, "failed: nothing kept in the cache (once a session)")
+  E.shown = nil
+  for _ = 1, Notice.RECHECK * 3 + Notice.SETTLE do n:tick() end
+  eq(E.shown, nil, "failed: not twice in one session")
+  local nextSession = Notice.new(mod, { reason = function() return reason end, free = function() return true end })
+  for _ = 1, Notice.SETTLE do nextSession:tick() end
+  check(E.shown ~= nil, "failed: told again in a new session")
+end
+
 if failures > 0 then
   io.stderr:write(("pmd_notice_unit_test: %d failure(s)\n"):format(failures))
   os.exit(1)

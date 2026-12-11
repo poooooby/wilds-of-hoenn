@@ -55,6 +55,55 @@ Rip.GUTTER = 2
 Rip.CENTRE_Y = -4
 Rip.FOAM = { 232, 232, 248 }
 Rip.GROUP_ORDER = { "m_attack", "m_ground", "monster" }
+-- The import is read in BLOCKS bytes at a time and the last KEEP blocks kept: the engine opens,
+-- checks and closes the file for every read (ImportAccess), so ~4700 small reads became ~4700
+-- opens of a 128 MB file -- slow enough on some PCs (an antivirus scanning each open, a synced
+-- folder) to hold a job at 0 % until it timed out. Blocks: a few hundred opens in all.
+Rip.BLOCK = 256 * 1024
+Rip.KEEP = 24 -- 6 MiB a job
+
+--- A read(offset, length) that serves `raw` reads (same signature) from whole blocks, never
+--- past `size` (the file's size; unknown -> `raw` itself, as the engine refuses a read past
+--- the end). A read longer than two blocks goes straight through.
+function Rip.blockReader(raw, size, block, keep)
+  if not size then return raw end
+  block, keep = block or Rip.BLOCK, keep or Rip.KEEP
+  local blocks, order, head = {}, {}, 1
+  local function get(b)
+    local s = blocks[b]
+    if s then return s end
+    local off = b * block
+    local len = block
+    if off + len > size then len = size - off end
+    if len <= 0 then return "" end
+    s = raw(off, len)
+    blocks[b] = s
+    order[#order + 1] = b
+    if #order - head + 1 > keep then
+      blocks[order[head]] = nil
+      order[head] = nil
+      head = head + 1
+    end
+    return s
+  end
+  return function(off, len)
+    if len <= 0 then return "" end
+    if len > block * 2 then return raw(off, len) end
+    local first, last = floor(off / block), floor((off + len - 1) / block)
+    if first == last then
+      local from = off - first * block
+      return get(first):sub(from + 1, from + len)
+    end
+    local parts = {}
+    for b = first, last do
+      local s = get(b)
+      local from = b == first and off - b * block or 0
+      local to = b == last and off + len - 1 - b * block or block - 1
+      parts[#parts + 1] = s:sub(from + 1, to + 1)
+    end
+    return concat(parts)
+  end
+end
 -- (shape, size) -> width, height of a GBA/DS OAM piece
 local OAM = {
   [0] = { [0] = { 8, 8 }, { 16, 16 }, { 32, 32 }, { 64, 64 } },
@@ -798,11 +847,13 @@ function Rip.run(arg)
   local api = job -- luacheck: ignore (the job's asset-I/O facade)
   if not (api and api.imports and api.cache) then error("no asset I/O") end
   local id = arg.import
-  local function read(off, len)
+  local function raw(off, len)
     local s, err = api.imports:read(id, off, len)
     if not s then error("import read failed: " .. tostring(err), 0) end
     return s
   end
+  local okInfo, info = pcall(api.imports.info, api.imports, id)
+  local read = Rip.blockReader(raw, okInfo and type(info) == "table" and tonumber(info.size) or nil)
   local rom, problem, why = Rip.openRom(read, arg.fp)
   if not rom then
     -- told apart for the player (lib/pmd_notice.lua), not a job failure

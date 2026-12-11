@@ -95,12 +95,29 @@ function OptionsPage.rowFor(mod, row, set)
   return nil
 end
 
+--- Is a schema row shown now? Its `visible_if` ({key, equals | not_equals}), read as the Mod
+--- Manager reads it; the page is built when it opens, so a change shows the next time.
+function OptionsPage.visible(mod, row, schema)
+  local cond = row.visible_if
+  if cond == nil then return true end
+  if type(cond) ~= "table" or type(cond.key) ~= "string" then return false end
+  local dep = { key = cond.key }
+  for _, r in ipairs(schema or {}) do
+    if type(r) == "table" and r.key == cond.key then dep = r break end
+  end
+  local v = current(mod, dep)
+  if cond.equals ~= nil then return v == cond.equals end
+  if cond.not_equals ~= nil then return v ~= cond.not_equals end
+  return false
+end
+
 --- The page's rows for `game`.
 function OptionsPage.rows(mod, game, set)
   set = set or function(g, key, value) return EnginePatch.setModOption(g, mod.id, key, value) end
   local out = {}
-  for _, row in ipairs(schemaOf(mod, game) or {}) do
-    if type(row) == "table" and type(row.key) == "string" then
+  local schema = schemaOf(mod, game) or {}
+  for _, row in ipairs(schema) do
+    if type(row) == "table" and type(row.key) == "string" and OptionsPage.visible(mod, row, schema) then
       local r = OptionsPage.rowFor(mod, row, set)
       if r then out[#out + 1] = r end
     end

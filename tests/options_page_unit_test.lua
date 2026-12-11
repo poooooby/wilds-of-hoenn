@@ -76,6 +76,30 @@ eq(sets[5][4], false, "...a step turns it OFF")
 stored.enabled = "off"
 eq(rows[1].value(), "OFF", "...its old Off shows OFF")
 
+-- visible_if, read as the Mod Manager reads it (when the page opens)
+do
+  local s2 = {
+    { key = "sprite_style", type = "choice", label = "Sprite Style", default = "pmd",
+      choices = { { "HGSS", "pokemmo" }, { "PMD", "pmd" } } },
+    { key = "pmd_reextract", type = "toggle", label = "Re-Extract PMD", default = false,
+      visible_if = { key = "sprite_style", equals = "pmd" } },
+    { key = "other", type = "toggle", label = "Other", default = false,
+      visible_if = { key = "sprite_style", not_equals = "pmd" } },
+    { key = "broken", type = "toggle", label = "Broken", default = false, visible_if = "pmd" },
+  }
+  local g2 = { mods = { optionSchemas = { wilds_of_hoenn = s2 } } }
+  local saved = stored.sprite_style
+  stored.sprite_style = nil
+  local r = OptionsPage.rows(mod, g2)
+  eq(#r, 2, "visible_if: the default PMD style shows Re-Extract, hides the not_equals row and a malformed one")
+  eq(r[2].label, "RE-EXTRACT PMD", "visible_if: the Re-Extract row")
+  stored.sprite_style = "pokemmo"
+  r = OptionsPage.rows(mod, g2)
+  eq(#r, 2, "visible_if: HGSS hides Re-Extract, shows the other")
+  eq(r[2].label, "OTHER", "visible_if: the not_equals row")
+  stored.sprite_style = saved
+end
+
 -- no schema (no game): an empty page, no error
 eq(#OptionsPage.rows(mod, nil), 0, "no game: no rows")
 

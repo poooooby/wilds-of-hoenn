@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.2.1 (2026-12-11)
+
+### Added
+
+- **Re-Extract PMD** option (shown while Sprite Style is PMD): builds the Mystery Dungeon
+  sprites and portraits from your Explorers of Sky ROM again, from scratch, in case any look
+  wrong or are missing. It turns itself back OFF once it is done.
+
+### Fixed
+
+- Switching Sprite Style back to PMDCollab (after picking HGSS ONLY when Vivid Worlds asked
+  for the Explorers of Sky import) now starts rebuilding the Mystery Dungeon art from your
+  import straight away. It did not start until the next time the game started. A changed
+  option could also take up to two seconds to take effect.
+- Building the PMD sprites from your Explorers of Sky import could sit at 0 % on some
+  machines (an antivirus or synced folder slowing every read of the ROM) and then never try
+  again, even after importing the ROM again. It now reads the ROM in large blocks (about 15
+  times fewer reads), works in small parts that are kept as they finish, and carries on where
+  it left off the next time you start the game. If it stops, Vivid Worlds tells you, and it
+  tries again when you switch Sprite Style back to PMDCollab or import the ROM again.
+
 ## 2.2.0 (2026-12-09)
 
 ### Added

@@ -327,6 +327,14 @@ function ActorRenderer.cachedImage(path)
   return imageCache[path]
 end
 
+--- Forgets the loaded sheets `test(path)` picks (the official PMD art when it is rebuilt:
+--- read again from the new cache files, not kept from before).
+function ActorRenderer.forgetImages(test)
+  for path in pairs(imageCache) do
+    if test(path) then imageCache[path], quadCache[path] = nil, nil end
+  end
+end
+
 -- `rows` (optional): only the frame's top `rows` rows
 local function quadFor(path, image, frameIndex, frameCount, rows)
   local perPath = quadCache[path]

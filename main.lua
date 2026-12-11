@@ -91,11 +91,14 @@ return function(mod)
   I18n.setLanguage(Config.language(mod))
   Config.defineOptions(mod)
   -- option values are cached from here on (lib/config.lua); a change clears them first,
-  -- before any other handler reads the new value (this handler is registered first)
+  -- before any other handler reads the new value. By PRIORITY, not by being registered
+  -- first: the engine's Events:on re-sorts its listeners with table.sort, which is not
+  -- stable, so listeners of one priority run in no set order (a switch back to the PMD
+  -- style read the old style and never started the official art's rebuild)
   Config.cacheOptions(true)
   mod.events:on("mod.options_changed", function(ev)
     if ev and ev.mod == mod.id then Config.optionsChanged() end
-  end)
+  end, 1000)
   mod.events:on("mod.options_changed", function(ev)
     if not (ev and ev.mod == mod.id and ev.key == "language") then return end
     I18n.setLanguage(Config.language(mod))
@@ -122,7 +125,7 @@ return function(mod)
   end
 
   mod.exports = mod.exports or {}
-  mod.exports.version = "2.2.0"
+  mod.exports.version = "2.2.1"
   mod.exports.engineReady = false
   -- Public extension points for consumers; defaults stay unchanged.
   mod.exports.spriteAtlas = SpriteAtlas
@@ -185,7 +188,16 @@ return function(mod)
     PmdRip.init(mod, SpriteSource.pmdIndex(mod), SpriteSource.portraitIndex(mod),
       Config.spriteStyle(mod) == "pmd")
     mod.log:info("[wilds_of_hoenn] official PMD art: %s", PmdRip.status())
+    -- while the PMD style is on and nothing builds, a new import is noticed without a restart
+    PmdRip.watch(function() return Config.spriteStyle(mod) == "pmd" end)
+    -- Re-Extract PMD left ON: switched on in the launcher (the cache is complete: rebuilt
+    -- afresh now) or the game closed during one (no marker: init carries on from its parts)
+    if Config.get(mod, "pmd_reextract") == true and Config.spriteStyle(mod) == "pmd" then
+      PmdRip.reextract()
+    end
     PmdRip.onReady(function()
+      -- (also when a re-extraction hides the art: the next build is read afresh)
+      V.require("actor_renderer").forgetImages(PmdRip.isOfficial)
       spawnManager:refreshSpriteStyle()
       followerAdapter:refreshArt()
       skyFlyers:clear()
@@ -200,9 +212,21 @@ return function(mod)
     -- the rebuild's progress bar, top right over the game on every screen (the title too: the
     -- jobs are polled from here as well, so it moves before the field runs)
     local ripHud = PmdRipHud.new()
+    -- Re-Extract PMD is a button in toggle form: back to OFF once nothing builds (done,
+    -- stopped, no import, or not the PMD style). Asked once per ON, so a refused write
+    -- (Safe Mode) is not retried every frame.
+    local reextractReset = false
+    mod.events:on("mod.options_changed", function(ev)
+      if ev and ev.mod == mod.id and ev.key == "pmd_reextract" then reextractReset = false end
+    end)
     mod.hooks:wrap("render.hud", function(next, game, viewport)
       next(game, viewport)
       PmdRip.tick()
+      if not reextractReset and Config.get(mod, "pmd_reextract") == true
+          and PmdRip.status() ~= "building" then
+        reextractReset = true
+        EnginePatch.setModOption(game or EnginePatch.currentGame(), mod.id, "pmd_reextract", false)
+      end
       pcall(ripHud.draw, ripHud, viewport, ripHud:shown(PmdRip.progress(), PmdRip.ready()))
     end)
     -- on the PMD style, when the Explorers of Sky import is missing (once per install), encrypted
@@ -620,6 +644,9 @@ return function(mod)
       if ev.value == false then pcall(function() spawnManager:calmReactions() end) end
     elseif ev.key == "species_sizes" then
       HdField.setSpeciesSizes(ev.value)
+    elseif ev.key == "pmd_reextract" then
+      -- ON: rebuild the official art from the ROM afresh (already building: that one goes on)
+      if ev.value == true and Config.spriteStyle(mod) == "pmd" then PmdRip.reextract() end
     elseif ev.key == "sprite_style" then
       if Config.spriteStyle(mod) == "pmd" then PmdRip.start() end -- (once, when the art is missing)
       -- Re-point every already-spawned entity's renderer immediately,

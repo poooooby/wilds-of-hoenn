@@ -55,6 +55,13 @@ python3 tools/generate_true_size_18frame.py
 # A bad file is remembered by its identity (size + a hash of three samples: mod-verified imports
 # report no MD5 / date) in .../pmdrip/bad, and lib/pmd_notice.lua shows that reason's text once
 # per file. (An encrypted SECURE AREA is fine: nothing at 0x4000-0x7FFF is read.)
+# THE REBUILD: the job reads the import through Rip.blockReader (256 KiB blocks, 24 kept; every
+# engine import read opens the file again, ~4,700 opens before, ~320 now). The species are split
+# into parts of PmdRip.CHUNK (40), at most 2 jobs at a time; each finished part is noted in
+# mod_cache .../pmdrip/part/<i> (version, identity, part signature, counts, skipped), so a rebuild
+# cut short carries on at the next boot. A part that errors is retried (TRIES 2), then the
+# rebuild stops as "failed": lib/pmd_notice.lua says so once a session, and PmdRip.start() runs
+# again when Sprite Style goes back to PMDCollab or the import changes (PmdRip.watch).
 python3 tools/pmd_rip_fingerprints.py --rom "<Explorers of Sky (USA).nds>"   # just the fingerprints
 python3 tools/generate_pmd_sprites.py --rom "<Explorers of Sky (USA).nds>"
 python3 tools/validate_pmd_sprites.py
