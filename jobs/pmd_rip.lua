@@ -68,7 +68,8 @@ Rip.KEEP = 24 -- 6 MiB a job
 function Rip.blockReader(raw, size, block, keep)
   if not size then return raw end
   block, keep = block or Rip.BLOCK, keep or Rip.KEEP
-  local blocks, order, head = {}, {}, 1
+  -- `order` is a queue with its own head / tail: `#order` is undefined once its front is nil
+  local blocks, order, head, tail = {}, {}, 1, 0
   local function get(b)
     local s = blocks[b]
     if s then return s end
@@ -78,8 +79,9 @@ function Rip.blockReader(raw, size, block, keep)
     if len <= 0 then return "" end
     s = raw(off, len)
     blocks[b] = s
-    order[#order + 1] = b
-    if #order - head + 1 > keep then
+    tail = tail + 1
+    order[tail] = b
+    if tail - head + 1 > keep then
       blocks[order[head]] = nil
       order[head] = nil
       head = head + 1

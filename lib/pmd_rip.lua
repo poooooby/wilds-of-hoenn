@@ -41,8 +41,9 @@ PmdRip.JOB_SECONDS = 300      -- the engine's ceiling for an asset-I/O job
 PmdRip.CHUNK = 40             -- species a job (a part): ~13 short jobs, each well inside its time
 PmdRip.PARTS = "pmdrip/part"  -- "<part>": a part done (resumed from, see PmdRip._partText)
 PmdRip.TRIES = 2              -- a part that fails is tried this often in one attempt
-PmdRip.RUN_TRIES = 1200       -- ticks a refused job is asked again (~10 s) with none running
-PmdRip.WATCH_EVERY = 600      -- ticks between looks for a new import while not building (~5 s)
+PmdRip.RUN_TRIES = 1200       -- tick() calls a refused job is asked again with none running
+PmdRip.WATCH_EVERY = 600      -- tick() calls between looks for a new import while not building
+-- (tick() runs from render.hud AND the field tick: twice a frame in the field, ~10 s / ~5 s)
 PmdRip.RECENT = 3             -- decoded sheets kept for the art measurements after the image
 PmdRip.PROGRESS_EVERY = 10    -- calls of PmdRip.progress between reads of the jobs' progress files
 PmdRip.NO_IMPORT = "no Explorers of Sky import"
@@ -656,6 +657,10 @@ function PmdRip.reextract()
   local s = state
   if not s then return false, "off" end
   if s.running then return false, "busy" end
+  -- nothing to rebuild from: the finished art (its import removed since) is kept
+  local job = s.mod and s.mod.job
+  if not (s.mod and s.mod.imports and job and job.available and job:available()) then return false, "jobs" end
+  if not PmdRip.importPresent(s.mod) then return false, "missing" end
   cacheDelete(s, PmdRip.MARKER)
   cacheDelete(s, PmdRip.SKIPPED)
   cacheDelete(s, PmdRip.BAD)

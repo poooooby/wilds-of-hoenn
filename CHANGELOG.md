@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.2 (2026-12-11)
+
+### Fixed
+
+- Re-Extract PMD does nothing when the Explorers of Sky import is no longer there, instead of
+  forgetting the sprites already built from it.
+- The rebuild's block cache of the ROM let go of old blocks as meant (it could hold on to a
+  few more than intended; the sprites it produced were right either way).
+
 ## 2.2.1 (2026-12-11)
 
 ### Added

@@ -68,6 +68,17 @@ do -- blockReader: the same bytes as direct reads, from whole blocks, never past
   fresh(200, 300)
   eq(calls, 2, "blockReader: a read longer than two blocks goes straight through")
   check(Rip.blockReader(raw, nil) == raw, "blockReader: unknown size -> the plain reads")
+  -- the cache keeps the LAST `keep` blocks, long past the first evictions
+  calls = 0
+  local walk = Rip.blockReader(raw, #data, 10, 3)
+  for b = 0, 99 do walk(b * 10, 1) end -- 100 blocks, one after the other
+  eq(calls, 100, "blockReader: a walk through the file reads each block once")
+  for b = 97, 99 do walk(b * 10, 1) end
+  eq(calls, 100, "blockReader: the last three blocks are still kept")
+  walk(0, 1)
+  eq(calls, 101, "blockReader: the first block was let go")
+  walk(960, 1)
+  eq(calls, 102, "blockReader: ...and the fourth-last too (only `keep` are held)")
 end
 
 do -- runs: every shape survives the round trip
@@ -789,6 +800,13 @@ do -- Re-Extract PMD: the cache forgotten, the art hidden again (skipped ones to
   check(index.dex["1"].idle == nil and not PmdRip.serves("assets/pmd/idle/001-normal.png"),
     "reextract: the skipped idle hidden, not served")
   e.written["pmdrip/bad"] = "x\ninvalid\nwhy"
+  -- the import removed since the build: the finished art is kept, nothing forgotten
+  local keptInfo = e.info
+  e.info = nil
+  local okM, whyM = PmdRip.reextract()
+  check(not okM and whyM == "missing", "reextract: no import -> refused")
+  check(PmdRip.ready() and e.written["pmdrip/done"] ~= nil and heard == 1, "reextract: ...the art stays, nothing forgotten")
+  e.info = keptInfo
   check(PmdRip.reextract(), "reextract: started")
   eq(heard, 2, "reextract: listeners told the art went away")
   check(not PmdRip.ready(), "reextract: not ready while rebuilding")
