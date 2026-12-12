@@ -46,7 +46,7 @@ BUILD_DIRS = ["dist"]  # every build goes to dist/ (scripts/build-mod.py default
 # never in the package: the launcher copies a player's imported ROM there (manifest optional_imports)
 IMPORT_DIRS = ["baseroms"]
 # local notes and the developer guide
-EXCLUDED_FILES = ["CLAUDE.md", "DEVELOPMENT.md", "TODO.md", "AUDIT_TODO.md"]
+EXCLUDED_FILES = ["CLAUDE.md", "DEVELOPMENT.md", "TODO.md"]
 
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".modkit", ".vscode"}
 
