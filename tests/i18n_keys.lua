@@ -21,7 +21,8 @@ for _, row in ipairs(schema) do
 end
 
 -- the dialogue tables (every string in them that is a line)
-local Dialogue = assert(loadfile("lib/follower_dialogue.lua"))(nil)
+local function bareV() local V = {} V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(V) end return V end -- (lib/tr.lua and what it loads)
+local Dialogue = assert(loadfile("lib/follower_dialogue.lua"))(bareV())
 local function walk(t)
   for _, v in pairs(t) do
     if type(v) == "string" and v:find("{name}") then add(v, "dialogue")
@@ -62,13 +63,58 @@ for _, pages in pairs(PmdNotice.TEXTS) do
 end
 add("notice|" .. PmdNotice.KEEP, "choice label") add("notice|" .. PmdNotice.HGSS, "choice label")
 
--- literal tr("...") / trc("ctx", "...") calls in lib/
-local BS = string.char(92)
-for _, file in ipairs({ "follower_interaction", "party_roles", "role_hotkey", "forager", "overworld_battle",
-                        "follower_adapter", "options_page", "follower_dialogue", "popup_text", "battle_trigger" }) do
-  local src = assert(io.open("lib/" .. file .. ".lua")):read("*a")
-  for s in src:gmatch('[^%w_]tr%("([^"]+)"') do add(s:gsub(BS .. "'", "'"), "text") end
-  for c, s in src:gmatch('[^%w_]trc%("(%w+)", "([^"]+)"') do add(c .. "|" .. s, "text") end
+-- literal tr("...") / trc("ctx", "...") calls in EVERY lib/*.lua and main.lua (a new caller
+-- needs no list here), either quote, escapes read as Lua reads them
+local ESC = { n = "\n", t = "\t", ["\\"] = "\\", ['"'] = '"', ["'"] = "'" }
+-- the Lua string literal starting at src[i] (a quote): its text and the index after it
+local function literal(src, i)
+  local q = src:sub(i, i)
+  if q ~= '"' and q ~= "'" then return nil end
+  local out, j = {}, i + 1
+  while j <= #src do
+    local c = src:sub(j, j)
+    if c == q then return table.concat(out), j + 1 end
+    if c == "\\" then
+      local n = src:sub(j + 1, j + 1)
+      out[#out + 1] = ESC[n] or n
+      j = j + 2
+    else
+      out[#out + 1] = c
+      j = j + 1
+    end
+  end
+  return nil
+end
+local function luaFiles()
+  local files, cmd = { "main.lua" }, nil
+  if package.config:sub(1, 1) == "\\" then cmd = 'dir /b "lib\\*.lua"' else cmd = "ls lib" end
+  local p = assert(io.popen(cmd))
+  for line in p:lines() do
+    local name = line:gsub("%s+$", "")
+    if name:match("%.lua$") then files[#files + 1] = "lib/" .. name end
+  end
+  p:close()
+  return files
+end
+local scanned = luaFiles()
+assert(#scanned > 40, "i18n_keys: could not list lib/ (" .. #scanned .. " files)")
+for _, path in ipairs(scanned) do
+  local src = assert(io.open(path, "rb")):read("*a")
+  local at = 1
+  while true do
+    local s, e, name = src:find("[^%w_%.:](trc?)%(%s*", at)
+    if not s then break end
+    at = e + 1
+    local a, after = literal(src, e + 1)
+    if a then
+      if name == "tr" then
+        add(a, "text")
+      else
+        local b = literal(src, (src:find("[^%s,]", after) or after))
+        if b then add(a .. "|" .. b, "text") end
+      end
+    end
+  end
 end
 add("Lv.%d!", "level-up label")
 add("%s Lv.%d!", "Exp. Share holder level-up label")

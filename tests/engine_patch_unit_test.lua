@@ -997,6 +997,191 @@ do
   _G.require = realRequire
 end
 
+-- ------- the mod's own wild double / herd battle: their wraps go on for ONE battle and
+-- every one comes off again (done, endWild*, another battle built after ours)
+do
+  local battleFakes = {}
+  local function snapshot(mods)
+    local s = {}
+    for name, t in pairs(mods) do
+      s[name] = {}
+      for k, v in pairs(t) do if type(v) == "function" then s[name][k] = v end end -- (the wrapped ones)
+    end
+    return s
+  end
+  local function restored(mods, before)
+    for name, t in pairs(mods) do
+      for k, v in pairs(before[name]) do
+        if t[k] ~= v then return false, name .. "." .. k end
+      end
+    end
+    return true
+  end
+  local alive = { [1] = true, [3] = true }
+  local shown, origUse = {}, 0
+  local bridgeCalls, engineStart = 0, nil
+  local B = { update = function() end, _st = nil, _phase = "command" }
+  local S = {
+    new = function(o) return { opts = o, enemy = { mon = (o.foeParty or {})[1] }, double = o.double } end,
+    isAlive = function(_st, id) return alive[id] == true end,
+    battler = function(st, id) return { id = id } end,
+    displayName = function() return "ZIGZAGOON" end,
+  }
+  local I = { _steps = {}, begin = function() return true end, update = function() end,
+              introText = function() return "Wild ZIGZAGOON appeared!" end }
+  local A = { present = function() return {} end, drawParticles = function() end, preloadPack = function() return {} end }
+  local U = { push = function() end, pushTimed = function() end, pushGated = function() end,
+              sidePic = function() end, battlerSpriteCenter = function() return 0, 0 end }
+  local G = { battleUse = function() origUse = origUse + 1 end, show = function() end,
+              showMessage = function(t) shown[#shown + 1] = t end }
+  local C = { isBall = function(id) return id == 4 end, tryCatch = function() return false, 0 end,
+              playerSecretId = function() return 99 end }
+  local CS = { begin = function() end, update = function() return false end, result = function() return nil end }
+  local T = { get = function(id) return "text " .. tostring(id) end }
+  local P = setmetatable({ picSpecies = function(s) return s end }, { __index = fake["src.core.game3.pokemon"] })
+  local Bridge = {
+    -- like the engine: builds the battle's state through State.new, then the intro
+    startWild = function(_mod, _game, foe, o)
+      bridgeCalls = bridgeCalls + 1
+      if engineStart then return engineStart(foe, o) end
+      local st = S.new({ wild = true, foeParty = foe.party or { foe } })
+      B._st = st
+      I.begin(st)
+      return true
+    end,
+  }
+  battleFakes["src.core.game3.battle_bridge"] = Bridge
+  battleFakes["src.core.game3.battle"] = B
+  battleFakes["src.core.game3.battle.state"] = S
+  battleFakes["src.core.game3.battle.intro_seq"] = I
+  battleFakes["src.core.game3.battle.anim"] = A
+  battleFakes["src.core.game3.battle.ui"] = U
+  battleFakes["src.ui.game3.bag_menu"] = G
+  battleFakes["src.core.game3.battle.catching"] = C
+  battleFakes["src.core.game3.battle.catch_seq"] = CS
+  battleFakes["src.core.game3.battle.battle_text"] = T
+  battleFakes["src.core.game3.pokemon"] = P
+  local mods = { battle = B, state = S, intro = I, anim = A, ui = U, bag = G, catching = C,
+                 catchseq = CS, text = T, bridge = Bridge }
+  _G.require = function(name)
+    if battleFakes[name] ~= nil then return battleFakes[name] end
+    if fake[name] ~= nil then return fake[name] end
+    return realRequire(name)
+  end
+
+  local patched = 0
+  local dblHelper = {
+    patchIntroSteps = function() patched = patched + 1 end,
+    ballRule = function(foes) return foes >= 2 and "refuse" or "allow" end,
+    BLOCKED_BALL_TEXT = {},
+    lastFoe = function() return 1 end,
+  }
+  check(EnginePatch.wildDoubleSupported(), "wild double: the fake engine has every piece")
+
+  -- (1) a double: battler 3 built, the player's ids on the second foe, a ball refused
+  local before = snapshot(mods)
+  local result
+  local a = EnginePatch.startWildDouble({}, { { species = 1, level = 5, personality = 11 },
+    { species = 2, level = 6, personality = 22, item = 0 } },
+    { done = function(r) result = r end, refuse = "TWO!" }, dblHelper)
+  check(a == true, "wild double: started")
+  local st = B._st
+  check(st and st.double == true, "...State.new built it as a double")
+  local second = st and st.opts.foeParty[2]
+  check(second and second.otId == 1234 and second.otSecretId == 99, "...the second foe carries the player's ids")
+  eq(patched, 1, "...the intro steps were patched for two foes")
+  check(EnginePatch.wildDoubleActive(), "...it is active")
+  check(S.new ~= before.state.new and G.battleUse ~= before.bag.battleUse, "...its wraps are on")
+  G.battleUse(4)
+  eq(shown[1], "TWO!", "a ball at two foes: our line")
+  eq(origUse, 0, "...and the bag's own use never ran (no ball spent)")
+  G.battleUse(13)
+  eq(origUse, 1, "any other item goes through")
+  -- a battle that ended without its done: endWildDouble puts everything back
+  local opts = nil
+  engineStart = function(_foe, o) opts = o return true end -- (from here: the bridge's opts kept)
+  EnginePatch.endWildDouble()
+  check(restored(mods, before), "endWildDouble puts every field back")
+  check(not EnginePatch.wildDoubleActive(), "...and it is no longer active")
+
+  -- (2) done(result) restores, then calls the caller's done
+  a = EnginePatch.startWildDouble({}, { { species = 1, level = 5 }, { species = 2, level = 6, item = 0 } },
+    { done = function(r) result = r end }, dblHelper)
+  check(a == true and type(opts) == "table" and opts.wildsOfHoenn and opts.speciesLocked,
+    "wild double: the bridge gets our done + the wildsOfHoenn / speciesLocked flags")
+  opts.done("caught")
+  eq(result, "caught", "...done reaches the caller")
+  local okR, field = restored(mods, before)
+  check(okR, "...and every wrapped field is put back" .. (field and (" (" .. field .. ")") or ""))
+
+  -- (3) a battle that never opened, then ANOTHER battle: our wraps come off before it
+  engineStart = function() return true end -- (accepted, but no State.new: still pending)
+  a = EnginePatch.startWildDouble({}, { { species = 1, level = 5 }, { species = 2, level = 6, item = 0 } },
+    {}, dblHelper)
+  check(a == true and EnginePatch.wildDoubleActive(), "wild double: pending")
+  local other = S.new({ wild = true, foeParty = { { species = 3 } } })
+  check(other.double ~= true, "...a one-foe wild battle is left single")
+  EnginePatch.endWildDouble()
+  engineStart = nil
+  a = EnginePatch.startWildDouble({}, { { species = 1, level = 5 }, { species = 2, level = 6, item = 0 } },
+    {}, dblHelper)
+  check(B._st and B._st.double, "wild double: started again")
+  S.new({ wild = true, foeParty = { { species = 9 } } }) -- (the next battle: ours ended unseen)
+  check(not EnginePatch.wildDoubleActive(), "a second State.new after ours tears the wraps down")
+  check(restored(mods, before), "...every field back")
+
+  -- (4) the engine refuses: nothing left installed
+  engineStart = function() return nil, "refused" end
+  local r1, why = EnginePatch.startWildDouble({}, { { species = 1, level = 5 }, { species = 2, level = 6, item = 0 } },
+    {}, dblHelper)
+  check(r1 == nil and why == "refused", "a refused double reports why")
+  check(not EnginePatch.wildDoubleActive() and restored(mods, before), "...and leaves nothing installed")
+  engineStart = nil
+
+  -- (5) herd: only OUR leader's battle is taken; done / a later battle restore
+  local herdText = {}
+  local herdHelper = {
+    MAX = 5,
+    slots = function() return {} end,
+    patchIntroText = function(_steps, old, new) herdText[#herdText + 1] = { old, new } end,
+    addBoostSteps = function() return nil end,
+    applyBoosts = function() end,
+  }
+  mods.pokemon = P
+  before = snapshot(mods)
+  check(EnginePatch.wildHerdSupported(), "herd: the fake engine has every piece")
+  engineStart = function(_foe, o) opts = o return true end -- (opens later)
+  a = EnginePatch.startWildHerd({}, { species = 263, level = 4, personality = 77 },
+    { { species = 263, personality = 1 }, { species = 263, personality = 2 } },
+    { text = function(name) return "A wild " .. name .. " group appeared!" end }, herdHelper)
+  check(a == true and EnginePatch.wildHerdActive(), "herd: started, pending")
+  -- someone else's wild battle first (another personality): not ours
+  local stOther = S.new({ wild = true, foeParty = { { species = 263, personality = 5 } } })
+  I.begin(stOther)
+  eq(#herdText, 0, "herd: another wild battle is not taken as the herd's")
+  local stOurs = S.new({ wild = true, foeParty = { { species = 263, personality = 77 } } })
+  B._st = stOurs
+  I.begin(stOurs)
+  eq(#herdText, 1, "...our leader's battle is (its intro line replaced)")
+  eq(herdText[1] and herdText[1][2], "A wild ZIGZAGOON group appeared!", "...with the group's line")
+  opts.done("win")
+  check(not EnginePatch.wildHerdActive(), "herd: done takes it down")
+  okR, field = restored(mods, before)
+  check(okR, "...every field back" .. (field and (" (" .. field .. ")") or ""))
+  a = EnginePatch.startWildHerd({}, { species = 263, level = 4, personality = 77 },
+    { { species = 263, personality = 1 } }, {}, herdHelper)
+  stOurs = S.new({ wild = true, foeParty = { { species = 263, personality = 77 } } })
+  S.new({ wild = true, foeParty = { { species = 10 } } }) -- (the next battle)
+  check(not EnginePatch.wildHerdActive() and restored(mods, before), "herd: a later battle tears it down")
+  a = EnginePatch.startWildHerd({}, { species = 263, level = 4, personality = 77 },
+    { { species = 263, personality = 1 } }, {}, herdHelper)
+  EnginePatch.endWildHerd()
+  check(not EnginePatch.wildHerdActive() and restored(mods, before), "herd: endWildHerd puts every field back")
+  engineStart = nil
+  B._st = nil
+  _G.require = realRequire
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

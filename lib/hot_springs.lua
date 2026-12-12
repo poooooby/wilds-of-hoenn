@@ -10,6 +10,7 @@
 -- than the player's 16 px), cut to the hot spring tiles, so no water shows on the bank.
 local V = ...
 local EnginePatch = V.require("engine_patch")
+local cellKey = V.require("mathx").cellKey
 
 local HotSprings = {}
 
@@ -20,7 +21,7 @@ local CELL = 16
 local tiles = {}
 
 local function isSpring(cx, cy)
-  local k = cy * 65536 + cx
+  local k = cellKey(cx, cy)
   local hit = tiles[k]
   if hit == nil then
     hit = EnginePatch.isHotSprings and EnginePatch.isHotSprings(cx, cy) == true or false
@@ -34,9 +35,11 @@ HotSprings.isSpring = isSpring
 local pool = {}
 
 local function drawWater(a, camX, camY)
-  love.graphics.setColor(1, 1, 1, a.alpha or 1)
-  love.graphics.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
-  love.graphics.setColor(1, 1, 1, 1)
+  local g = love.graphics
+  local r, gg, b, al = g.getColor()
+  g.setColor(1, 1, 1, a.alpha or 1)
+  g.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
+  g.setColor(r, gg, b, al)
 end
 
 local function water(key)

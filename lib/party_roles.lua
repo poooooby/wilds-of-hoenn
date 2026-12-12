@@ -16,22 +16,9 @@
 -- completely alone.
 local V = ...
 local EnginePatch = V.require("engine_patch")
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-if type(V) == "table" and V.require then
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trc(context, english, ...)
-  if I18n then return I18n.tc(context, english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local I18n, tr, trc = T.I18n, T.t, T.tc
 
 local PartyRoles = {}
 PartyRoles.__index = PartyRoles

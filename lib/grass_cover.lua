@@ -29,6 +29,7 @@
 -- cache-backed loader.
 local V = ...
 local EnginePatch = V.require("engine_patch")
+local cellKey = V.require("mathx").cellKey
 
 local GrassCover = {}
 
@@ -53,7 +54,7 @@ local tiles = {}
 local NO_GRASS = false
 
 local function coverFor(cx, cy)
-  local k = cy * 65536 + cx
+  local k = cellKey(cx, cy)
   local hit = tiles[k]
   if hit ~= nil then
     if hit then return hit[1], hit[2] end
@@ -75,8 +76,11 @@ local pool, pooled = {}, 0
 local POOL_MAX = 512 -- a long stay on one map with churn: start over now and then
 
 local function drawTuft(a, camX, camY)
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
+  local g = love.graphics
+  local r, gg, b, al = g.getColor()
+  g.setColor(1, 1, 1, 1)
+  g.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
+  g.setColor(r, gg, b, al)
 end
 
 local function tuft(key)

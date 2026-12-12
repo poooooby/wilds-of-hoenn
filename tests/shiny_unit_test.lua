@@ -81,6 +81,7 @@ for trial = 1, 20 do
     check(realIsShiny(p, otId, otSecretId), "result is genuinely shiny (trial " .. trial .. ")")
     eq(p % 25, base % 25, "nature preserved (trial " .. trial .. ")")
     eq(genderFn(p), wantGender, "gender preserved (trial " .. trial .. ")")
+    eq(p % 2, base % 2, "ability slot preserved (trial " .. trial .. ")")
   end
 end
 
@@ -92,6 +93,7 @@ check(p2 ~= nil, "boostedPersonality works without a genderFn")
 if p2 then
   check(realIsShiny(p2, 42, 99), "no-gender result is genuinely shiny")
   eq(p2 % 25, baseNoGender % 25, "no-gender result preserves nature")
+  eq(p2 % 2, baseNoGender % 2, "no-gender result preserves the ability slot")
 end
 
 -- ------- rollForEncounter: without a chain, only the engine's own shiny

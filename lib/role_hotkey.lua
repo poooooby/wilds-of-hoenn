@@ -13,26 +13,9 @@
 -- another key -- it goes straight through untouched. Holding the key flips once: it must
 -- be let go before it flips again.
 local V = ...
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-if type(V) == "table" and V.require then
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trc(context, english, ...)
-  if I18n then return I18n.tc(context, english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trList(key, list)
-  if I18n then return I18n.list(key, list) end
-  return list
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr, trList = T.t, T.list
 
 local RoleHotkey = {}
 RoleHotkey.__index = RoleHotkey
@@ -97,17 +80,40 @@ function RoleHotkey.new(deps)
   return setmetatable({ deps = deps or {}, held = {}, turn = { battle = 0, follow = 0 } }, RoleHotkey)
 end
 
+-- A press of a key that still counts as held, within this many seconds of the last one, is a
+-- key repeat (swallowed with no flip); after a longer quiet spell its release was lost.
+RoleHotkey.REPEAT_GAP = 1.0
+
+local function now(deps)
+  if deps.now then return deps.now() end
+  if love and love.timer and love.timer.getTime then return love.timer.getTime() end
+  return os.clock()
+end
+
 -- one press of the chosen input `id`: true when it was ours (swallow it)
 function RoleHotkey:_press(id)
-  if self.held[id] then return true end -- still held from the press that flipped it
   local d = self.deps
+  local t = now(d)
+  local seen = self.held[id]
+  if seen then
+    -- still held from the press that flipped it: a key repeat (refreshing the time), unless
+    -- it has been quiet a while -- then its release never came (the window lost focus, a pad
+    -- re-connected: the engine drops input state with no release event) and this is a new
+    -- press, judged afresh below. Swallowing it for nothing ate the bag's L / R or FireRed's
+    -- Help once.
+    if t - seen < RoleHotkey.REPEAT_GAP then
+      self.held[id] = t
+      return true
+    end
+    self.held[id] = nil
+  end
   if not (d.free and d.free()) then return false end
   local mon, role = nil, nil
   if d.current then mon, role = d.current() end
   if not mon then return false end
   local want = RoleHotkey.nextRole(role)
   if not (d.set and d.set(mon, want)) then return false end
-  self.held[id] = true
+  self.held[id] = t
   if d.notify then
     local kind = want == "battle" and "battle" or "follow"
     self.turn[kind] = (self.turn[kind] or 0) + 1

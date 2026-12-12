@@ -354,7 +354,7 @@ local function rand(st)
   return st.seed / 2147483648
 end
 
-local function lerp(a, b, t) return a + (b - a) * t end
+local lerp = V.require("mathx").lerp
 
 --- Colour at age fraction `f` (0 born .. 1 gone) through `colors`. Pure.
 function SignatureFx.colorAt(colors, f)
@@ -568,9 +568,10 @@ local function failed(r, err)
   local key = tostring(r.dex)
   if not warned[key] then
     warned[key] = true
+    -- mod.log is the engine's logger object (log:warn(fmt, ...)); stdout without one
     local log = r.mod and r.mod.log
-    if type(log) == "function" then pcall(log, r.mod, "signature effect off for " .. key .. ": " .. tostring(err))
-    else print("[wilds_of_hoenn] signature effect off for " .. key .. ": " .. tostring(err)) end
+    local msg = "[wilds_of_hoenn] signature effect off for " .. key .. ": " .. tostring(err)
+    if not (type(log) == "table" and log.warn and pcall(log.warn, log, "%s", msg)) then print(msg) end
   end
 end
 

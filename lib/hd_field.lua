@@ -116,8 +116,8 @@ function HdField.speciesFactor(path)
 end
 
 --- The species factor for art `key` ("479" / "479-heat" / 25) in `style` ("hgss" | "pmd"),
---- 1 with Species Sizes off. For what draws without a sheet path (lib/voxel_sheets.lua's
---- cards in a voxel world mod, which needs no gen3-hd-sprites to size them).
+--- 1 with Species Sizes off. For what draws without a sheet path of its own (scene sprites,
+--- the dolphins' act.scale).
 function HdField.factorFor(style, key)
   if not HdField.speciesSizes or key == nil then return 1 end
   local k = tostring(key)
@@ -221,6 +221,9 @@ function HdField.untagged(mod, image, fn, ...)
   local spec = image and specs[image]
   local ex = spec and library(mod)
   if not (ex and type(ex.untag) == "function") then return fn(...) end
+  -- the library not drawing the field (its Field HD off, or it is inactive): a tagged
+  -- image is drawn plainly anyway, so no untag / re-tag (two library calls a draw)
+  if not HdField.active(mod) then return fn(...) end
   pcall(ex.untag, image)
   local ok, err = pcall(fn, ...)
   pcall(ex.tag, image, spec)

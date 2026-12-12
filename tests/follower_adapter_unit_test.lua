@@ -1413,6 +1413,307 @@ do
   check(not st:isBusy(), "...and free again")
 end
 
+-- ------- the doorway, driven directly: alpha while inside, clamping, leaving without a step
+do
+  local realWarp = fakeEngine.isWarpCell
+  fakeEngine.isWarpCell = function(x, y) return x == 5 and y == 8 end
+  local f = FollowerAdapter.new(mod)
+  f.renderer = { alpha = nil }
+  local d = { cellX = 5, cellY = 8, moving = false }
+  eq(f:_tickEmerge(d), true, "emerge: a fresh npc on a warp tile is coming out")
+  eq(d.hidden, true, "emerge: ...hidden by us")
+  eq(f.hidByUs, true, "emerge: ...and we remember we did it")
+  eq(f.renderer.alpha, 0, "emerge: ...drawn fully transparent in the doorway")
+  -- a step with no stepFrames reads 16; progress past the end is clamped to 1
+  d.moving, d.progress, d.stepFrames = true, 8, nil
+  f:_tickEmerge(d)
+  eq(d.hidden, false, "emerge: stepping out undoes our hiding")
+  eq(f.hidByUs, false, "emerge: ...and forgets it")
+  eq(f.renderer.alpha, 0.5, "emerge: 8 of a default 16-frame step -> half faded in")
+  d.progress, d.stepFrames = 40, 16
+  f:_tickEmerge(d)
+  eq(f.renderer.alpha, 1, "emerge: progress past the step's end is clamped to fully visible")
+  d.progress = -3
+  f:_tickEmerge(d)
+  eq(f.renderer.alpha, 0, "emerge: a negative progress is clamped to 0")
+  -- (the step stopped back in the doorway: hidden again)
+  d.moving = false
+  f:_tickEmerge(d)
+  eq(d.hidden, true, "emerge: standing in the doorway again it is hidden again")
+  eq(f.renderer.alpha, 0, "emerge: ...transparent")
+  -- off the warp tile without a moving tick (a step finished between ticks): done at once
+  d.cellY = 9
+  eq(f:_tickEmerge(d), false, "emerge: off the doorway's cell -> done")
+  eq(d.hidden, false, "emerge: ...our hiding is undone")
+  eq(f.renderer.alpha, nil, "emerge: ...alpha cleared (drawn as normal)")
+  check(not f:isEmerging(), "emerge: ...not emerging")
+  -- the same npc table never triggers again
+  d.cellY = 8
+  eq(f:_tickEmerge(d), false, "emerge: the same npc walking back onto the warp tile is not a fresh one")
+  eq(d.hidden, false, "emerge: ...and is not hidden")
+
+  -- the engine hid it itself: we never touch npc.hidden, in or out of the doorway
+  local g = FollowerAdapter.new(mod)
+  g.renderer = {}
+  local e = { cellX = 5, cellY = 8, moving = false, hidden = true }
+  g:_tickEmerge(e)
+  eq(g.hidByUs, false, "emerge: an npc the engine hid is not marked as hidden by us")
+  e.moving, e.progress, e.stepFrames = true, 8, 16
+  g:_tickEmerge(e)
+  eq(e.hidden, true, "emerge: stepping out, the engine's hiding stays")
+  eq(g.renderer.alpha, 0.5, "emerge: ...the fade still follows the step")
+  e.moving, e.cellY = false, 9
+  g:_tickEmerge(e)
+  eq(e.hidden, true, "emerge: out of the doorway, still the engine's to undo")
+  check(not g:isEmerging(), "emerge: ...but the walk-out is over")
+
+  -- no renderer yet (no art): it still hides / shows the npc and never errors
+  local h = FollowerAdapter.new(mod)
+  local k = { cellX = 5, cellY = 8, moving = false }
+  eq(h:_tickEmerge(k), true, "emerge: with no renderer it still comes out of the doorway")
+  eq(k.hidden, true, "emerge: ...hidden")
+  -- a fresh npc replaces it mid-way: the old one is not left hidden
+  local k2 = { cellX = 1, cellY = 1, moving = false }
+  eq(h:_tickEmerge(k2), false, "emerge: a fresh npc off any warp is drawn at once")
+  eq(k.hidden, false, "emerge: ...the old one we hid is shown again")
+  fakeEngine.isWarpCell = realWarp
+end
+
+-- ------- ducking under an eave (lib/eave_duck.lua through _tickDuck)
+do
+  local Cfg = V.require("config")
+  local covers, solid = {}, {}
+  local asked = 0
+  local realCovers, realWall = fakeEngine.coversActors, fakeEngine.isWall
+  fakeEngine.coversActors = function(x, y) asked = asked + 1 return covers[x .. "," .. y] == true end
+  fakeEngine.isWall = function(x, y) return solid[x .. "," .. y] == true end
+  local f = FollowerAdapter.new(mod)
+  local width = 16
+  local r = { recall = 1, headLift = function() return 48 end, visualWidth = function() return width end }
+  f.renderer = r -- (isCramped reads it)
+  -- tile (5, 5): feet on row 5, art 48 px tall -> rows 3..5, column 5
+  local d = { px = 80, py = 80, cellX = 5, cellY = 5 }
+  -- a roof edge right above it, open ground below the eave (the house is behind it)
+  covers["5,4"] = true
+  f:_tickDuck(d, r)
+  check(r.duck > 0 and r.duck < 0.5, "duck: an eave behind the art starts the squash, eased (" .. r.duck .. ")")
+  check(r.duckDy > 0 and r.duckDy < Cfg.FOLLOWER_DUCK.nudge, "duck: ...and the nudge down, eased (" .. r.duckDy .. ")")
+  for _ = 1, 60 do f:_tickDuck(d, r) end
+  -- need = (4 + 1) * 16 - 48 = 32 px: 4 nudged, the rest squashed (capped at 1 - minScale)
+  eq(r.duckDy, Cfg.FOLLOWER_DUCK.nudge, "duck: settles on the full nudge")
+  eq(r.duck, 1 - Cfg.FOLLOWER_DUCK.minScale, "duck: ...and the deepest squash")
+  eq(r.squeeze, 0, "duck: a roof behind its middle is ducked under, not squeezed")
+  check(f:isCramped(), "duck: crouching under it: cramped")
+  check((f.sweatAge or 0) > 0, "duck: ...and sweating")
+  -- the map is only asked again when the tiles the art spans change
+  local before = asked
+  covers["5,4"] = nil
+  for _ = 1, 5 do f:_tickDuck(d, r) end
+  eq(asked, before, "duck: the same tiles -> no new map scan")
+  eq(r.duck, 1 - Cfg.FOLLOWER_DUCK.minScale, "duck: ...so the cached eave still holds")
+  -- out into the open (a new tile window): eases back up
+  d.px = 160
+  f:_tickDuck(d, r)
+  check(asked > before, "duck: a new tile window scans the map again")
+  check(r.duck > 0 and r.duck < 1 - Cfg.FOLLOWER_DUCK.minScale, "duck: in the open it eases back, not snaps (" .. r.duck .. ")")
+  for _ = 1, 60 do f:_tickDuck(d, r) end
+  eq(r.duck, 0, "duck: standing tall again")
+  eq(r.duckDy, 0, "duck: ...no nudge")
+  check(not f:isCramped(), "duck: not cramped")
+  eq(f.sweatAge, nil, "duck: ...no sweat")
+
+  -- a tree IN FRONT (its covering crown and solid trunk run on past its feet row): no duck
+  d.px = 80
+  covers["5,4"], solid["5,5"], solid["5,6"] = true, true, true
+  for _ = 1, 30 do f:_tickDuck(d, r) end
+  eq(r.duck, 0, "duck: a tree in front of it hides it the usual way, no duck")
+  eq(r.squeeze, 0, "duck: ...and no squeeze (it covers the middle)")
+  solid["5,5"], solid["5,6"] = nil, nil
+
+  -- recalled (shrunk into the player): no duck even under the eave
+  local g = FollowerAdapter.new(mod)
+  local rr = { recall = 0.5, headLift = function() return 48 end, visualWidth = function() return 16 end }
+  for _ = 1, 30 do g:_tickDuck({ px = 80, py = 80 }, rr) end
+  eq(rr.duck, 0, "duck: a recalled follower never ducks")
+  -- a short one (no taller than its tile) never ducks
+  local rs = { recall = 1, headLift = function() return 16 end, visualWidth = function() return 16 end }
+  for _ = 1, 30 do g:_tickDuck({ px = 80, py = 80 }, rs) end
+  eq(rs.duck, 0, "duck: art no taller than a tile never ducks")
+  covers["5,4"] = nil
+
+  -- a wide one walking up between trees: covering tiles behind it at one SIDE only -> squeezed
+  -- narrower and slid toward the gap (cx 88, half 24: columns 4..6, the left one covered)
+  width = 48
+  local h = FollowerAdapter.new(mod)
+  local rw = { recall = 1, headLift = function() return 48 end, visualWidth = function() return width end }
+  covers["4,4"] = true
+  for _ = 1, 60 do h:_tickDuck({ px = 80, py = 80 }, rw) end
+  local sc = V.require("eave_duck").squeeze(88, 24, 4, { 4, false, false }, Cfg.FOLLOWER_DUCK.squeezeMin,
+    Cfg.FOLLOWER_DUCK.squeezeShift, { true, false, false })
+  check(math.abs(rw.squeeze - (1 - sc)) < 0.01, "duck: a side covered -> squeezed by EaveDuck.squeeze (" .. rw.squeeze .. ")")
+  check(rw.squeeze > 0, "duck: ...narrower")
+  eq(rw.squeezeDx, Cfg.FOLLOWER_DUCK.squeezeShift, "duck: ...slid (capped) toward the open side")
+  eq(rw.duck, 0, "duck: ...and not squashed")
+  covers["4,4"] = nil
+  for _ = 1, 60 do h:_tickDuck({ px = 80, py = 80 }, rw) end
+  eq(rw.squeeze, 0, "duck: past the trees: full width again (eased)")
+  eq(rw.squeezeDx, 0, "duck: ...back in its place")
+  width = 16
+
+  -- no engine support (another game's engine without the readers): nothing at all
+  fakeEngine.coversActors, fakeEngine.isWall = nil, nil
+  local n = FollowerAdapter.new(mod)
+  local rn = { recall = 1, headLift = function() return 48 end }
+  n:_tickDuck({ px = 80, py = 80 }, rn)
+  eq(rn.duck, 0, "duck: no coversActors in the engine -> no duck")
+  fakeEngine.coversActors, fakeEngine.isWall = realCovers, realWall
+end
+
+-- ------- the partner's bob, driven directly: PMD swimming / HGSS water art
+do
+  local Cfg = V.require("config")
+  local ease = Cfg.SWIM.bobEase or 20
+  local f = FollowerAdapter.new(mod)
+  local r = { isPmd = true, swimming = true }
+  local d = { moving = false }
+  f:_tickBob(d, r)
+  check(f.bobK > 0 and f.bobK < 1, "bob: PMD swimming, standing: the bob eases in (" .. f.bobK .. ")")
+  for _ = 1, ease do f:_tickBob(d, r) end
+  eq(f.bobK, 1, "bob: ...fully in after bobEase ticks")
+  local seen = {}
+  for _ = 1, Cfg.SWIM.bobTicks do
+    f:_tickBob(d, r)
+    check(math.abs(r.bobDy) <= Cfg.SWIM.bobAmp + 1e-9, "bob: within bobAmp")
+    seen[string.format("%.2f", r.bobDy)] = true
+  end
+  local n = 0
+  for _ in pairs(seen) do n = n + 1 end
+  check(n > 4, "bob: the PMD swimmer moves up and down")
+  -- a scene moving it (a Battler swimming out): eases away
+  f.sceneNow = { moving = true }
+  f:_tickBob(d, r)
+  check(f.bobK < 1, "bob: a moving scene eases the bob away")
+  f.sceneNow = nil
+  -- out of the water: eased out to nothing, clock reset
+  r.swimming = false
+  for _ = 1, ease + 1 do f:_tickBob(d, r) end
+  eq(r.bobDy, nil, "bob: PMD on land: no bob")
+  eq(f.bobClock, 0, "bob: ...its clock reset")
+  -- PMD art that does not swim (a flyer drawn whole over water) never bobs
+  r.swimming = nil
+  f:_tickBob(d, r)
+  eq(r.bobDy, nil, "bob: PMD not swimming (a flyer over water): no bob")
+  -- HGSS: any water presentation counts (levitates too), land does not
+  local SS = V.require("sprite_source")
+  local g = FollowerAdapter.new(mod)
+  local h = { presentation = SS.PRESENTATION_LEVITATES }
+  for _ = 1, ease do g:_tickBob(d, h) end
+  eq(g.bobK, 1, "bob: HGSS levitates art over water bobs too")
+  h.presentation = SS.PRESENTATION_LAND
+  for _ = 1, ease + 1 do g:_tickBob(d, h) end
+  eq(h.bobDy, nil, "bob: HGSS land art: no bob")
+  h.presentation = nil
+  g:_tickBob(d, h)
+  eq(h.bobDy, nil, "bob: no presentation yet: no bob")
+end
+
+-- ------- ripples: none while the follower is hidden or recalled (its cell is still noted)
+do
+  local ripples = {}
+  local realAt, realStart = fakeEngine.ripplesAt, fakeEngine.startRipple
+  fakeEngine.ripplesAt = function() return true end
+  fakeEngine.startRipple = function(x, y) ripples[#ripples + 1] = x .. "," .. y end
+  local f = FollowerAdapter.new(mod)
+  f.renderer = { recall = 1 }
+  local d = { cellX = 1, cellY = 1 }
+  f:_tickRipple(d)
+  eq(#ripples, 0, "ripple: a fresh npc is only noted")
+  eq(f.rippleX .. "," .. f.rippleY, "1,1", "ripple: ...at its cell")
+  d.hidden = true
+  d.cellX = 2
+  f:_tickRipple(d)
+  eq(#ripples, 0, "ripple: a hidden follower (in a doorway) makes none")
+  eq(f.rippleX, 2, "ripple: ...but its new cell is noted")
+  d.hidden = false
+  f:_tickRipple(d)
+  eq(#ripples, 0, "ripple: shown again on the same cell: no ripple (it did not step)")
+  f.renderer.recall = 0
+  d.cellX = 3
+  f:_tickRipple(d)
+  eq(#ripples, 0, "ripple: recalled into the player: none")
+  f.renderer.recall = 1
+  d.cellX = 4
+  f:_tickRipple(d)
+  eq(ripples[1], "4,1", "ripple: out again, the next pond tile ripples")
+  fakeEngine.ripplesAt = nil
+  d.cellX = 5
+  f:_tickRipple(d)
+  eq(#ripples, 1, "ripple: no ripplesAt in the engine -> none (no error)")
+  fakeEngine.ripplesAt, fakeEngine.startRipple = realAt, realStart
+end
+
+-- ------- the Poke Ball drop, driven through _tickRecall: started by a swap's `want`, played out
+do
+  local BallDrop = V.require("ball_drop")
+  local Cfg = V.require("config")
+  local pops = {}
+  local realSe, realPixel = fakeEngine.playSeNamed, fakeEngine.playerPixel
+  fakeEngine.playSeNamed = function(name) pops[#pops + 1] = name return true end
+  fakeEngine.playerPixel = function() return 40, 48 end
+  local f = FollowerAdapter.new(mod)
+  local r = { recall = 1, recallPlaced = true }
+  f.renderer = r
+  local d = { cellX = 3, cellY = 3, moving = false }
+  -- no swap scene: nothing drops
+  f:_tickRecall(d, r)
+  eq(f.ballRun, nil, "ball: no swap -> no ball")
+  eq(r.recallX, 40, "ball: ...and a recall would slide to the player")
+  -- a swap scene asks for it to go in
+  f.swap, f.swapState = {}, { want = 0 }
+  f:_tickRecall(d, r)
+  check(f.ballRun ~= nil and f.ballRun.dir == "in", "ball: want 0 with the partner out -> a ball drops to take it in")
+  check(f.ballState ~= nil, "ball: ...its state is up for collectActors")
+  eq(r.recallX, nil, "ball: ...scaled where it stands (no slide to the player)")
+  eq(r.recall, 1, "ball: the first tick of the fall: still out")
+  local run = f.ballRun
+  -- `want` flips back mid-run: the run plays out whole
+  f.swapState.want = 1
+  local len = BallDrop.length("in")
+  for _ = 2, len do
+    f:_tickRecall(d, r)
+    check(f.ballRun == run, "ball: the run carries on")
+  end
+  eq(r.recall, 0, "ball: at its end the partner is inside")
+  eq(#pops, 1, "ball: one pop sound")
+  eq(pops[1], Cfg.BALL.se, "ball: ...the configured one")
+  f:_tickRecall(d, r)
+  eq(f.ballRun, nil, "ball: over -> the run is dropped")
+  eq(f.ballState, nil, "ball: ...and nothing more is drawn")
+  -- now in (recall 0) and the swap wants it out: an "out" run
+  f:_tickRecall(d, r)
+  check(f.ballRun ~= nil and f.ballRun.dir == "out", "ball: want 1 with the partner in -> a ball lets it out")
+  for _ = 1, BallDrop.length("out") + 1 do f:_tickRecall(d, r) end
+  eq(r.recall, 1, "ball: ...grown all the way out")
+  eq(f.ballRun, nil, "ball: ...and the run is done")
+  -- a new sprite (the art rebuilt) mid-run: that run is dropped, not played on the new one
+  f.swapState.want = 0
+  f:_tickRecall(d, r)
+  check(f.ballRun ~= nil, "ball: another run started")
+  local r2 = { recall = 1, recallPlaced = true }
+  f.renderer = r2
+  f.swapState.want = 1 -- (and nothing for the new one to do)
+  f:_tickRecall(d, r2)
+  eq(f.ballRun, nil, "ball: another renderer -> the old run is dropped")
+  eq(f.ballState, nil, "ball: ...and its ball is gone")
+  -- the Follower option off: no swap scene -> no ball, just the shrink into the player
+  f.swapState.want = 0
+  f.off = true
+  f:_tickRecall(d, r2)
+  eq(f.ballRun, nil, "ball: the Follower option off never drops a ball")
+  check(r2.recall < 1 and r2.recallX == 40, "ball: ...it shrinks into the player instead")
+  fakeEngine.playSeNamed, fakeEngine.playerPixel = realSe, realPixel
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

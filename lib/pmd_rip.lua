@@ -41,8 +41,12 @@ PmdRip.JOB_SECONDS = 300      -- the engine's ceiling for an asset-I/O job
 PmdRip.CHUNK = 40             -- species a job (a part): ~13 short jobs, each well inside its time
 PmdRip.PARTS = "pmdrip/part"  -- "<part>": a part done (resumed from, see PmdRip._partText)
 PmdRip.TRIES = 2              -- a part that fails is tried this often in one attempt
-PmdRip.RUN_TRIES = 1200       -- tick() calls a refused job is asked again with none running
+PmdRip.RUN_TRIES = 1200       -- tick() calls a refused job may keep being refused with none running
+PmdRip.RETRY_EVERY = 30       -- tick() calls between asks for a refused job (each ask copies its work list)
 PmdRip.WATCH_EVERY = 600      -- tick() calls between looks for a new import while not building
+PmdRip.WATCH_HASH_EVERY = 6   -- ...each look compares the import's size; every 6th hashes it too
+                              -- (three reads of a 128 MB file, slow where an antivirus scans each)
+PmdRip.REFUSED_RETRIES = 5    -- a rebuild the engine never let start: tried again by the watch
 -- (tick() runs from render.hud AND the field tick: twice a frame in the field, ~10 s / ~5 s)
 PmdRip.RECENT = 3             -- decoded sheets kept for the art measurements after the image
 PmdRip.PROGRESS_EVERY = 10    -- calls of PmdRip.progress between reads of the jobs' progress files
@@ -357,6 +361,21 @@ end
 
 PmdRip.ID_SAMPLE = 4096 -- bytes hashed at the middle and the end (plus the 512-byte header)
 
+--- The import's size in bytes (nil without one): one info call, no reads.
+function PmdRip.importSize(mod)
+  mod = mod or (state and state.mod)
+  local imports = mod and mod.imports
+  if not (imports and imports.info) then return nil end
+  local ok, info = pcall(imports.info, imports, PmdRip.IMPORT)
+  return ok and type(info) == "table" and tonumber(info.size) or nil
+end
+
+--- The identity last worked out (at the last start: no reads), or nil.
+function PmdRip.lastIdentity()
+  local s = state
+  return s and (s.identity or s.triedIdentity) or nil
+end
+
 --- The import's identity: its size and a hash of three samples (header, middle, end), so
 --- importing another file changes it (the engine reports no hash or date for an import the
 --- mod verifies). nil without an import.
@@ -407,7 +426,12 @@ local function makeParts(items)
 end
 
 local function partFile(i) return PmdRip.PARTS .. "/" .. i end
-local function slotFile(slot) return PmdRip.DIR .. "/progress" .. slot end
+-- a part's progress file (sheets + faces done, written by its job). By PART, not job slot: a
+-- job past its time budget keeps running after release, and with slot files it wrote its count
+-- into the file of whatever part ran in that slot next (the bar showed 100 % too early)
+local function progressFile(part) return PmdRip.DIR .. "/progress/" .. part end
+-- (the old per-slot names, removed when the work ends: a cache from before)
+local function legacySlotFile(slot) return PmdRip.DIR .. "/progress" .. slot end
 
 -- "<version>\n<import identity>\n<part signature>\n<sheets> <faces> <code> <secure>\n<skipped>..."
 function PmdRip._partText(version, identity, sig, r)
@@ -435,6 +459,11 @@ local function cacheDelete(s, file)
   if cache and cache.delete then pcall(cache.delete, cache, file) end
 end
 
+local function deleteProgress(s)
+  for i = 1, #(s.parts or {}) do cacheDelete(s, progressFile(i)) end
+  for slot = 1, PmdRip.JOBS do cacheDelete(s, legacySlotFile(slot)) end
+end
+
 -- the running jobs are let go (a LÖVE thread cannot be stopped: one still running finishes on
 -- its own and its result is dropped) and the progress files removed
 local function stopJobs(s)
@@ -442,7 +471,7 @@ local function stopJobs(s)
   for _, r in pairs(s.running or {}) do
     if job and job.release then pcall(job.release, job, r.handle) end
   end
-  for slot = 1, PmdRip.JOBS do cacheDelete(s, slotFile(slot)) end
+  deleteProgress(s)
   s.running = nil
 end
 
@@ -463,7 +492,7 @@ function PmdRip.start()
   s.failed, s.problem, s.problemWhy, s.jobFailed = nil, nil, nil, nil
   local mod = s.mod
   local id = PmdRip.identity(mod)
-  s.triedIdentity, s.watchAt = id, 0
+  s.triedIdentity, s.triedSize, s.watchAt, s.watchLooks, s.refusalFailed = id, PmdRip.importSize(mod), 0, 0, nil
   local imports, job = mod and mod.imports, mod and mod.job
   if not (imports and job and job.available and job:available()) then
     s.failed = "background jobs unavailable"
@@ -528,26 +557,32 @@ function PmdRip._launch()
   local s = state
   if not (s and s.running) then return end
   local job = s.mod.job
+  -- refused a moment ago: asked again only every RETRY_EVERY ticks (the engine copies the whole
+  -- work list -- 40 species' recipes and every fingerprint -- before it says no)
+  if s.retryAt and (s.ticks or 0) < s.retryAt then return end
+  s.retryAt = nil
   for slot = 1, PmdRip.JOBS do
     if #s.queue == 0 then break end
     if not s.running[slot] then
       local i = s.queue[1]
-      local file = slotFile(slot)
-      local cache = s.mod.cache
-      if cache and cache.write then pcall(cache.write, cache, file, "0") end -- not a last part's count
+      local file = progressFile(i)
+      cacheDelete(s, file) -- (a count left by an earlier run of this part: started afresh)
       local handle, why = job:run(PmdRip.JOB,
         { import = PmdRip.IMPORT, dir = PmdRip.DIR, items = s.parts[i].items, progress = file, fp = s.fp },
         { assetIO = true, maxSeconds = PmdRip.JOB_SECONDS })
       if not handle then
-        -- refused (other mods' jobs fill the engine's slots ...): tried again on later ticks
+        -- refused (other mods' jobs fill the engine's slots ...): tried again a little later
         s.refused = s.refused + 1
+        s.refusedSince = s.refusedSince or (s.ticks or 0)
+        s.retryAt = (s.ticks or 0) + PmdRip.RETRY_EVERY
         if s.refused == 1 then logf("job not started yet (%s): trying again", tostring(why)) end
-        if next(s.running) == nil and s.refused > PmdRip.RUN_TRIES then
+        if next(s.running) == nil and (s.ticks or 0) - s.refusedSince > PmdRip.RUN_TRIES then
           fail(s, "job not started: " .. tostring(why))
+          s.refusalFailed = true -- (not the import's fault: the watch tries again)
         end
         return
       end
-      s.refused = 0
+      s.refused, s.refusedSince = 0, nil
       table.remove(s.queue, 1)
       s.running[slot] = { part = i, handle = handle }
     end
@@ -557,15 +592,15 @@ end
 local function finish(s)
   local t, cache = s.totals, s.mod.cache
   s.running = nil
-  for slot = 1, PmdRip.JOBS do cacheDelete(s, slotFile(slot)) end
+  deleteProgress(s)
   local problem, problemWhy = s.partProblem, s.partProblemWhy
   if not problem and t.sheets + t.faces == 0 and #t.skipped > 0 then
     -- an Explorers of Sky header, but not one piece is the reference ROM's
     problem, problemWhy = PmdRip.INVALID, ("none of its %d pieces match Explorers of Sky (game code %s)")
       :format(#t.skipped, tostring(t.code))
   end
-  for i in ipairs(s.parts) do cacheDelete(s, partFile(i)) end
   if problem then
+    for i in ipairs(s.parts) do cacheDelete(s, partFile(i)) end
     if s.identity then pcall(cache.write, cache, PmdRip.BAD, s.identity .. "\n" .. problem .. "\n" .. tostring(problemWhy)) end
     setProblem(s, problem, problemWhy)
     return
@@ -575,6 +610,9 @@ local function finish(s)
   table.sort(skipped)
   pcall(cache.write, cache, PmdRip.SKIPPED, concat(skipped, "\n"))
   pcall(cache.write, cache, PmdRip.MARKER, s.version .. "\n" .. (s.identity or ""))
+  -- the part notes only once the marker is down: the game closed in between loses nothing
+  -- (it used to delete them first -- a full rebuild at the next boot)
+  for i in ipairs(s.parts) do cacheDelete(s, partFile(i)) end
   s.ready = true
   local set = skipSet(skipped)
   gate(false, set)
@@ -591,7 +629,21 @@ local function watch(s)
   if s.watchAt < PmdRip.WATCH_EVERY then return end
   s.watchAt = 0
   if not (s.wanted and s.wanted()) then return end
-  if PmdRip.identity(s.mod) ~= s.triedIdentity then
+  -- refused by the engine (other mods' jobs held every slot): tried again, a few times
+  if s.refusalFailed and (s.refusedRetries or 0) < PmdRip.REFUSED_RETRIES then
+    s.refusedRetries = (s.refusedRetries or 0) + 1
+    logf("the rebuild never got to start: trying again (%d of %d)", s.refusedRetries, PmdRip.REFUSED_RETRIES)
+    PmdRip.start()
+    return
+  end
+  -- another file imported? Its size first (cheap); the hash of its samples only now and then
+  s.watchLooks = (s.watchLooks or 0) + 1
+  local changed = PmdRip.importSize(s.mod) ~= s.triedSize
+  if not changed and s.watchLooks >= PmdRip.WATCH_HASH_EVERY then
+    s.watchLooks = 0
+    changed = PmdRip.identity(s.mod) ~= s.triedIdentity
+  end
+  if changed then
     logf("the Explorers of Sky import changed: trying again")
     PmdRip.start()
   end
@@ -601,7 +653,15 @@ end
 --- the cache is marked complete, the official art shows up, and `onReady` listeners run.
 function PmdRip.tick()
   local s = state
-  if not s or s.ready then return end
+  if not s then return end
+  if s.healPending then
+    -- a cache sheet found broken (PmdRip.imageData): the sprites on the field rebuilt
+    -- without it, here and not inside the draw that found it
+    s.healPending = nil
+    for _, fn in ipairs(s.listeners) do pcall(fn) end
+  end
+  if s.ready then return end
+  s.ticks = (s.ticks or 0) + 1
   if not s.running then
     if s.failed then watch(s) end
     return
@@ -613,6 +673,7 @@ function PmdRip.tick()
     if status ~= "pending" then
       pcall(job.release, job, r.handle)
       s.running[slot] = nil
+      cacheDelete(s, progressFile(r.part)) -- (its count is in doneWork now, or redone: not counted twice)
       local p = s.parts[r.part]
       if status == "ok" and type(res.result) == "table" then
         local out = res.result
@@ -749,9 +810,9 @@ function PmdRip.progress()
   s.progressCalls = s.progressCalls + 1
   if s.progressCalls % PmdRip.PROGRESS_EVERY == 1 then
     local cache, done = s.mod.cache, s.doneWork
-    for slot in pairs(s.running) do
+    for _, r in pairs(s.running) do
       local ok, text = false, nil
-      if cache and cache.read then ok, text = pcall(cache.read, cache, slotFile(slot)) end
+      if cache and cache.read then ok, text = pcall(cache.read, cache, progressFile(r.part)) end
       done = done + (ok and tonumber(text) or 0)
     end
     if done > s.done then s.done = done end -- never backwards
@@ -774,11 +835,12 @@ end
 --- `fix`'s pixels -- decodeFixes -- wherever the sheet draws its art: never a blank pixel nor
 --- a foam band's foam).
 function PmdRip.decodeSheet(bytes, cmap, fix)
-  if type(bytes) ~= "string" or bytes:sub(1, 4) ~= "PMR1" then return nil end
+  if type(bytes) ~= "string" or #bytes < 12 or bytes:sub(1, 4) ~= "PMR1" then return nil end
   local w = byte(bytes, 5) + byte(bytes, 6) * 256
   local h = byte(bytes, 7) + byte(bytes, 8) * 256
   local ncol = byte(bytes, 9) + byte(bytes, 10) * 256
   local o = 11
+  if #bytes < o + 3 * ncol + 1 then return nil end -- (a file cut inside its palette)
   local foam = byte(bytes, o + 3 * ncol) + byte(bytes, o + 3 * ncol + 1) * 256 - 1
   local pal = { [0] = "\0\0\0\0" }
   for k = 1, ncol - 1 do
@@ -847,10 +909,11 @@ end
 
 --- The faces file -> { {col, rgba (40 x 40 string)} }.
 function PmdRip.decodeFaces(bytes)
-  if type(bytes) ~= "string" or bytes:sub(1, 4) ~= "PMP1" then return nil end
+  if type(bytes) ~= "string" or #bytes < 5 or bytes:sub(1, 4) ~= "PMP1" then return nil end
   local out = {}
   local o = 6
   for _ = 1, byte(bytes, 5) do
+    if #bytes < o + 49 + 1599 then return nil end -- a cut file
     local col = byte(bytes, o)
     local pal = {}
     for k = 0, 15 do
@@ -903,6 +966,48 @@ local function basePortrait(mod, path)
   return ok and copy or nil
 end
 
+-- A cache file that cannot be read or decoded (cut short by a crash, removed or quarantined
+-- since): its sheets are not served any more and its animation / faces are hidden again, so
+-- the sprite falls back as it did before the rebuild -- instead of being asked (and failing,
+-- and taking the frame's one decode) every frame, an invisible Pokemon that could still be
+-- walked into. The marker goes: the next start rebuilds the cache.
+local function brokenSheet(spec)
+  local file = spec.file
+  state.broken = state.broken or {}
+  if state.broken[file] then return end
+  state.broken[file] = true
+  for p, sp in pairs(state.sheets) do
+    if sp.file == file then state.sheets[p] = nil end
+  end
+  local key = spec.key
+  if spec.portrait then
+    local entry = state.pindex and state.pindex.dex[key]
+    local rip = entry and entry.rip
+    if rip and type(rip.e) == "table" and type(entry.emotions) == "table" then
+      entry._ripNames = entry._ripNames or entry.emotions
+      local masked = {}
+      for i, name in ipairs(entry.emotions) do
+        masked[i] = (rip.e[i] ~= nil and rip.e[i] ~= -1) and "" or name
+      end
+      entry.emotions = masked
+    end
+  else
+    local entry = state.index and state.index.dex[key]
+    local a = entry and entry[spec.anim]
+    if type(a) == "table" and a.rip then
+      entry[spec.anim] = nil
+      entry._ripHidden = entry._ripHidden or {}
+      entry._ripHidden[spec.anim] = a
+    end
+  end
+  if not state.healing then
+    state.healing = true
+    cacheDelete(state, PmdRip.MARKER)
+    logf("cache file %s is unreadable: its art is hidden, the cache is rebuilt at the next start", file)
+  end
+  state.healPending = true
+end
+
 --- Is `path` an official sheet this module serves now (the cache complete)?
 function PmdRip.serves(path)
   return state ~= nil and state.ready and state.sheets[path] ~= nil
@@ -925,12 +1030,19 @@ function PmdRip.imageData(mod, path)
   local spec = state.sheets[path]
   local cache = (mod or state.mod).cache
   local ok, bytes = pcall(cache.read, cache, spec.file)
-  if not (ok and type(bytes) == "string") then return nil end
+  if not (ok and type(bytes) == "string") then
+    brokenSheet(spec)
+    return nil
+  end
   state.decodes = state.decodes + 1
   local data
   if spec.portrait then
     local faces = PmdRip.decodeFaces(bytes)
-    data = faces and basePortrait(mod or state.mod, path)
+    if not faces then
+      brokenSheet(spec)
+      return nil
+    end
+    data = basePortrait(mod or state.mod, path)
     if data then
       for _, f in ipairs(faces) do
         local face = newImageData(40, 40, f.rgba)
@@ -944,8 +1056,12 @@ function PmdRip.imageData(mod, path)
       cmap = mapOf(spec.entry.rip and spec.entry.rip.smap, cmap)
       fix = fixesFor(mod or state.mod, spec.anim, spec.key)
     end
-    local w, h, rgba = PmdRip.decodeSheet(bytes, cmap, fix)
-    data = w and newImageData(w, h, rgba)
+    local okD, w, h, rgba = pcall(PmdRip.decodeSheet, bytes, cmap, fix)
+    if not (okD and w) then
+      brokenSheet(spec)
+      return nil
+    end
+    data = newImageData(w, h, rgba)
   end
   if data then recentPut(path, data) end
   return data

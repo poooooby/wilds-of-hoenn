@@ -40,7 +40,6 @@ local EGG = EcoProfile.EGG
 
 -- the derived rules' thresholds (heights in decimetres, as the Pokedex keeps them)
 EcoProfile.RULES = {
-  fishMaxHeight = 10,     -- a Water 2 Pokemon this short is a leaping fish, in a school
   schoolGroup = { 2, 3 },
   preyMaxBst = 330,       -- small and weak: something else's prey ...
   preyMaxHeight = 6,
@@ -49,6 +48,23 @@ EcoProfile.RULES = {
   skittishMaxBst = 300,
   territorialMinBst = 500,
 }
+
+-- The fallback height cut-off of isLeapingFish when it is given no Config.WATER_LIFE
+-- (`maxFishHeightDm` there is the one the game uses).
+EcoProfile.FISH_MAX_HEIGHT = 10
+
+--- THE leaping-fish rule, shared by Water Life's leapers (WaterLife.isFish) and ecology's
+--- schools (derive): national dex `dex`, `water2` = in the Water 2 egg group (the fish),
+--- `height` in dm (nil = unknown), `waterCfg` = Config.WATER_LIFE (notFish / fishExtra by
+--- national dex, maxFishHeightDm). notFish never, fishExtra always, else a Water 2 Pokemon
+--- shorter than the cut-off. Pure.
+function EcoProfile.isLeapingFish(dex, water2, height, waterCfg)
+  waterCfg = waterCfg or {}
+  if dex and waterCfg.notFish and waterCfg.notFish[dex] then return false end
+  if dex and waterCfg.fishExtra and waterCfg.fishExtra[dex] then return true end
+  if not water2 then return false end
+  return height == nil or height < (waterCfg.maxFishHeightDm or EcoProfile.FISH_MAX_HEIGHT)
+end
 
 local function has(list, v)
   for _, x in ipairs(list or {}) do if x == v then return true end end
@@ -75,7 +91,7 @@ function EcoProfile.derive(dex, facts, waterCfg)
   if whales[dex] then
     p.water = "whale"
   elseif (has(egg, EGG.WATER2) or fishExtra[dex]) and not notFish[dex] then
-    if height and height < R.fishMaxHeight then
+    if EcoProfile.isLeapingFish(dex, has(egg, EGG.WATER2), height, waterCfg) then
       p.water, p.social, p.group = "leaper", "school", { R.schoolGroup[1], R.schoolGroup[2] }
     else
       p.water = "diver"

@@ -41,7 +41,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import pmd_release  # noqa: E402  (what of the PMD bake a release leaves out)
 import pmd_rip_fingerprints  # noqa: E402  (what an imported ROM is checked against)
-DIST = ROOT / "dist"
 
 INCLUDE_ROOTS = ["manifest.json", "main.lua", "options.lua", "lib", "jobs", "assets"]
 OPTIONAL_FILES = ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "CHANGELOG.md", "COMMUNITY.md"]

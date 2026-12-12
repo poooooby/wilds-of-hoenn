@@ -19,8 +19,11 @@ PartnerFx.PUFF_PERIOD = 45    -- ticks between puffs while you interact with it
 PartnerFx.AURA_PERIOD = 200   -- ... and with the Type Aura option, while it is out
 
 local GOLD = { 1.0, 0.86, 0.30 }
+-- what a `*Parts` call answers when nothing shows: shared and READ ONLY (callers only read
+-- and draw parts; a frame with nothing to show builds no list)
+local EMPTY = {}
 
-local function clamp01(v) return v < 0 and 0 or (v > 1 and 1 or v) end
+local clamp01 = V.require("mathx").clamp01
 
 --- The partner's type kind (a FinisherFx kind): its first type, or its second when the first
 --- is Normal (a Pidgey reads as Flying). nil when unknown.
@@ -35,9 +38,9 @@ end
 
 --- `age` ticks into the level-up flourish.
 function PartnerFx.levelUpParts(age)
-  local out = {}
   age = tonumber(age) or 0
-  if age < 0 or age >= PartnerFx.LEVEL_TICKS then return out end
+  if age < 0 or age >= PartnerFx.LEVEL_TICKS then return EMPTY end
+  local out = {}
   local p = age / PartnerFx.LEVEL_TICKS
   -- a gold ring rising from the feet to over the head
   out[#out + 1] = { "ring", 9 - 3 * p, GOLD[1], GOLD[2], GOLD[3], 1 - p, 0, 6 - 22 * p }
@@ -70,10 +73,10 @@ end
 
 --- A soft puff of `kind` `age` ticks into a cycle of `period` ticks (one puff each cycle).
 function PartnerFx.typePuffParts(kind, age, period)
-  local out = {}
   period = period or PartnerFx.PUFF_PERIOD
   local t = (tonumber(age) or 0) % period
-  if t >= 30 then return out end
+  if t >= 30 then return EMPTY end
+  local out = {}
   local q = t / 30
   local s = FinisherFx.SPARKS[kind] or FinisherFx.SPARKS.NORMAL
   local shape = (s[1] ~= "ring" and s[1] ~= "streak") and s[1] or nil

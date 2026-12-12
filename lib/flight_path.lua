@@ -25,7 +25,7 @@ local RecallMath = V.require("recall_math")
 
 local FlightPath = {}
 
-local function lerp(a, b, t) return a + (b - a) * t end
+local lerp = V.require("mathx").lerp
 
 --- Every look value for height `h` (clamped to 0..1), interpolated between the layers:
 --- { scale, parallax, blur, alpha, haze }. Filled into `out` when given (no new table:

@@ -292,7 +292,18 @@ function PmdRenderer.sideReachFrom(bytes, w, cw, ch, row, ax, facing)
   return ax - x0
 end
 
--- [path .. row] = reach in cell px (false = unreadable)
+-- The art measurements below are asked several times a frame (headLift / headLiftNow /
+-- frontReach): cached by path, then by a number, so a lookup builds no string.
+local function perPath(cache, path)
+  local per = cache[path]
+  if not per then
+    per = {}
+    cache[path] = per
+  end
+  return per
+end
+
+-- [path][row] = reach in cell px (false = unreadable)
 local reachCache = {}
 
 --- How far (px, as drawn) the art it is showing -- Idle at rest, else Walk -- reaches
@@ -308,8 +319,8 @@ function PmdRenderer:frontReach(facing)
   local path = pathOf(self, anim)
   if not path then return nil end
   local row = PmdRenderer.rowFor(facing)
-  local key = path .. "#" .. row
-  local reach = reachCache[key]
+  local per = perPath(reachCache, path)
+  local reach = per[row]
   if reach == nil then
     reach = false
     local data, later = ActorRenderer.sheetData(self.mod, path)
@@ -318,7 +329,7 @@ function PmdRenderer:frontReach(facing)
       local w = data:getDimensions()
       reach = PmdRenderer.sideReachFrom(data:getString(), w, entry.cw, entry.ch, row, entry.ax, facing) or false
     end
-    reachCache[key] = reach
+    per[row] = reach
   end
   if not reach then return nil end
   return reach * PmdRenderer.scaleOf(self.info) * self:hdScale()
@@ -570,18 +581,20 @@ function PmdRenderer:headLift(anims)
   return best or self:visualHeight()
 end
 
--- [path .. "#" .. col .. "," .. row] = the top row of that cell's art (false = empty / unreadable)
+-- [path][col * 8 + row] = the top row of that cell's art (false = empty / unreadable;
+-- a sheet has at most 8 rows)
 local cellTopCache = {}
 
 -- the top row of cell (col, row) of a baked sheet with `entry`'s cell size, read once
 local function cellTopOf(mod, path, entry, col, row)
-  local key = path .. "#" .. col .. "," .. row
-  local hit = cellTopCache[key]
+  local per = perPath(cellTopCache, path)
+  local key = col * 8 + row
+  local hit = per[key]
   if hit ~= nil then return hit or nil end
-  cellTopCache[key] = false
+  per[key] = false
   local data, later = ActorRenderer.sheetData(mod, path)
   if not data then
-    if later then cellTopCache[key] = nil end -- (next frame: no shard decode left this one)
+    if later then per[key] = nil end -- (next frame: no shard decode left this one)
     return nil
   end
   local w, h = data:getDimensions()
@@ -592,7 +605,7 @@ local function cellTopOf(mod, path, entry, col, row)
     local base = ((row * ch + y) * w + col * cw) * 4
     for x = 0, cw - 1 do
       if byte(bytes, base + x * 4 + 4) > 0 then
-        cellTopCache[key] = y
+        per[key] = y
         return y
       end
     end
@@ -600,37 +613,54 @@ local function cellTopOf(mod, path, entry, col, row)
   return nil
 end
 
--- [path .. "#" .. row] = the median top of that row's frames (false = unreadable)
+-- [path][row] = the median top of that row's frames (false = unreadable)
 local rowTopCache = {}
 
 -- the median of the art tops of row `row`'s frames (an idle bounce or a wing beat goes up and
 -- down: the middle of it is where its head usually is)
 local function rowTopOf(mod, path, entry, row)
-  local key = path .. "#" .. row
-  local hit = rowTopCache[key]
+  local per = perPath(rowTopCache, path)
+  local hit = per[row]
   if hit ~= nil then return hit or nil end
-  local tops = {}
+  local tops, missing = {}, false
   for col = 0, #(entry.durations or { 1 }) - 1 do
     local t = cellTopOf(mod, path, entry, col, row)
-    if t then tops[#tops + 1] = t end
+    if t then
+      tops[#tops + 1] = t
+    elseif cellTopCache[path][col * 8 + row] == nil then
+      missing = true -- (its sheet is still loading: no answer kept, asked again next time)
+    end
   end
+  if missing then return nil end
   if #tops == 0 then
-    rowTopCache[key] = false
+    per[row] = false
     return nil
   end
   table.sort(tops)
   local m = tops[math.floor((#tops + 1) / 2)]
-  rowTopCache[key] = m
+  per[row] = m
   return m
 end
 
--- the highest any frame of `row` reaches (cell px; nil = empty / unreadable)
+-- [path][row] = the highest any frame of that row reaches (false = empty / unreadable)
+local rowMinCache = {}
+
+-- the highest any frame of `row` reaches (cell px; nil = empty / unreadable). Kept once every
+-- frame was read (a frame still waiting for its sheet is asked again next time).
 local function rowMinTop(mod, path, entry, row)
-  local best
+  local per = perPath(rowMinCache, path)
+  local hit = per[row]
+  if hit ~= nil then return hit or nil end
+  local best, missing = nil, false
   for col = 0, #(entry.durations or { 1 }) - 1 do
     local t = cellTopOf(mod, path, entry, col, row)
-    if t and (not best or t < best) then best = t end
+    if t then
+      if not best or t < best then best = t end
+    elseif cellTopCache[path][col * 8 + row] == nil then
+      missing = true
+    end
   end
+  if not missing then per[row] = best or false end
   return best
 end
 

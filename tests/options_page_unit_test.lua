@@ -20,7 +20,12 @@ local fakeEngine = {
   currentGame = function() return nil end,
   setModOption = function(game, modId, key, value) sets[#sets + 1] = { game, modId, key, value } return true end,
 }
-local V = { require = function(name) assert(name == "engine_patch") return fakeEngine end }
+local V = {}
+V.require = function(name)
+  if name == "tr" then return assert(loadfile("lib/tr.lua"))(V) end -- (English: no i18n here)
+  assert(name == "engine_patch")
+  return fakeEngine
+end
 local OptionsPage = assert(loadfile("lib/options_page.lua"))(V)
 
 local stored = {}

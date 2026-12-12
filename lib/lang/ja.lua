@@ -200,7 +200,7 @@ return {
 
   -- the trainer call-outs (one "|" break each, %s = the partner's name)
   -- the official PMD art (lib/pmd_rip_hud.lua, lib/pmd_notice.lua)
-  ["PMD sprites"] = "PMDスプライト",
+  ["PMD sprites %d%%"] = "PMDスプライト %d%%",
   ["Vivid Worlds: some PMD sprites now\nneed your own Explorers of Sky ROM."] = "PMDスプライトの いちぶに\nExplorers of Skyの ROMが ひつようです。",
   ["Import it in the launcher: select\nVivid Worlds, then Imported files."] = "ランチャーで Vivid Worldsを えらび\nImported filesから インポートしてね。",
   ["Until then, those POKéMON use HGSS\nart. Switch to HGSS sprites only?"] = "それまで その ポケモンは HGSSの えです。\nHGSSスプライトだけに しますか？",

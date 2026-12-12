@@ -16,7 +16,8 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local RoleHotkey = assert(loadfile("lib/role_hotkey.lua"))({})
+local function bareV() local V = {} V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(V) end return V end -- (lib/tr.lua and what it loads)
+local RoleHotkey = assert(loadfile("lib/role_hotkey.lua"))(bareV())
 
 eq(RoleHotkey.nextRole("battle"), "follow", "Battle -> Follow")
 eq(RoleHotkey.nextRole("follow"), "battle", "Follow -> Battle")
@@ -95,6 +96,34 @@ for _, list in ipairs({ RoleHotkey.SEND, RoleHotkey.RECALL }) do
   end
 end
 check(#RoleHotkey.SEND >= 8 and #RoleHotkey.RECALL >= 8, "plenty of lines for flavour")
+
+-- a lost release (the window lost focus while the key was down): the next press is a new
+-- press, not swallowed as a "repeat"; a quick second press still is one
+do
+  local clock = 0
+  local st2 = { role = "follow" }
+  local m2 = { personality = 9 }
+  local hk2 = RoleHotkey.new({
+    keyChoice = function() return "e" end, free = function() return true end,
+    current = function() return m2, st2.role end,
+    set = function(_, role) st2.role = role return true end,
+    now = function() return clock end,
+  })
+  eq(hk2:onKey({ phase = "pressed", key = "e" }), true, "pressed: ours")
+  eq(st2.role, "battle", "...flipped")
+  clock = 0.1
+  eq(hk2:onKey({ phase = "pressed", key = "e" }), true, "a repeat right after: swallowed")
+  eq(st2.role, "battle", "...no flip on the repeat")
+  -- (no release ever comes: focus lost) ... much later a new press
+  clock = 30
+  eq(hk2:onKey({ phase = "pressed", key = "e" }), true, "a press long after a lost release: a new press")
+  eq(st2.role, "follow", "...it flips again")
+  hk2.deps.free = function() return false end
+  clock = 60
+  hk2:onKey({ phase = "released", key = "e" })
+  clock = 90
+  eq(hk2:onKey({ phase = "pressed", key = "e" }), false, "...and in a menu it goes through (never eaten)")
+end
 for i = 2, #RoleHotkey.SEND do
   check(RoleHotkey.SEND[i] ~= RoleHotkey.SEND[i - 1], "send-out line " .. i .. " differs from the one before")
 end

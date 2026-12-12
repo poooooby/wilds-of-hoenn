@@ -19,6 +19,7 @@ end
 local catalogs = {
   ["lang/ja"] = { ["Found %s!"] = "%sを みつけた！", ["menu|Back"] = "もどる", ["Back"] = "x",
     ["%s's %s"] = "%2$s de %1$s", ["bad %s"] = "%s %s", ["mixed %s %s"] = "%1$s %s",
+    ["Got %s"] = "%d こ", ["Lv %d"] = "%s レベル", ["%s gets %d"] = "%2$d %1$d",
     ["list:send"] = { "いけっ！|%s！" } },
   ["lang/pt"] = { ["No"] = "Não", ["list:send"] = { "Não|%s!" } },
 }
@@ -35,6 +36,9 @@ eq(I18n.tc("party", "Back"), "x", "a context without its own key: the plain one"
 eq(I18n.t("%s's %s", "PIKACHU", "ATTACK"), "ATTACK de PIKACHU", "numbered directives reorder")
 eq(I18n.t("bad %s", "A", "B"), "bad A", "more directives than the English: English")
 eq(I18n.t("mixed %s %s", "A", "B"), "mixed A B", "some numbered, some not: English")
+eq(I18n.t("Got %s", "POTION"), "Got POTION", "a %d where the English has %s (a word): English, no error")
+eq(I18n.t("Lv %d", 5), "5 レベル", "a %s where the English has %d: fine (any argument prints)")
+eq(I18n.t("%s gets %d", "A", 3), "A gets 3", "a numbered %d over the English's %s: English")
 eq(I18n.format("Found %s!"), "%sを みつけた！", "format: the translated, unfilled")
 eq(I18n.list("send", { "Go!|%s!" })[1], "いけっ！|%s！", "a language's own list")
 eq(I18n.list("recall", { "Back|%s!" })[1], "Back|%s!", "no list of its own: the English")

@@ -262,10 +262,15 @@ end
 -- there is no way
 local function chaseDir(e, gx, gy, ctx, leash)
   local wide = anyGround(e)
+  -- the other Pokemon's cells, gathered once for the whole search (else every cell it
+  -- visits asked about every Pokemon)
+  local occ = ctx.occupiedSet and ctx.occupiedSet(e)
+  local key = CellPath.key
   local res = CellPath.search(e.cellX, e.cellY, {
     free = function(x, y)
       if x == gx and y == gy then return true end
       if not pathCell(e, x, y, wide) then return false end
+      if occ then return not occ[key(x, y)] end
       return not (ctx.occupied and ctx.occupied(x, y, e))
     end,
     maxDepth = leash + 4,
@@ -318,7 +323,8 @@ end
 WildReactions._goalOf = goalOf
 
 --- One tick of `e`'s reaction. `ctx` = { now, rng, game, player = playerCell(),
---- occupied(x, y, self), onContact(e), onCatch(e, target), takeoff(e) }.
+--- occupied(x, y, self), occupiedSet(self) (optional: the same as a CellPath.key set, read
+--- once per path search), onContact(e), onCatch(e, target), takeoff(e) }.
 --- Ticks a bound away takes when `e` can make one heading `dir` (PMD LeapForth art, on
 --- land, its sheet showing that facing -- most are one back-view row: "up" only), else nil.
 function WildReactions.leapTicks(e, dir)
@@ -415,7 +421,10 @@ function WildReactions.tick(e, ctx)
     if r.hop and e.renderer then
       local k = r.t / cfg.hopTicks
       if k < 1 then
-        e.renderer.act = { dy = -math.sin(math.pi * k) * cfg.hopPx, reactHop = true }
+        local a = e.renderer.act -- (refilled while the hop lasts: no table a tick)
+        if not (a and a.reactHop) then a = { reactHop = true } end
+        a.dy = -math.sin(math.pi * k) * cfg.hopPx
+        e.renderer.act = a
       elseif e.renderer.act and e.renderer.act.reactHop then
         e.renderer.act = nil
       end

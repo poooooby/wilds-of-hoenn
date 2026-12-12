@@ -28,6 +28,9 @@ local RendererFactory = V.require("renderer_factory")
 local RecallMath = V.require("recall_math")
 local FlightPath = V.require("flight_path")
 local SkyDraw = V.require("sky_draw")
+
+-- read-only stand-in for a list that is not there (no table built for it per frame)
+local EMPTY = {}
 local ActorRenderer = V.require("actor_renderer")
 local HdField = V.require("hd_field")
 
@@ -72,15 +75,12 @@ WaterLife._sway = sway
 
 --- Is this species one of the small fish that leap? Pure given the engine answers.
 function WaterLife.isFish(species)
-  local cfg = Config.WATER_LIFE
   local nat = EnginePatch.nationalFor and EnginePatch.nationalFor(species)
-  if nat and cfg.notFish[nat] then return false end
-  if nat and cfg.fishExtra[nat] then return true end
   local g1, g2 = nil, nil
   if EnginePatch.eggGroups then g1, g2 = EnginePatch.eggGroups(species) end
-  if not (g1 == 12 or g2 == 12) then return false end -- Water 2: the fish
   local h = EnginePatch.heightDm and EnginePatch.heightDm(species)
-  return h == nil or h < cfg.maxFishHeightDm
+  -- the one rule ecology's schools use too (lib/eco_profile.lua); Water 2 (12) = the fish
+  return V.require("eco_profile").isLeapingFish(nat, g1 == 12 or g2 == 12, h, Config.WATER_LIFE)
 end
 
 --- One of the fish that swim by under the sea (Dive maps)? The Water 2 egg group, no
@@ -278,21 +278,24 @@ function WaterLife.spray(age, n, seed, power)
 end
 
 local DROP = { 0.88, 0.96, 1.0 }
+-- (one draw function for every droplet actor: no closure per actor)
+local function drawDroplets(self, camX, camY)
+  local g = love and love.graphics
+  if not (g and g.rectangle) then return end
+  local r, gg, b, a = g.getColor()
+  local color, gx, gy = self.color, self.x, self.y
+  for _, d in ipairs(self.list) do
+    local size = d[4] or 1
+    g.setColor(color[1], color[2], color[3], d[3])
+    g.rectangle("fill", math.floor(gx + d[1] - camX), math.floor(gy + d[2] - camY), size, size)
+  end
+  g.setColor(r, gg, b, a)
+end
+
 local function dropletActor(list, gx, gy, sortY, id, color)
-  color = color or DROP
   return {
     kind = "ow_water_droplets", elevation = 3, sortY = sortY, x = gx, y = gy, i = 96000 + id,
-    draw = function(_, camX, camY)
-      local g = love and love.graphics
-      if not (g and g.rectangle) then return end
-      local r, gg, b, a = g.getColor()
-      for _, d in ipairs(list) do
-        local size = d[4] or 1
-        g.setColor(color[1], color[2], color[3], d[3])
-        g.rectangle("fill", math.floor(gx + d[1] - camX), math.floor(gy + d[2] - camY), size, size)
-      end
-      g.setColor(r, gg, b, a)
-    end,
+    list = list, color = color or DROP, draw = drawDroplets,
   }
 end
 
@@ -575,12 +578,16 @@ function WaterLife:_tickSwimmer(c)
     c.bubbles[#c.bubbles + 1] = { x = c.x + 8 + self.rng(-3, 3), y = c.y + 6, age = 0, seed = self.rng(0, 99) }
     c.nextBubble = between(self.rng, cfg.bubbleEvery)
   end
-  local keep = {}
-  for _, b in ipairs(c.bubbles) do
+  local list, n = c.bubbles, 0 -- (aged and compacted in place: no list a tick)
+  for i = 1, #list do
+    local b = list[i]
+    list[i] = nil
     b.age = b.age + 1
-    if b.age < cfg.bubbleTicks then keep[#keep + 1] = b end
+    if b.age < cfg.bubbleTicks then
+      n = n + 1
+      list[n] = b
+    end
   end
-  c.bubbles = keep
   return true
 end
 
@@ -591,26 +598,32 @@ function WaterLife.bubble(age, seed)
   return math.floor(math.sin(age / 6 + (seed or 0)) * 1.5 + 0.5), -math.floor(age * 0.45), math.max(0, 1 - age / life)
 end
 
-local function bubbleActor(list, id)
-  return {
-    kind = "ow_bubbles", elevation = 3, sortY = 1e9, x = 0, y = 0, i = 97000 + id,
-    fixedPriority = true, priority = 1, subpriority = 0,
-    draw = function(_, camX, camY)
-      local g = love and love.graphics
-      if not (g and g.rectangle) then return end
-      local r, gg, b, a = g.getColor()
-      for _, bub in ipairs(list) do
-        local dx, dy, alpha = WaterLife.bubble(bub.age, bub.seed)
-        local bx, by = math.floor(bub.x + dx - camX), math.floor(bub.y + dy - camY)
-        g.setColor(0.85, 0.95, 1.0, alpha * 0.9)
-        g.rectangle("fill", bx, by - 1, 1, 1)
-        g.rectangle("fill", bx - 1, by, 1, 1)
-        g.rectangle("fill", bx + 1, by, 1, 1)
-        g.rectangle("fill", bx, by + 1, 1, 1)
-      end
-      g.setColor(r, gg, b, a)
-    end,
-  }
+local function drawBubbles(self, camX, camY)
+  local g = love and love.graphics
+  if not (g and g.rectangle) then return end
+  local r, gg, b, a = g.getColor()
+  for _, bub in ipairs(self.list) do
+    local dx, dy, alpha = WaterLife.bubble(bub.age, bub.seed)
+    local bx, by = math.floor(bub.x + dx - camX), math.floor(bub.y + dy - camY)
+    g.setColor(0.85, 0.95, 1.0, alpha * 0.9)
+    g.rectangle("fill", bx, by - 1, 1, 1)
+    g.rectangle("fill", bx - 1, by, 1, 1)
+    g.rectangle("fill", bx + 1, by, 1, 1)
+    g.rectangle("fill", bx, by + 1, 1, 1)
+  end
+  g.setColor(r, gg, b, a)
+end
+
+-- the creature's bubbles: one actor kept on it, drawn by one shared function
+local function bubbleActor(c)
+  local a = c._bubbleActor
+  if not a then
+    a = { kind = "ow_bubbles", elevation = 3, sortY = 1e9, x = 0, y = 0,
+          fixedPriority = true, priority = 1, subpriority = 0, draw = drawBubbles }
+    c._bubbleActor = a
+  end
+  a.list, a.i = c.bubbles, 97000 + c.id
+  return a
 end
 
 -- ------- under the sea: wild fish spawns arriving / leaving by swimming --------------
@@ -784,7 +797,7 @@ function WaterLife:count(kind)
 end
 
 -- a creature's place and look this tick: world x, y of its tile, the act table
-local function leapState(c, cfg)
+local function leapState(c, cfg, out)
   local p = math.min(1, c.t / c.n)
   local r = c.renderer
   local height = (r and r.isPmd) and cfg.pmdHeight or cfg.height
@@ -793,10 +806,12 @@ local function leapState(c, cfg)
   -- breaking the surface on the way out and in
   local sink = 0
   if p < 0.15 then sink = 1 - p / 0.15 elseif p > 0.85 then sink = (p - 0.85) / 0.15 end
-  return x, c.cy * 16, { dy = dy, sink = math.min(0.95, sink) }
+  out = out or {}
+  out.dy, out.sink = dy, math.min(0.95, sink)
+  return x, c.cy * 16, out
 end
 
-local function whaleState(c, cfg)
+local function whaleState(c, cfg, out)
   local rise = cfg.riseTicks
   local sink
   if c.t < rise then sink = 1 - RecallMath.ease(c.t / rise)
@@ -804,7 +819,9 @@ local function whaleState(c, cfg)
   else sink = 0 end
   local p = math.max(0, math.min(1, (c.t - rise) / math.max(1, c.stay)))
   local x = c.cx * 16 + c.drift * 16 * p
-  return x, c.cy * 16, { sink = math.min(0.98, sink) }
+  out = out or {}
+  out.sink = math.min(0.98, sink)
+  return x, c.cy * 16, out
 end
 WaterLife._leapState, WaterLife._whaleState = leapState, whaleState
 
@@ -917,19 +934,32 @@ function WaterLife:tick()
 end
 
 -- one Finizen's sprite: drawn whole, `reveal` of it above the water, `lift` px up, at `scale`
-local function dolphinActor(actors, r, x, y, facing, reveal, lift, scale, id)
+-- a creature's sprite drawn with its own `act` for the call (the renderer's own put back)
+local function drawCreature(self, cX, cY)
+  local r = self.r
+  local old = r.act
+  r.act = self.act
+  r:draw(self.x, self.y, cX, cY, self.facing, "stand")
+  r.act = old
+end
+
+-- the actor + act kept on `holder` (a creature or a pod member), refilled each frame
+local function creatureActor(holder, r, x, y, facing, id)
+  local a = holder._actor
+  if not a then
+    a = { kind = "ow_water_life", elevation = 3, walkPhase = "stand", act = {}, draw = drawCreature }
+    holder._actor = a
+  end
+  a.r, a.x, a.y, a.sortY, a.facing, a.i = r, x, y, y, facing, 95500 + id
+  return a
+end
+
+local function dolphinActor(actors, holder, r, x, y, facing, reveal, lift, scale, id)
   if reveal <= 0.01 then return end
-  local act = { reveal = reveal, dy = -lift, scale = scale ~= 1 and scale or nil }
-  actors[#actors + 1] = {
-    kind = "ow_water_life", x = x, y = y, sortY = y, elevation = 3, i = 95500 + id,
-    facing = facing, walkPhase = "stand",
-    draw = function(_, cX, cY)
-      local old = r.act
-      r.act = act
-      r:draw(x, y, cX, cY, facing, "stand")
-      r.act = old
-    end,
-  }
+  local a = creatureActor(holder, r, x, y, facing, id)
+  local act = a.act
+  act.reveal, act.dy, act.scale, act.sink = reveal, -lift, scale ~= 1 and scale or nil, nil
+  actors[#actors + 1] = a
 end
 
 -- a puff from a Finizen's blowhole, low on its back as it rides at the surface
@@ -947,22 +977,22 @@ function WaterLife:_dolphinActors(actors, c, cfg)
     local r = c.renderer
     local dx, lift, reveal = WaterLife.dolphinAt(c.plan, c.t, dc, dolphinHeight(r, dc))
     local x, y = c.cx * 16 + dx, c.cy * 16
-    if c.t <= c.n then dolphinActor(actors, r, x, y, c.facing, reveal, lift, c.scale, c.id) end
-    for _, p in ipairs(c.puffs or {}) do puffActor(actors, p, x, y, r, dc, c.scale, c.id) end
+    if c.t <= c.n then dolphinActor(actors, c, r, x, y, c.facing, reveal, lift, c.scale, c.id) end
+    for _, p in ipairs(c.puffs or EMPTY) do puffActor(actors, p, x, y, r, dc, c.scale, c.id) end
   else
     for k, m in ipairs(c.members) do
       local r = m.renderer
       local ox, oy, lift, reveal, facing = WaterLife.podMember(k, #c.members, c.t, c.play, dc, dolphinHeight(r, dc), c.spin)
       local x, y = c.cx * 16 + ox, c.cy * 16 + oy
-      if c.t <= c.n then dolphinActor(actors, r, x, y, facing, reveal, lift, m.scale, c.id * 8 + k) end
+      if c.t <= c.n then dolphinActor(actors, m, r, x, y, facing, reveal, lift, m.scale, c.id * 8 + k) end
       if m.puff then puffActor(actors, m.puff, x, y, r, dc, m.scale, c.id * 8 + k) end
     end
   end
-  for k, rg in ipairs(c.rings or {}) do
+  for k, rg in ipairs(c.rings or EMPTY) do
     local a = SpawnFx.ringsActor(rg.age, rg.x * 16, rg.y * 16, rg.y * 16, 3, 96500 + c.id, k)
     if a then actors[#actors + 1] = a end
   end
-  for _, s in ipairs(c.splashes or {}) do
+  for _, s in ipairs(c.splashes or EMPTY) do
     local d = WaterLife.splash(s.age, c.id)
     if #d > 0 then actors[#actors + 1] = dropletActor(d, s.x * 16 + 8, s.y * 16 + 13, s.y * 16 + 1, c.id) end
   end
@@ -980,33 +1010,28 @@ function WaterLife:collectActors(actors, camX, camY)
   for _, c in ipairs(self.creatures) do
     if c.kind == "swim" then
       SkyDraw.push(actors, c, camX or 0, camY or 0, vw, vh)
-      if #c.bubbles > 0 then actors[#actors + 1] = bubbleActor(c.bubbles, c.id) end
+      if #c.bubbles > 0 then actors[#actors + 1] = bubbleActor(c) end
       goto continue
     end
     if c.kind == "dolphin" or c.kind == "pod" then
       self:_dolphinActors(actors, c, cfg)
       goto continue
     end
-    local x, y, act
-    if c.kind == "leap" then x, y, act = leapState(c, cfg.leap) else x, y, act = whaleState(c, cfg.whale) end
+    -- (its actor and act kept on it: refilled, not rebuilt, each frame)
+    local a = creatureActor(c, c.renderer, 0, 0, c.facing, c.id)
+    local act = a.act
+    act.reveal, act.scale, act.dy, act.sink = nil, nil, nil, nil
+    local x, y
+    if c.kind == "leap" then x, y = leapState(c, cfg.leap, act) else x, y = whaleState(c, cfg.whale, act) end
     if c.t <= c.n and act.sink < 0.98 then
-      local r = c.renderer
-      actors[#actors + 1] = {
-        kind = "ow_water_life", x = x, y = y, sortY = y, elevation = 3, i = 95500 + c.id,
-        facing = c.facing, walkPhase = "stand",
-        draw = function(_, cX, cY)
-          local old = r.act
-          r.act = act
-          r:draw(x, y, cX, cY, c.facing, "stand")
-          r.act = old
-        end,
-      }
+      a.x, a.y, a.sortY = x, y, y
+      actors[#actors + 1] = a
     end
-    for k, rg in ipairs(c.rings or {}) do
-      local a = SpawnFx.ringsActor(rg.age, rg.x * 16, rg.y * 16, rg.y * 16, 3, 96500 + c.id, k)
-      if a then actors[#actors + 1] = a end
+    for k, rg in ipairs(c.rings or EMPTY) do
+      local ra = SpawnFx.ringsActor(rg.age, rg.x * 16, rg.y * 16, rg.y * 16, 3, 96500 + c.id, k)
+      if ra then actors[#actors + 1] = ra end
     end
-    for _, s in ipairs(c.splashes or {}) do
+    for _, s in ipairs(c.splashes or EMPTY) do
       local d = WaterLife.splash(s.age, c.id)
       if #d > 0 then actors[#actors + 1] = dropletActor(d, s.x * 16 + 8, s.y * 16 + 13, s.y * 16 + 1, c.id) end
     end

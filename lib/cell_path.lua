@@ -6,20 +6,15 @@
 -- movement is. Cells are keyed by number (CellPath.key), not by a built string,
 -- and a search given a goal stops as soon as it reaches it -- a chase used to flood
 -- every cell out to its depth (up to ~1200 for the walk home) on each step.
+local V = ...
+local Mathx = V.require("mathx")
 local CellPath = {}
 
 local STEPS = { { 1, 0, "right" }, { -1, 0, "left" }, { 0, 1, "down" }, { 0, -1, "up" } }
 CellPath.STEPS = STEPS
 
-local OFF = 32768
-local function key(x, y) return (y + OFF) * 65536 + (x + OFF) end
+local key, unkey = Mathx.cellKey, Mathx.cellUnkey -- lib/mathx.lua: the one cell key
 CellPath.key = key
-
-local floor = math.floor
-local function unkey(k)
-  local yy = floor(k / 65536)
-  return k - yy * 65536 - OFF, yy - OFF
-end
 CellPath.unkey = unkey
 
 --- Searches outward from (sx, sy). `opts`:

@@ -65,19 +65,31 @@ local function directives(s)
   return list
 end
 
+-- may a translation's directive `d` take the argument the English's `s` stands for? %s takes
+-- anything; %d / %i / %f need a number (the English's own d / i / f)
+local function fits(d, s)
+  local dt, st = d:sub(-1), s:sub(-1)
+  return dt == "s" or st ~= "s"
+end
+
 -- A translation's format usable with the English's arguments: plain directives (in order)
--- or ALL numbered within range. nil = fall back to the English.
+-- or ALL numbered within range, each of a type its argument fits. nil = fall back to the
+-- English.
 local function formatOf(english, translated)
   local src, dst = directives(english), directives(translated)
   local numbered = 0
   for _, d in ipairs(dst) do if d:find("%$") then numbered = numbered + 1 end end
   if numbered == 0 then
-    return #dst <= #src and translated or nil
+    if #dst > #src then return nil end
+    for i, d in ipairs(dst) do
+      if not fits(d, src[i]) then return nil end
+    end
+    return translated
   end
   if numbered ~= #dst then return nil end
   for _, d in ipairs(dst) do
     local n = tonumber(d:match("^(%d+)%$"))
-    if not n or n < 1 or n > #src then return nil end
+    if not n or n < 1 or n > #src or not fits(d, src[n]) then return nil end
   end
   return translated
 end

@@ -80,6 +80,7 @@ tests/pmd_water_unit_test.lua
 tests/popup_text_unit_test.lua
 tests/portrait_ui_unit_test.lua
 tests/reachability_unit_test.lua
+tests/recall_math_unit_test.lua
 tests/reflection_unit_test.lua
 tests/renderer_factory_unit_test.lua
 tests/role_hotkey_unit_test.lua
@@ -149,6 +150,7 @@ imgs/wohplay.gif
 CLAUDE.md
 DEVELOPMENT.md
 TODO.md
+AUDIT_TODO.md
 
 # local build output
 dist/vivid-worlds-v1.12.0-beta.1-hgss-pmd.zip
@@ -194,6 +196,10 @@ dist/vivid-worlds-v2.2.0-beta.1.zip
 dist/vivid-worlds-v2.2.0-hgss-pmd.zip
 dist/vivid-worlds-v2.2.0-hgss.zip
 dist/vivid-worlds-v2.2.0.zip
+dist/vivid-worlds-v2.2.1-hgss-pmd.zip
+dist/vivid-worlds-v2.2.1.zip
+dist/vivid-worlds-v2.2.2-hgss-pmd.zip
+dist/vivid-worlds-v2.2.2.zip
 dist/wilds-of-hoenn-v1.10.0-hgss-pmd.zip
 dist/wilds-of-hoenn-v1.10.0-hgss.zip
 dist/wilds-of-hoenn-v1.10.1-hgss-pmd.zip

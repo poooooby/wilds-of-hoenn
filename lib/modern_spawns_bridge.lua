@@ -130,7 +130,12 @@ function Bridge.apply(mapId, terrain, enc)
   if type(api.legendaryFor) == "function" then
     local ok, id = pcall(api.legendaryFor, mapId, kind)
     local species = ok and internalFor(api, id) or nil
-    if species and not Bridge.isRoamingSpecies(species) then return withSpecies(enc, species) end
+    if species then
+      if not Bridge.isRoamingSpecies(species) then return withSpecies(enc, species) end
+      -- (it hit the roamer, which is out: the slot the engine rolled stands -- Modern Spawns
+      -- asks for ONE roll per pick, so no second one through drawFor)
+      return enc
+    end
   end
 
   -- a shiny chain: the chained species, when the chain makes this encounter it

@@ -23,22 +23,9 @@
 -- Wild Pokemon are the SpawnManager's entities; the ones in a skirmish are
 -- flagged `engaged` (so they stand still) and animated here.
 local V = ...
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-if type(V) == "table" and V.require then
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trc(context, english, ...)
-  if I18n then return I18n.tc(context, english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr = T.t
 local Config = V.require("config")
 local CellPath = V.require("cell_path")
 local OwCombat = V.require("ow_combat")
@@ -61,6 +48,8 @@ local CELL = 16
 ---   cellFree(x, y) -> bool      a creature can stand there
 ---   swimFree(x, y) -> bool      optional: a water cell it can swim through
 ---   occupied(x, y) -> bool      optional: a wild Pokemon is there
+---   occupiedSet() -> set         optional: the same as a set keyed by CellPath.key (read
+---                                once per target search instead of per cell)
 ---   defeat(id)                  remove a defeated wild Pokemon
 ---   chainRecord(species, result) optional: count a win toward a shiny chain
 ---   playCry(species)            the engine cry
@@ -93,6 +82,7 @@ function OverworldBattle:reset()
   self.levelAge = nil
   self.hits = {}
   self.finisher = nil
+  self.awarded = nil -- (false from a knockout until its EXP is given: OverworldBattle:_award)
   self.barRaise = 0
   self.marks = {}
   self.flash = 0
@@ -102,6 +92,14 @@ function OverworldBattle:reset()
   -- change or save load resets this Battler): otherwise it popped out of the player and
   -- went straight back in
   self.checkRest = true
+end
+
+--- A new map: everything resets, but a Pokemon it had already knocked out still pays its
+--- EXP (the map changed while it was sinking away).
+function OverworldBattle:mapChanged()
+  local ko = self.target
+  if ko and ko.defeated then pcall(self._award, self, self.env) end
+  self:reset()
 end
 
 -- Frees the wild Pokemon this Battler had engaged (it goes back to wandering).
@@ -129,6 +127,8 @@ function OverworldBattle:abandon()
   if e and (self.mode == "fight" or self.mode == "win") then
     local defeated = e.defeated or self.mode == "win"
     self.drop = nil -- nothing is bagged
+    -- knocked out already: the EXP was earned (it only waited for the sink to end)
+    if defeated then pcall(self._award, self, self.env) end
     self:_release()
     if defeated then
       if self.deps.defeat then pcall(self.deps.defeat, e.id) end
@@ -213,10 +213,17 @@ function OverworldBattle:_findTarget(env, fromX, fromY)
   -- out to one in the water; while the player surfs (its own cell water, `swimFree`) it
   -- fights water Pokemon and never comes ashore
   local onWater = deps.swimFree ~= nil and deps.swimFree(fromX, fromY) == true
+  -- the wild Pokemon's cells, gathered once for the whole search
+  local occ = deps.occupiedSet and deps.occupiedSet()
+  local key = CellPath.key
   local res = CellPath.search(fromX, fromY, {
     maxDepth = cfg.maxWalk,
     free = function(x, y)
-      if deps.occupied and deps.occupied(x, y) then return false end
+      if occ then
+        if occ[key(x, y)] then return false end
+      elseif deps.occupied and deps.occupied(x, y) then
+        return false
+      end
       if onWater then return deps.swimFree(x, y) == true end
       return deps.cellFree(x, y) == true
     end,
@@ -345,6 +352,8 @@ function OverworldBattle:step(env)
     or (self.deps.alive and not self.deps.alive(self.target)))
   if gone then
     if self.mode == "chase" or self.mode == "fight" or self.mode == "win" then
+      -- one it knocked out, gone before its sink ended: the EXP all the same
+      if self.target.defeated then self:_award(env) end
       self.drop = nil -- nothing is bagged until it is picked up
       self:_release()
       self.fight, self.wild = nil, nil
@@ -463,6 +472,7 @@ function OverworldBattle:_mode_fight(env)
       -- the knockout: the finishing move's type effect instead of the plain impact; at 0 HP
       -- it can no longer be met (SpawnManager:entityAt skips it) while it sinks away
       e.defeated = true
+      self.awarded = false
       self:_startFinisher(ev, e)
       self.wildFlash = cfg.flashTicks
     elseif ev.hit then
@@ -603,6 +613,42 @@ function OverworldBattle:_clearAura()
   end
 end
 
+-- A knockout's rewards, once per knockout: the EXP (shared with the party's Exp. Share
+-- holders the way a real battle shares it; their level-ups queued as labels) and a count
+-- toward a shiny chain. Given when the fallen Pokemon has sunk away -- or earlier, when it
+-- leaves before that (a map change, a job change, despawned). Returns the Battler's own
+-- label ("+N EXP" / "Lv.N!") or nil.
+function OverworldBattle:_award(env)
+  local e = self.target
+  if self.awarded ~= false or not (e and self.wild) then return nil end
+  self.awarded = true
+  env = env or self.env or {}
+  local text
+  if env.mon then
+    local pool = OwCombat.expReward(self.wild, self.combatDeps, self.cfg.expShare)
+    local party = self.deps.partyMons and self.deps.partyMons() or nil
+    local parts = OwCombat.expSplit(pool, env.mon, party, self.deps.holdsExpShare)
+    for i, part in ipairs(parts) do
+      local result, given = self:_giveExp(part.mon, part.amount, i > 1)
+      local levelled = result and result.toLevel and result.fromLevel and result.toLevel > result.fromLevel
+      if i == 1 then
+        if given then text = tr("+%d EXP", math.floor(part.amount)) end
+        if levelled then
+          text = tr("Lv.%d!", math.floor(result.toLevel))
+          self.levelAge = 0 -- a gold ring and sparkles round it (lib/partner_fx.lua)
+        end
+      elseif levelled then
+        -- a holder grew a level: its own label after the Battler's
+        local name = self.deps.displayName and self.deps.displayName(part.mon) or "?"
+        self.popupQueue[#self.popupQueue + 1] = { text = tr("%s Lv.%d!", tostring(name), math.floor(result.toLevel)) }
+      end
+    end
+  end
+  -- an overworld win counts toward a shiny chain like a battle won
+  if self.deps.chainRecord then pcall(self.deps.chainRecord, e.species, "win") end
+  return text
+end
+
 function OverworldBattle:_finishFight(env)
   local result = self.fight and self.fight:outcome()
   if result == "win" then
@@ -643,30 +689,9 @@ function OverworldBattle:_mode_win(env)
   end
   if sink >= 1 then
     -- gone; the EXP
-    local pool = OwCombat.expReward(self.wild, self.combatDeps, cfg.expShare)
-    -- shared with the party's Exp. Share holders the way a real battle shares it
-    local party = self.deps.partyMons and self.deps.partyMons() or nil
-    local parts = OwCombat.expSplit(pool, env.mon, party, self.deps.holdsExpShare)
-    local text
-    for i, part in ipairs(parts) do
-      local result, given = self:_giveExp(part.mon, part.amount, i > 1)
-      local levelled = result and result.toLevel and result.fromLevel and result.toLevel > result.fromLevel
-      if i == 1 then
-        if given then text = tr("+%d EXP", math.floor(part.amount)) end
-        if levelled then
-          text = tr("Lv.%d!", math.floor(result.toLevel))
-          self.levelAge = 0 -- a gold ring and sparkles round it (lib/partner_fx.lua)
-        end
-      elseif levelled then
-        -- a holder grew a level: its own label after the Battler's
-        local name = self.deps.displayName and self.deps.displayName(part.mon) or "?"
-        self.popupQueue[#self.popupQueue + 1] = { text = tr("%s Lv.%d!", tostring(name), math.floor(result.toLevel)) }
-      end
-    end
+    local text = self:_award(env)
     local id = e.id
     self:_release()
-    -- an overworld win counts toward a shiny chain like a battle won
-    if self.deps.chainRecord then pcall(self.deps.chainRecord, e.species, "win") end
     if self.deps.defeat then self.deps.defeat(id) end
     self.fight, self.wild = nil, nil
     self.popup, self.popupAge = text, 0

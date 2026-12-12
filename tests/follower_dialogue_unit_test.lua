@@ -14,7 +14,8 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local Dialogue = assert(loadfile("lib/follower_dialogue.lua"))(nil)
+local function bareV() local V = {} V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(V) end return V end -- (lib/tr.lua and what it loads)
+local Dialogue = assert(loadfile("lib/follower_dialogue.lua"))(bareV())
 
 -- every reason lib/mon_mood.lua can produce has a report
 local REASONS = { "fainted", "critical", "poison", "burn", "paralysis", "freeze", "sleep", "low",

@@ -7,20 +7,14 @@ local V = ...
 local EnginePatch = V.require("engine_patch")
 local PopupText = V.require("popup_text")
 
-local I18n
-do
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english)
-  if I18n then return I18n.t(english) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr = T.t
 
 local Hud = {}
 Hud.__index = Hud
 
-Hud.LABEL = "PMD sprites"
+Hud.LABEL = "PMD sprites %d%%" -- (one key with the number: a language puts it where it goes)
 Hud.MARGIN = 4      -- game px from the picture's top and right edges
 Hud.PAD = 3         -- inside the plate
 Hud.TEXT_H = 9      -- the small face's 8 px glyphs + a row
@@ -39,7 +33,7 @@ local BAR = { 0.30, 0.74, 0.42 }
 --- The label for a fraction 0..1 ("PMD sprites 42%"). Pure.
 function Hud.text(fraction)
   local pct = math.floor(math.max(0, math.min(1, fraction or 0)) * 100 + 1e-9)
-  return tr(Hud.LABEL) .. " " .. pct .. "%"
+  return tr(Hud.LABEL, pct)
 end
 
 --- The plate's size for a text `textW` px wide, and where the text / bar go in it. Pure.

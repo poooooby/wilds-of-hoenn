@@ -493,6 +493,51 @@ do
   check(first and pr.fakeSign == -first, "each walk from standing starts on the other foot")
 end
 
+-- ------- headLiftNow: art tops read per row and cached by path / number; a sheet still
+-- loading ("later") is asked again, never remembered as empty
+do
+  local ActorRenderer = V.require("actor_renderer")
+  local realSheetData = ActorRenderer.sheetData
+  -- 3 frames x 4 rows of 4x4 cells; row 0's art tops are 1, 2, 3 (median 2), row 2's 0;
+  -- every cell's art reaches the cell's bottom (same feet line on every row)
+  local cw, ch, cols, rows = 4, 4, 3, 4
+  local w, h = cw * cols, ch * rows
+  local px = {}
+  for i = 1, w * h * 4 do px[i] = 0 end
+  local tops = { [0] = { 1, 2, 3 }, [1] = { 1, 1, 1 }, [2] = { 0, 0, 0 }, [3] = { 1, 1, 1 } }
+  for row = 0, rows - 1 do
+    for col = 0, cols - 1 do
+      for y = tops[row][col + 1], ch - 1 do
+        local i = ((row * ch + y) * w + col * cw + 1) * 4
+        px[i] = 255
+      end
+    end
+  end
+  local chars = {}
+  for i = 1, #px do chars[i] = string.char(px[i]) end
+  local bytes = table.concat(chars)
+  local data = { getDimensions = function() return w, h end, getString = function() return bytes end }
+  local loading = true
+  ActorRenderer.sheetData = function()
+    if loading then return nil, "later" end
+    return data
+  end
+  local info = { walk = { cw = cw, ch = ch, ax = 2, ay = 3, durations = { 1, 1, 1 } } }
+  local r = PmdRenderer.new({}, 252, false, info)
+  r._drawnAnim, r._drawnPath, r._drawnRow = "walk", "test/headnow-a.png", 0
+  r.headLift = function() return "fallback" end
+  eq(r:headLiftNow(), "fallback", "a sheet still loading: headLift for now")
+  loading = false
+  local row0 = r:headLiftNow()
+  check(type(row0) == "number", "...and read once it has loaded (not kept as empty)")
+  r._drawnRow = 2
+  local row2 = r:headLiftNow()
+  eq(row2 - row0, 2, "each row its own median top (2 vs 0: the head 2 px higher)")
+  r._drawnRow = 0
+  eq(r:headLiftNow(), row0, "the cached answer is the same")
+  ActorRenderer.sheetData = realSheetData
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

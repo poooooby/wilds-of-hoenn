@@ -14,7 +14,8 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local CellPath = assert(loadfile("lib/cell_path.lua"))()
+local BARE_V = {} BARE_V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(BARE_V) end
+local CellPath = assert(loadfile("lib/cell_path.lua"))(BARE_V)
 
 -- a wall at x = 3 with a gap at y = 5
 local function free(x, y)

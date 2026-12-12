@@ -29,22 +29,9 @@
 -- Pure: every engine fact (open cells, the cry, the roll and the bag) is injected
 -- through `deps`.
 local V = ...
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-if type(V) == "table" and V.require then
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trc(context, english, ...)
-  if I18n then return I18n.tc(context, english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr = T.t
 local Config = V.require("config")
 local CellPath = V.require("cell_path")
 local ForageSparkle = V.require("forage_sparkle")
@@ -76,7 +63,7 @@ function Forager:_rng()
   return self.deps.rng and self.deps.rng() or math.random()
 end
 
-local function lerp(a, b, x) return a + (b - a) * x end
+local lerp = V.require("mathx").lerp
 
 local function closeness(friendship)
   return math.max(0, math.min(255, tonumber(friendship) or 0)) / 255

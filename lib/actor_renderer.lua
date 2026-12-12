@@ -166,8 +166,40 @@ function ActorRenderer.approach(cur, target, maxStep)
   return target
 end
 
-local imageCache = setmetatable({}, { __mode = "v" })
+-- Loaded sheets, OWNED here: a weak cache lost every sheet nothing else held at each
+-- garbage collection (the official PMD sheets rebuilt from the ROM have no other owner: they
+-- were read and decoded again and again while on screen). The least recently used go once
+-- more than MAX_IMAGES are held -- never one asked for this frame. The reference is only
+-- dropped (no release()): the atlas may still hand the same Image out.
+local imageCache = {}
+local imageUse = {} -- [path] = the frame it was last asked for
+local imageCount = 0
+local frameNo = 0
 local quadCache = {} -- [path] = { [frameIndex] = quad }
+ActorRenderer.MAX_IMAGES = 256
+
+local function cacheHit(path)
+  local img = imageCache[path]
+  if img then imageUse[path] = frameNo end
+  return img
+end
+
+local function cachePut(path, img)
+  if imageCache[path] == nil then imageCount = imageCount + 1 end
+  imageCache[path], imageUse[path] = img, frameNo
+  while imageCount > ActorRenderer.MAX_IMAGES do
+    local oldest, at
+    for p, f in pairs(imageUse) do
+      if not at or f < at then oldest, at = p, f end
+    end
+    if not oldest or at >= frameNo then break end -- (all of them drawn this frame)
+    imageCache[oldest], imageUse[oldest], quadCache[oldest] = nil, nil, nil
+    imageCount = imageCount - 1
+  end
+end
+
+--- How many sheets the cache holds (tests, drivers).
+function ActorRenderer.imageCount() return imageCount end
 
 --- A repo checkout (or any build before the atlas is generated) keeps the
 --- real per-file sheets, so those are always tried FIRST -- this mod's
@@ -220,6 +252,7 @@ end
 
 --- A new frame: a fresh loading window (one shard decode, LOAD_BUDGET of loading).
 function ActorRenderer.newFrame()
+  frameNo = frameNo + 1
   startWindow(clock())
 end
 
@@ -246,7 +279,7 @@ end
 ActorRenderer._decodeWaits = decodeWaits
 
 local function loadImage(mod, path)
-  local cached = imageCache[path]
+  local cached = cacheHit(path)
   if cached then return cached end
   local t0 = clock()
   if t0 - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(t0) end
@@ -277,7 +310,7 @@ local function loadImage(mod, path)
     if ok then img = loaded end
   end
   if img then
-    imageCache[path] = img
+    cachePut(path, img)
     -- drawn at window resolution by gen3-hd-sprites when it is installed (lib/hd_field.lua);
     -- an HGSS land sheet sized about its real feet (the frame's empty rows under them left out)
     local pivot
@@ -296,7 +329,7 @@ ActorRenderer.loadImage = loadImage -- shared with lib/pmd_renderer.lua
 
 --- loadImage for a DRAW: nil (try again next frame) when this frame's loading budget is spent.
 local function drawImage(mod, path)
-  local cached = imageCache[path]
+  local cached = cacheHit(path)
   if cached then return cached end
   local now = clock()
   if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
@@ -312,7 +345,7 @@ ActorRenderer.drawImage = drawImage
 --- loadImage for loading AHEAD (lib/sprite_prefetch.lua): the image, or nil, "later" when
 --- this window has no room for it (its budget spent, or it would decode a second shard).
 function ActorRenderer.prefetchImage(mod, path)
-  local cached = imageCache[path]
+  local cached = cacheHit(path)
   if cached then return cached end
   local now = clock()
   if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
@@ -324,14 +357,17 @@ end
 
 --- The sheet when it is already loaded (never loads).
 function ActorRenderer.cachedImage(path)
-  return imageCache[path]
+  return cacheHit(path)
 end
 
 --- Forgets the loaded sheets `test(path)` picks (the official PMD art when it is rebuilt:
 --- read again from the new cache files, not kept from before).
 function ActorRenderer.forgetImages(test)
   for path in pairs(imageCache) do
-    if test(path) then imageCache[path], quadCache[path] = nil, nil end
+    if test(path) then
+      imageCache[path], imageUse[path], quadCache[path] = nil, nil, nil
+      imageCount = imageCount - 1
+    end
   end
 end
 
@@ -649,19 +685,24 @@ end
 --- Sweet Scent hearts) start, so no pose covers them. A frame stands on the tile's bottom
 --- (anchorOffset), lowered by its baked bottom pad and, swimming, SWIM_DROP; the size
 --- grows about the feet. Falls back to the frame height when the pixels are unreadable.
--- [path .. "#" .. frame] = the top row of that frame's art (false = empty / unreadable)
+-- [path][frame] = the top row of that frame's art (false = empty / unreadable); by path,
+-- then the frame number, so a lookup (headLiftNow, several a frame) builds no string
 local frameTopCache = {}
 
 --- The top row of frame `f` (0-based) of an `frameCount`-frame sheet's art, read from its
 --- pixels once (nil when it cannot be read or the frame is empty).
 function ActorRenderer.frameTopOf(mod, path, frameCount, f)
-  local key = path .. "#" .. tostring(f)
-  local hit = frameTopCache[key]
+  local per = frameTopCache[path]
+  if not per then
+    per = {}
+    frameTopCache[path] = per
+  end
+  local hit = per[f]
   if hit ~= nil then return hit or nil end
-  frameTopCache[key] = false
+  per[f] = false
   local data, later = ActorRenderer.sheetData(mod, path)
   if not data then
-    if later then frameTopCache[key] = nil end -- (next frame: no shard decode left this one)
+    if later then per[f] = nil end -- (next frame: no shard decode left this one)
     return nil
   end
   local w, h = data:getDimensions()
@@ -671,7 +712,7 @@ function ActorRenderer.frameTopOf(mod, path, frameCount, f)
     local row = ((f * fh + y) * w) * 4
     for x = 0, w - 1 do
       if byte(bytes, row + x * 4 + 4) > 0 then
-        frameTopCache[key] = y
+        per[f] = y
         return y
       end
     end

@@ -603,6 +603,10 @@ Config.PMD_SCALE = 1
 -- drawn, so kept shards are seldom used again: unlimited, a few routes held 240 MB of them
 -- (measured with the old 6 MB shards). 8 = at most ~16 MB.
 Config.ATLAS_MAX_SHARDS = 8
+-- ...and the most sheets it keeps cut out (an Image each). lib/actor_renderer.lua holds the
+-- sheets being drawn itself (its own MAX_IMAGES), so this only stops the atlas keeping every
+-- sheet a session ever showed.
+Config.ATLAS_MAX_IMAGES = 256
 -- The bake records a per-species upscale (HGSS true size / PMD height) in
 -- index.json. It made big species look oversized, so it is OFF: every PMD
 -- sprite draws at PMD_SCALE x 1. Set true to apply the baked scales again.

@@ -451,6 +451,41 @@ check(sm:entityAt(anyEntity.cellX, anyEntity.cellY) ~= nil, "entityAt finds the 
 check(sm:blocksCell(anyEntity.cellX, anyEntity.cellY), "blocksCell is true on an occupied cell")
 check(not sm:blocksCell(-50, -50), "blocksCell is false off-map")
 
+-- ------- the occupancy sets answer exactly what occupiedBy / entityAt answer, per cell
+do
+  local CP = V.require("cell_path")
+  -- one stepping, one reserving a leap landing, one hidden under the water
+  local mover, leaper, under
+  for _, e in pairs(sm.entities) do
+    if not mover then mover = e elseif not leaper then leaper = e elseif not under then under = e end
+  end
+  mover.moving, mover.targetX, mover.targetY = true, mover.cellX + 1, mover.cellY
+  if leaper then leaper.eco = { rx = leaper.cellX, ry = leaper.cellY - 1 } end
+  if under then under.fx = { under = true } end
+  local xs, ys = {}, {}
+  for _, e in pairs(sm.entities) do
+    for dx = -2, 2 do for dy = -2, 2 do xs[#xs + 1] = e.cellX + dx; ys[#ys + 1] = e.cellY + dy end end
+  end
+  local same = true
+  for _, me in ipairs({ mover, leaper or mover }) do
+    local set = sm:occupiedSet(me)
+    for i = 1, #xs do
+      if (set[CP.key(xs[i], ys[i])] == true) ~= (sm:occupiedBy(xs[i], ys[i], me) ~= nil) then same = false end
+    end
+  end
+  check(same, "occupiedSet(me) matches occupiedBy(x, y, me) on every cell")
+  local bset = sm:blockingSet()
+  same = true
+  for i = 1, #xs do
+    if (bset[CP.key(xs[i], ys[i])] == true) ~= sm:blocksCell(xs[i], ys[i]) then same = false end
+  end
+  check(same, "blockingSet matches blocksCell on every cell")
+  check(sm:occupiedSet(mover) == sm:occupiedSet(mover), "the set is one reused table")
+  mover.moving, mover.targetX, mover.targetY = nil, nil, nil
+  if leaper then leaper.eco = nil end
+  if under then under.fx = nil end
+end
+
 -- ------- markEncounterStarting removes it from entityAt (mid-battle mons
 -- are not a collision target or a second trigger)
 sm:markEncounterStarting(anyId)
@@ -1327,6 +1362,26 @@ do
     check(offAttack, "...and an aggressive bird may come down at the player again")
     for _, e in pairs(smS.entities) do if e.skyAttacker then smS:despawn(e.id) end end
     optionStore.safe_towns = nil
+    -- switched on mid-charge in a town: the charge stops, a flee and a hunt go on
+    do
+      local ids = {}
+      for _, id in ipairs(smS.order) do ids[#ids + 1] = id end
+      local chaser, fleer, hunter = smS.entities[ids[1]], smS.entities[ids[2]], smS.entities[ids[3]]
+      if chaser and fleer and hunter then
+        chaser.react, chaser.charging = { mode = "chase", t = 0 }, 30
+        fleer.react = { mode = "alert", next = "flee", t = 0 }
+        hunter.react = { mode = "chase", t = 0, target = fleer }
+        local n = smS:calmChases()
+        eq(n, 1, "Safe Towns on mid-charge: one charge called off")
+        check(chaser.react == nil and chaser.charging == nil, "...the charger stops")
+        check(fleer.react ~= nil, "...a fleeing one goes on")
+        check(hunter.react ~= nil, "...a hunt of another Pokemon goes on")
+        town, smS._mapTypeOf = 3, nil
+        chaser.react = { mode = "chase", t = 0 }
+        eq(smS:calmChases(), 0, "...and on a route nothing is called off")
+        chaser.react, fleer.react, hunter.react = nil, nil, nil
+      end
+    end
     fakeEngine.mapType, smS._mapTypeOf = realMT, nil
     EcoProfile.of, fakeEngine.leadPartyMon, fakeEngine.cellFree = realOf, realLead, realCF
     player.x, player.y = savedPlayer.x, savedPlayer.y
@@ -1897,6 +1952,143 @@ do
   eq(ok2 and sm:_spawnGroup(lone, { dex = 9999, count = { 1, 2 } }), 0, "a companion this game lacks: it comes alone")
   eq(lone.group, nil, "...no group")
   fakeEngine.speciesForNational, fakeEngine.playerCell = realSFN, realPC
+end
+
+-- ------- a sea bird up from its dive stays on the water with its catch (SpawnManager:diverSurface)
+do
+  local Config = V.require("config")
+  local savedKeys = { "tableFor", "eggGroups", "heightDm", "playerCell", "repelAllows", "mapBounds", "terrainAt",
+                      "isWater", "isFlying" }
+  local saved = {}
+  for _, k in ipairs(savedKeys) do saved[k] = fakeEngine[k] end
+  local player = { x = 30, y = 30, moving = false }
+  fakeEngine.playerCell = function() return player end
+  fakeEngine.isFlying = nil
+  local sm = SpawnManager.new(mod)
+  sm:onMapEntered("ROUTE_1", { world = { player = { cellX = -1, cellY = -1 } } })
+  -- this water's tables: a fish (129, Water 2, small) and something that is not one (500)
+  local fishTables = { land = { rate = 10, slots = {} },
+                       water = { slots = { { species = 129, minLevel = 10, maxLevel = 15 }, { species = 500, minLevel = 20 } } } }
+  fakeEngine.tableFor = function() return fishTables end
+  fakeEngine.eggGroups = function(s) if s == 129 then return 12, 12 end return 1, 1 end
+  fakeEngine.heightDm = function() return 9 end
+  local bird = { species = 999, entry = { species = 999, minLevel = 25, maxLevel = 27 }, cellX = 2, cellY = 5 }
+  local before = sm:count()
+  check(sm:diverSurface(bird), "diverSurface: a sea bird up from its dive stays on the water")
+  eq(sm:count(), before + 1, "...one more wild Pokemon")
+  local d = sm:entityAt(2, 5)
+  check(d ~= nil and d.species == 999 and d.terrain == "water", "...a real WATER spawn of its species on the diver's cell")
+  check(d and d.level >= 25 and d.level <= 27, "...at one of its table levels")
+  check(d and d.caught and d.caught.species == 129 and d.caught.level >= 10 and d.caught.level <= 15,
+    "...carrying its catch: a fish of this water at one of its levels")
+  eq(d and d.skyStay, Config.FLYERS.dive.stayTicks, "...staying `stayTicks`")
+  check(d and d.noFight == true, "...and marked noFight")
+  check(d and d.fx == nil and d.state == "available", "...no arrival fx: already there, available")
+  local inList = false
+  for _, t in ipairs(sm:fightTargets()) do if t == d then inList = true end end
+  check(not inList, "fightTargets leaves it be (the partner's Battler never picks it)")
+  if d then
+    d.noFight = nil
+    local without = false
+    for _, t in ipairs(sm:fightTargets()) do if t == d then without = true end end
+    check(without, "...and that is noFight's doing (without it, it would be a target)")
+    d.noFight = true
+  end
+  -- refusals: nothing placed
+  local n = sm:count()
+  check(not sm:diverSurface({ species = 999, entry = bird.entry, cellX = 2, cellY = 5 }), "its cell taken: it does not stay")
+  check(not sm:diverSurface({ species = 999, entry = { species = 999 }, cellX = 3, cellY = 5 }), "no table levels: it does not stay")
+  check(not sm:diverSurface({ species = 999, entry = bird.entry }), "no cell known: it does not stay")
+  check(not sm:diverSurface(nil), "no bird: nothing")
+  fakeEngine.repelAllows = function() return false end
+  check(not sm:diverSurface({ species = 999, entry = bird.entry, cellX = 3, cellY = 5 }), "Repel keeps it away")
+  fakeEngine.repelAllows = saved.repelAllows
+  fishTables.water.slots = { { species = 500, minLevel = 20 } }
+  check(not sm:diverSurface({ species = 999, entry = bird.entry, cellX = 3, cellY = 5 }), "no fish in this water: it does not stay")
+  eq(sm:count(), n, "...none of those placed anything")
+  -- its stay: it fights to keep its catch, then flies off
+  local fought = false
+  if d then
+    for _ = 1, Config.FLYERS.dive.stayTicks do
+      sm:tick(sm.game)
+      if d.renderer.act and d.renderer.act.fishFight then fought = true end
+      if d.state ~= "available" then break end
+    end
+    check(fought, "on the water it fights to keep its catch (act.fishFight)")
+    eq(d.skyStay, nil, "...its stay runs out")
+    eq(d.state, "leaving", "...and it leaves")
+    check(not (d.renderer.act and d.renderer.act.fishFight), "...the fight pose cleared")
+  end
+
+  -- ------- landFromSky: a sea bird comes down on the water first, else the land; a swapped-in
+  -- non-flyer appears the usual way
+  fakeEngine.tableFor = function() return { land = { rate = 10, slots = {} }, water = { rate = 4, slots = {} } } end
+  fakeEngine.mapBounds = function() return 6, 3 end
+  fakeEngine.terrainAt = function(_, y) return y == 0 and "land" or "water" end
+  fakeEngine.isWater = function(_, y) return y >= 1 end
+  local sm2 = SpawnManager.new(mod)
+  sm2:onMapEntered("ROUTE_1", { world = { player = { cellX = -1, cellY = -1 } } })
+  local planned = {}
+  local canFly = true
+  sm2.sky = { cam = { x = 0, y = 0 }, canFly = function() return canFly end,
+              planLanding = function(_, e, from) planned[#planned + 1] = { e = e, from = from } return { kind = "land", stub = true } end }
+  fakeEngine.isFlying = function(s) return s == 999 end
+  V.require("sky_flyers")._resetFlies()
+  local seaBird = { species = 999, entry = { species = 999, sea = true, minLevel = 8, maxLevel = 8 }, x = 50, y = -20, h = 1 }
+  check(sm2:landFromSky(seaBird), "landFromSky: a sea bird comes down")
+  local p1 = planned[1]
+  check(p1 and p1.e.terrain == "water", "...onto the water first")
+  check(p1 and p1.from.x == 50 and p1.from.y == -20 and p1.from.h == 1, "...planLanding from where the bird was")
+  check(p1 and p1.e.fx and p1.e.fx.stub, "...its fx is that landing plan")
+  check(p1 and p1.e.level == 8, "...at its table level")
+  local landBird = { species = 999, entry = { species = 999, minLevel = 8, maxLevel = 8 }, x = 50, y = -20, h = 1 }
+  check(sm2:landFromSky(landBird), "a land bird comes down")
+  check(planned[2] and planned[2].e.terrain == "land", "...onto the land")
+  canFly = false
+  local m = sm2:count()
+  check(sm2:landFromSky(landBird), "another mod swapped in a non-flyer: it still comes")
+  eq(#planned, 2, "...not by air")
+  local newest = sm2.entities[sm2.order[#sm2.order]]
+  check(sm2:count() == m + 1 and newest and newest.fx and newest.fx.kind == "appear", "...it appears the usual way")
+  canFly = true
+  fakeEngine.repelAllows = function() return false end
+  check(not sm2:landFromSky(landBird), "Repel keeps it up in the sky")
+  fakeEngine.repelAllows = saved.repelAllows
+  check(not sm2:landFromSky({ species = 999, entry = landBird.entry, h = 1 }), "a bird with no place: it stays up")
+
+  -- ------- skyAttack: the free cell beside the player nearest its perch, swooping off it
+  local EcoProfile = V.require("eco_profile")
+  local realOf, realLead, realCF, realMT, realBST = EcoProfile.of, fakeEngine.leadPartyMon, fakeEngine.cellFree,
+    fakeEngine.mapType, fakeEngine.baseStatTotal
+  EcoProfile.of = function() return { temper = "aggressive", social = "solo" } end
+  fakeEngine.leadPartyMon = function() return { level = 5, species = 1 } end
+  fakeEngine.cellFree = function() return true end
+  fakeEngine.mapType = function() return 3 end
+  fakeEngine.isWater = function() return false end
+  local pounces = {}
+  sm2.sky.planPounce = function(_, e, spot) pounces[#pounces + 1] = { e = e, spot = spot } return { kind = "land", pounce = true } end
+  sm2._mapTypeOf = nil
+  player.x, player.y = 20, 2
+  local perch = { x = 24, y = 1, lift = 6 }
+  local hawk = { species = 999, entry = { species = 999, minLevel = 30, maxLevel = 30 }, perch = perch }
+  local hit = false
+  for _ = 1, 20 do if sm2:skyAttack(hawk) then hit = true break end end
+  check(hit, "skyAttack (stub sky): an aggressive bird comes down")
+  local pc = pounces[1]
+  check(pc and pc.e.cellX == 21 and pc.e.cellY == 2, "...on the cell beside the player on its perch's side")
+  check(pc and pc.spot == perch, "...planPounce off its own perch")
+  check(pc and pc.e.skyAttacker == true and pc.e.fx and pc.e.fx.pounce, "...marked skyAttacker, its fx the pounce plan")
+  check(pc and pc.e.terrain == "land", "...a land spawn")
+  fakeEngine.cellFree = function() return false end
+  local none = false
+  for _ = 1, 20 do if sm2:skyAttack(hawk) then none = true end end
+  check(not none, "no free cell beside the player: it does not attack")
+  fakeEngine.cellFree = function() return true end
+  check(not sm2:skyAttack({ species = 999, entry = hawk.entry }), "a bird with no perch: no attack")
+  EcoProfile.of, fakeEngine.leadPartyMon, fakeEngine.cellFree, fakeEngine.mapType, fakeEngine.baseStatTotal =
+    realOf, realLead, realCF, realMT, realBST
+  for _, k in ipairs(savedKeys) do fakeEngine[k] = saved[k] end
+  V.require("sky_flyers")._resetFlies()
 end
 
 if failures > 0 then

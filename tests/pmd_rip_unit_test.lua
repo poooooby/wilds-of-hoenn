@@ -424,8 +424,8 @@ do -- jobs: started with the import, finished -> marker, ready, listeners, ungat
   check(PmdRip.importPresent(mod), "importPresent: the import is there")
   -- progress: each job writes its count of sheets + faces done to its slot's file
   local p1, p2 = runs[1].arg.progress, runs[2].arg.progress
-  check(p1 and p2 and p1 ~= p2, "start: each job slot has its own progress file")
-  eq(written[p1], "0", "start: progress files reset (not a last run's)")
+  check(p1 and p2 and p1 ~= p2, "start: each part has its own progress file")
+  eq(written[p1], nil, "start: no progress file written before a job writes one (cleared as each part ends)")
   local total = 0
   for _, r in ipairs(runs) do for _, it in ipairs(r.arg.items) do total = total + #it.sheets + #it.faces end end
   check(total > 0, "start: there is work to count (" .. total .. ")")
@@ -502,9 +502,13 @@ do -- more parts than job slots: queued, each part noted as it finishes
     "part note: another recipe version -> not used")
   check(PmdRip._parsePart(e.written["pmdrip/part/1"], "abc-def", "2:00000000", PmdRip._state().parts[1].sig) == nil,
     "part note: another import -> not used")
+  check(e.runs[1].progress ~= e.runs[2].progress, "queue: the next part in the slot has its own progress file")
+  -- the first part's job still writing after it was let go (past its time budget): its count
+  -- never lands on the part now running in that slot
+  e.written[e.runs[1].progress] = "999"
   for _ = 1, PmdRip.PROGRESS_EVERY do PmdRip.progress() end
   local st = PmdRip._state()
-  eq(PmdRip.progress(), st.parts[1].work / st.work, "queue: progress counts the finished part")
+  eq(PmdRip.progress(), st.parts[1].work / st.work, "queue: progress counts the finished part (a stray count ignored)")
   e.results[2] = ok(1, 0)
   PmdRip.tick()
   check(PmdRip.ready(), "queue: all parts done -> ready")
@@ -529,7 +533,7 @@ do -- a part that fails is tried again; failing twice stops the attempt, the res
   eq(PmdRip.problem(), "failed", "problem: failed (the player is told)")
   eq(PmdRip.progress(), nil, "failed: no progress bar")
   check(e.written["pmdrip/part/1"] ~= nil, "failed: the finished part stays noted")
-  check(e.written["pmdrip/progress1"] == nil and e.written["pmdrip/progress2"] == nil, "failed: progress files removed")
+  check(e.written["pmdrip/progress/1"] == nil and e.written["pmdrip/progress/2"] == nil, "failed: progress files removed")
   -- the next boot carries on with only the part left
   index, pindex = indexes()
   e.runs, e.results = {}, {}
@@ -564,7 +568,9 @@ do -- a job the engine will not start yet (other mods' jobs): asked again, never
   PmdRip.init(e.mod, index, pindex)
   eq(#e.runs, 0, "refused: nothing running yet")
   eq(PmdRip.status(), "building", "refused: still building (waiting for a slot)")
-  PmdRip.tick() PmdRip.tick() PmdRip.tick()
+  PmdRip.tick()
+  eq(e.refuse, 2, "refused: not asked again at once (each ask copies the work list)")
+  for _ = 1, PmdRip.RETRY_EVERY * 3 do PmdRip.tick() end
   eq(#e.runs, 2, "refused: started once the engine lets it")
   -- refused for good: gives up after RUN_TRIES with nothing running
   index, pindex = indexes()
@@ -572,7 +578,7 @@ do -- a job the engine will not start yet (other mods' jobs): asked again, never
   e.refuse = math.huge
   PmdRip._reset()
   PmdRip.init(e.mod, index, pindex)
-  for _ = 1, PmdRip.RUN_TRIES + 1 do PmdRip.tick() end
+  for _ = 1, PmdRip.RUN_TRIES + PmdRip.RETRY_EVERY + 1 do PmdRip.tick() end
   check(tostring(PmdRip.status()):find("^job not started") ~= nil, "refused for good: given up (" .. tostring(PmdRip.status()) .. ")")
   eq(PmdRip.problem(), "failed", "refused for good: the player is told")
 end
@@ -607,6 +613,42 @@ do -- no import at first: a new import is noticed while the PMD style is on
   e.info = { size = 2 }
   for _ = 1, PmdRip.WATCH_EVERY do PmdRip.tick() end
   check(#e.runs > n, "watch: another file -> tried again")
+end
+
+do -- the watch looks at the import's size every time, reads it (hash) only now and then
+  local index, pindex = indexes()
+  local e = jobEngine({ info = { size = 8 } })
+  local content, reads = "A", 0
+  e.mod.imports.read = function(_, _, _, len) reads = reads + 1 return content:rep(len) end
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  PmdRip.watch(function() return true end)
+  for i = 1, 4 do e.results[i] = { status = "error", err = "x" } end
+  PmdRip.tick()
+  PmdRip.tick()
+  eq(PmdRip.problem(), "failed", "size watch: failed")
+  local n = #e.runs
+  reads = 0
+  content = "B" -- another file of the same size
+  for _ = 1, PmdRip.WATCH_EVERY * (PmdRip.WATCH_HASH_EVERY - 1) do PmdRip.tick() end
+  eq(reads, 0, "size watch: the same size -> the file is not read")
+  eq(#e.runs, n, "...and nothing started yet")
+  for _ = 1, PmdRip.WATCH_EVERY do PmdRip.tick() end
+  check(reads > 0 and #e.runs > n, "...the occasional hash finds the new file -> tried again")
+end
+
+do -- a rebuild the engine never let start: the watch tries again, a few times
+  local index, pindex = indexes()
+  local e = jobEngine()
+  e.refuse = math.huge
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  PmdRip.watch(function() return true end)
+  for _ = 1, PmdRip.RUN_TRIES + PmdRip.RETRY_EVERY + 1 do PmdRip.tick() end
+  eq(PmdRip.problem(), "failed", "refused: failed")
+  e.refuse = 0
+  for _ = 1, PmdRip.WATCH_EVERY do PmdRip.tick() end
+  eq(PmdRip.status(), "building", "refused: the watch starts it again once the engine has room")
 end
 
 do -- one part finds the import unusable: the others are let go, the file remembered
@@ -836,6 +878,64 @@ do -- a development bake (no recipes): nothing to do
   local index = { dex = { ["1"] = { walk = {}, idle = {} } } }
   check(not PmdRip.init({}, index, nil), "no ripVersion: off")
   eq(PmdRip.status(), "off", "status: off")
+end
+
+do -- the finished rebuild: the marker is written BEFORE the part notes go (a crash between
+  -- the two used to lose every note with no marker: a full rebuild at the next boot)
+  local index, pindex = indexes()
+  local e = jobEngine()
+  local ops = {}
+  local write, delete = e.mod.cache.write, e.mod.cache.delete
+  e.mod.cache.write = function(c, p, b) ops[#ops + 1] = "w:" .. p return write(c, p, b) end
+  e.mod.cache.delete = function(c, p) ops[#ops + 1] = "d:" .. p return delete(c, p) end
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  e.results[1], e.results[2] = ok(1, 0), ok(1, 1)
+  PmdRip.tick()
+  check(PmdRip.ready(), "staged: rebuilt")
+  local marker, firstNote
+  for i, op in ipairs(ops) do
+    if op == "w:pmdrip/done" then marker = i end
+    if not firstNote and op:find("^d:pmdrip/part/") then firstNote = i end
+  end
+  check(marker and firstNote and marker < firstNote, "finish: the marker first, then the part notes go")
+end
+
+do -- a cache file unreadable once complete (cut by a crash, removed): hidden, healed next start
+  local index, pindex = indexes()
+  local e = jobEngine()
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  e.results[1], e.results[2] = ok(1, 0), ok(1, 1)
+  PmdRip.tick()
+  check(PmdRip.ready(), "staged: rebuilt")
+  local fired = 0
+  PmdRip.onReady(function() fired = fired + 1 end)
+  local path = "assets/pmd/walk/001-normal.png"
+  check(PmdRip.serves(path), "staged: the walk served")
+  e.written["pmdrip/s/walk/1.bin"] = "PMR1" -- cut short inside its header
+  eq(PmdRip.imageData(e.mod, path), nil, "a cut cache file: no image")
+  local before = PmdRip.decodeCount()
+  check(not PmdRip.serves(path), "...not served any more")
+  check(not PmdRip.serves("assets/pmd/walk/001-shiny.png"), "...nor its shiny (the same file)")
+  eq(index.dex["1"].walk, nil, "...its animation hidden again (the sprite falls back)")
+  check(index.dex["1"]._ripHidden and index.dex["1"]._ripHidden.walk ~= nil, "...kept aside")
+  eq(e.written["pmdrip/done"], nil, "...the marker gone: rebuilt at the next start")
+  eq(PmdRip.imageData(e.mod, path), nil, "asked again: still nothing")
+  eq(PmdRip.decodeCount(), before, "...and nothing decoded for it again (it no longer takes the frame's one decode)")
+  check(PmdRip.serves("assets/pmd/idle/001-normal.png"), "the other sheets still served")
+  eq(fired, 0, "the field is not rebuilt inside the draw that found it")
+  PmdRip.tick()
+  eq(fired, 1, "...but on the next tick, once")
+  PmdRip.tick()
+  eq(fired, 1, "...only once")
+  -- a missing faces file: the official faces hidden
+  e.written["pmdrip/p/1.bin"] = nil
+  eq(PmdRip.imageData(e.mod, "assets/pmd/portraits/001-normal.png"), nil, "a missing faces file: no sheet")
+  eq(pindex.dex["1"].emotions[1], "", "...its official faces masked")
+  eq(pindex.dex["1"].emotions[2], "Happy", "...a community face kept")
+  check(PmdRip.decodeSheet("PMR1\1\0\1\0\9\0", nil, nil) == nil, "decodeSheet: a header cut in its palette -> nil, no error")
+  check(PmdRip.decodeFaces("PMP1\1\0") == nil, "decodeFaces: a cut face -> nil, no error")
 end
 
 PmdRip._reset()

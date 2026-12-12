@@ -308,6 +308,15 @@ function EnginePatch.probe()
   return #missing == 0, missing
 end
 
+-- The mod's log, kept by install() so the wraps built later (the wild double, the herd) can
+-- report a failure in the mod's log file; stdout before install / without one.
+local modLog = nil
+local function logWarn(fmt, ...)
+  if modLog and modLog.warn and pcall(modLog.warn, modLog, fmt, ...) then return end
+  print(string.format(fmt, ...))
+end
+EnginePatch._logWarn = logWarn
+
 local function safeCall(log, label, fn, ...)
   local ok, a, b, c = pcall(fn, ...)
   if not ok then
@@ -332,6 +341,7 @@ end
 --- it returns true.
 function EnginePatch.install(hooks, log)
   if EnginePatch._installed then return true end
+  modLog = log
   local ok, missing = EnginePatch.probe()
   if not ok then
     return false, missing
@@ -1215,7 +1225,11 @@ function EnginePatch.startWildDouble(game, encs, opts, helper)
         w.st = st
         return st
       end
-      return orig(o, ...)
+      local st = orig(o, ...)
+      -- another battle built after ours (ours ended without its `done`: a soft reset, a
+      -- checkpoint restored mid-battle): our wraps come off before they touch it
+      if wd == w and w.st and st ~= w.st then wdTeardown() end
+      return st
     end
   end)
   wdWrap(w, I, "begin", function(orig)
@@ -1313,7 +1327,7 @@ function EnginePatch.startWildDouble(game, encs, opts, helper)
       local st = w.st
       if wd == w and st and B._st == st and w.catchNext and B._phase == "actions" then
         local ok, err = pcall(wdThrow, m, w)
-        if not ok then print("[wilds_of_hoenn] wild double: " .. tostring(err)) end
+        if not ok then logWarn("[wilds_of_hoenn] wild double: %s", tostring(err)) end
       end
       return orig(...)
     end
@@ -1562,12 +1576,22 @@ function EnginePatch.startWildHerd(game, enc, herd, opts, helper)
               orig = {} }
   wh = w
   local B, S, I, A = m.battle, m.state, m.intro, m.anim
+  -- only OUR leader's battle is taken (its personality, else its species): a wrap left over
+  -- by a battle that never opened must never claim the next wild battle as a herd's
+  local function ours(o)
+    local fm = o.foeMon or (type(o.foeParty) == "table" and o.foeParty[1]) or nil
+    if type(fm) ~= "table" then return false end
+    if enc.personality ~= nil then return fm.personality == enc.personality end
+    return fm.species == enc.species
+  end
   wdWrap(w, S, "new", function(orig)
     return function(o, ...)
       local st = orig(o, ...)
-      if wh == w and w.pending and type(o) == "table" and o.wild then
+      if wh == w and w.pending and type(o) == "table" and o.wild and ours(o) then
         w.pending = false
         w.st = st
+      elseif wh == w and w.st and st ~= w.st then
+        whTeardown() -- (another battle after ours, which ended without its `done`)
       end
       return st
     end
@@ -1580,7 +1604,7 @@ function EnginePatch.startWildHerd(game, enc, herd, opts, helper)
           local old = I.introText(st)
           helper.patchIntroText(I._steps, old, opts.text(S.displayName(st.enemy)))
         end)
-        if not ok then print("[wilds_of_hoenn] herd intro: " .. tostring(err)) end
+        if not ok then logWarn("[wilds_of_hoenn] herd intro: %s", tostring(err)) end
       end
       -- the group lends its leader strength, shown at the intro's end (WildHerd.addBoostSteps);
       -- its stat stages go up as the stat-up animation plays (the IntroSeq.update wrap below)
@@ -1591,7 +1615,7 @@ function EnginePatch.startWildHerd(game, enc, herd, opts, helper)
           local at = stats and #stats > 0 and helper.addBoostSteps(I._steps, cheer, rose)
           if at then w.boostSteps, w.boostAt, w.boostStats = I._steps, at, stats end
         end)
-        if not ok then print("[wilds_of_hoenn] herd boost: " .. tostring(err)) end
+        if not ok then logWarn("[wilds_of_hoenn] herd boost: %s", tostring(err)) end
       end
       return r
     end
@@ -1611,7 +1635,7 @@ function EnginePatch.startWildHerd(game, enc, herd, opts, helper)
           pcall(helper.applyBoosts, st.enemy and st.enemy.stages, stats)
           if there and not A._headless then
             local ok, err = pcall(whBoostAnim, A, st, stats, helper)
-            if not ok then print("[wilds_of_hoenn] herd boost anim: " .. tostring(err)) end
+            if not ok then logWarn("[wilds_of_hoenn] herd boost anim: %s", tostring(err)) end
           end
         end
       end
@@ -1624,7 +1648,7 @@ function EnginePatch.startWildHerd(game, enc, herd, opts, helper)
       if wh == w and st and B._st == st and not st.double and minZ == 0 and maxZ == 99 and not A._headless then
         local ok, err = pcall(whDraw, m, w)
         if not ok then
-          print("[wilds_of_hoenn] herd draw: " .. tostring(err))
+          logWarn("[wilds_of_hoenn] herd draw: %s", tostring(err))
           w.slots, w.slotsCompact = {}, {} -- (drawn no more this battle; the battle goes on)
         end
       end
@@ -2579,15 +2603,31 @@ end
 --- a ladder, an escalator (map.lua's def.warps, the same list warping reads)?
 --- False with no map loaded. The follower uses it to walk out of a doorway
 --- instead of appearing on it (lib/follower_adapter.lua).
+-- a map's warp list as a set of cell keys, built once per list (path searches ask about
+-- every cell they visit, and a town has dozens of warps); weak: gone with its map
+local warpSets = setmetatable({}, { __mode = "k" })
+local function warpKey(x, y) return (y + 32768) * 65536 + (x + 32768) end
+local function warpSetOf(warps)
+  local set = warpSets[warps]
+  if not set then
+    set = {}
+    for _, w in ipairs(warps) do
+      local wx = type(w) == "table" and tonumber(w.x)
+      local wy = type(w) == "table" and tonumber(w.y)
+      if wx and wy then set[warpKey(wx, wy)] = true end
+    end
+    warpSets[warps] = set
+  end
+  return set
+end
+
 function EnginePatch.isWarpCell(x, y)
   local Map = loadModule(EnginePatch.READONLY.mapCurrentDef.mod)
-  if not (Map and Map.currentDef) or not (tonumber(x) and tonumber(y)) then return false end
+  x, y = tonumber(x), tonumber(y)
+  if not (Map and Map.currentDef) or not (x and y) then return false end
   local ok, def = pcall(Map.currentDef)
   if not (ok and type(def) == "table" and type(def.warps) == "table") then return false end
-  for _, w in ipairs(def.warps) do
-    if type(w) == "table" and tonumber(w.x) == tonumber(x) and tonumber(w.y) == tonumber(y) then return true end
-  end
-  return false
+  return warpSetOf(def.warps)[warpKey(x, y)] == true
 end
 
 --- May a Forager work here and now: the map's type is one of `allowedTypes`
@@ -3100,16 +3140,43 @@ function EnginePatch.healingActive()
 end
 
 --- Tagged field input lock (Field.lock / unlock). No-ops without the field.
+-- Field.unlock silently does nothing while a Fly landing, a fall warp, a field callback (a
+-- door / Teleport warp) or the forest map preview runs (field.lua Field.unlock). A tag of ours
+-- let go then would stay locked for good (no moving, no menu): such a tag is noted and let go
+-- again every tick (EnginePatch.retryUnlocks, from the follower tick) until it is gone.
+local unlockPending = {}
+
 function EnginePatch.lockField(tag)
+  if tag ~= nil then unlockPending[tag] = nil end
   local Field = loadModule(EnginePatch.READONLY.fieldLock.mod)
   if not (Field and Field.lock) then return false end
   return (pcall(Field.lock, tag))
 end
 
+--- Is the field lock `tag` still held?
+function EnginePatch.fieldLockHeld(tag)
+  local Field = loadModule(EnginePatch.READONLY.fieldLock.mod)
+  local locks = Field and rawget(Field, "_locks")
+  return type(locks) == "table" and locks[tag or "default"] ~= nil
+end
+
 function EnginePatch.unlockField(tag)
   local Field = loadModule(EnginePatch.READONLY.fieldUnlock.mod)
   if not (Field and Field.unlock) then return false end
-  return (pcall(Field.unlock, tag))
+  local ok = pcall(Field.unlock, tag)
+  if tag ~= nil then
+    unlockPending[tag] = EnginePatch.fieldLockHeld(tag) or nil
+  end
+  return ok
+end
+
+--- Lets go again of every tag whose unlock the engine ignored (see unlockField). Cheap
+--- when there is none.
+function EnginePatch.retryUnlocks()
+  if next(unlockPending) == nil then return end
+  for tag in pairs(unlockPending) do
+    EnginePatch.unlockField(tag)
+  end
 end
 
 --- The arms-up field-move pose for `ticks` ticks (also holds the player still).

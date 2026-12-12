@@ -77,6 +77,7 @@ bt:onPlayerBumped(sm.entities[1])
 eq(#startCalls, 1, "a second bump while pending starts no second battle")
 
 -- The battle ends -> done() fires -> entity despawns, no longer pending.
+bt:onBattleStarted() -- (main.lua's battle.started: it really opened)
 startCalls[1].opts.done("win")
 check(not bt:isPending(), "no longer pending once the battle's done callback fires")
 check(sm.entities[1] == nil, "entity despawned once the battle actually ended")
@@ -396,6 +397,7 @@ do
     eq(rose, "ZIGZAGOON's power rose!", "...and the rise")
   end
   eq(herdCall and herdCall.opts.kind, "land", "...a land group: the pack beside the leader")
+  btH:onBattleStarted()
   herdCall.opts.done("win")
   check(smH.entities[1] == nil, "the battle over: the leader is gone (its group scatters: SpawnManager)")
   -- the herd battle cannot start: the leader alone
@@ -406,6 +408,119 @@ do
   BattleTrigger.new({}, smH2, { warn = function() end }):onPlayerBumped(smH2.entities[1])
   eq(singles, 1, "no herd battle to be had: the leader alone, as ever")
   fakeEngine.startWildHerd = nil
+end
+
+-- ------- the engine refusing a battle: its done("win") is no win (battle_bridge.lua fail())
+do
+  local saved = { fakeEngine.startWild, fakeEngine.playerCell }
+  fakeEngine.playerCell = function() return { x = 5, y = 6, moving = false } end
+  -- inside the start call: done("win"), then nil
+  fakeEngine.startWild = function(_, _, opts)
+    opts.done("win")
+    return nil, "no transition"
+  end
+  local sm = fakeSpawnManager()
+  local bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onPlayerBumped(sm.entities[1])
+  check(sm.entities[1] ~= nil, "refused inside startWild: the Pokemon stays (no battle was fought)")
+  eq(sm.entities[1] and sm.entities[1].state, Config.STATE.AVAILABLE, "...back to AVAILABLE")
+  check(not bt:isPending(), "...nothing pending")
+  eq(bt.graceX, 5, "...the player's tile a grace tile (no retry every tick)")
+  -- refused after the transition: done("win") with no battle.started before it
+  local doneFn
+  fakeEngine.startWild = function(_, _, opts) doneFn = opts.done return true end
+  sm = fakeSpawnManager()
+  bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onPlayerBumped(sm.entities[1])
+  check(bt:isPending(), "staged: started, pending")
+  doneFn("win")
+  check(sm.entities[1] ~= nil, "a \"win\" for a battle that never opened: the Pokemon stays")
+  check(not bt:isPending(), "...nothing pending")
+  -- a real result without the event (caught, run): still the end of that Pokemon
+  sm = fakeSpawnManager()
+  bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onPlayerBumped(sm.entities[1])
+  doneFn("caught")
+  check(sm.entities[1] == nil, "a catch always removes it")
+  -- the battle opened: a win removes it
+  sm = fakeSpawnManager()
+  bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onPlayerBumped(sm.entities[1])
+  bt:onBattleStarted()
+  doneFn("win")
+  check(sm.entities[1] == nil, "an opened battle's win removes it")
+  fakeEngine.startWild, fakeEngine.playerCell = saved[1], saved[2]
+end
+
+-- ------- the diving bird with its catch: the double; else the bird alone; never in the Safari
+do
+  local saved = { fakeEngine.startWild, fakeEngine.startWildDouble, fakeEngine.safariActive }
+  local singles, doubles = {}, {}
+  fakeEngine.startWild = function(_, enc, opts) singles[#singles + 1] = { enc = enc, opts = opts } return true end
+  fakeEngine.startWildDouble = function(_, encs, opts) doubles[#doubles + 1] = { encs = encs, opts = opts } return true end
+  local sm = fakeSpawnManager()
+  sm.entities[1].caught = { species = 129, level = 9 }
+  BattleTrigger.new({}, sm, { warn = function() end }):onPlayerBumped(sm.entities[1])
+  eq(#doubles, 1, "a bird with its catch: the wild double")
+  eq(#singles, 0, "...no single")
+  eq(doubles[1] and doubles[1].encs[2].species, 129, "...the fish its second foe")
+  check(doubles[1] and doubles[1].opts.refuse ~= nil, "...with the ball refusal line")
+  fakeEngine.startWildDouble = function() return nil, "unsupported engine" end
+  sm = fakeSpawnManager()
+  sm.entities[1].caught = { species = 129, level = 9 }
+  BattleTrigger.new({}, sm, { warn = function() end }):onPlayerBumped(sm.entities[1])
+  eq(#singles, 1, "no double to be had: the bird alone")
+  eq(singles[1] and singles[1].enc.species, 999, "...the bird is the one fought")
+  eq(singles[1] and singles[1].opts.wildsOfHoenn, true, "...flagged as this mod's battle")
+  eq(singles[1] and singles[1].opts.speciesLocked, true, "...its species locked for species-swapping mods")
+  -- the Safari Zone: never a double
+  local tried = 0
+  fakeEngine.startWildDouble = function() tried = tried + 1 return true end
+  fakeEngine.safariActive = function() return true end
+  sm = fakeSpawnManager()
+  sm.entities[1].caught = { species = 129, level = 9 }
+  BattleTrigger.new({}, sm, { warn = function() end }):onPlayerBumped(sm.entities[1])
+  eq(tried, 0, "in the Safari Zone: no wild double")
+  eq(#singles, 2, "...the plain (Safari) battle")
+  fakeEngine.startWild, fakeEngine.startWildDouble, fakeEngine.safariActive = saved[1], saved[2], saved[3]
+end
+
+-- ------- a chaser catching up while the field is busy: no battle, a grace tile
+do
+  local saved = { fakeEngine.fieldBusy, fakeEngine.playerCell }
+  fakeEngine.fieldBusy = function() return true end
+  fakeEngine.playerCell = function() return { x = 3, y = 4, moving = false } end
+  local sm = fakeSpawnManager()
+  local bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onChaserContact(sm.entities[1])
+  eq(bt.contact, nil, "a chaser's contact while the field is busy: nothing noted")
+  eq(bt.graceX, 3, "...the player's tile a grace tile")
+  fakeEngine.fieldBusy, fakeEngine.playerCell = saved[1], saved[2]
+end
+
+-- ------- a save / checkpoint change: everything waiting is dropped, the wraps come off
+do
+  local saved = { fakeEngine.startWild, fakeEngine.lockField, fakeEngine.unlockField,
+                  fakeEngine.endWildDouble, fakeEngine.endWildHerd }
+  local ended, unlocked = {}, 0
+  fakeEngine.startWild = function() return true end
+  fakeEngine.lockField = function() return true end
+  fakeEngine.unlockField = function() unlocked = unlocked + 1 return true end
+  fakeEngine.endWildDouble = function() ended[#ended + 1] = "double" end
+  fakeEngine.endWildHerd = function() ended[#ended + 1] = "herd" end
+  local sm = fakeSpawnManager()
+  local bt = BattleTrigger.new({}, sm, { warn = function() end })
+  bt:onPlayerBumped(sm.entities[1])
+  bt:_hold(true)
+  bt.graceX, bt.graceY = 1, 1
+  bt:reset()
+  check(not bt:isPending(), "reset: nothing pending")
+  eq(bt.holding, false, "...the hold let go")
+  eq(unlocked, 1, "...through the field unlock")
+  eq(bt.graceX, nil, "...no grace tile")
+  eq(table.concat(ended, ","), "double,herd", "...the double's and herd's wraps taken off")
+  fakeEngine.startWild, fakeEngine.lockField, fakeEngine.unlockField = saved[1], saved[2], saved[3]
+  fakeEngine.endWildDouble, fakeEngine.endWildHerd = saved[4], saved[5]
 end
 
 print("")

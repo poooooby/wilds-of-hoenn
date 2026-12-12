@@ -60,6 +60,20 @@ local broken = fakeMod(2)
 broken.find = function() error("boom") end
 eq(FormSource.artKeyFor(broken, 1100), 413, "a failing lookup falls back quietly")
 
+-- National Dex Gen 3 not there yet at the first ask: looked for again a little later
+do
+  FormSource._reset()
+  local late = { exports = nil }
+  local m = { find = function(_, id) if id == "national_dex_gen3" then return late end end }
+  eq(FormSource.artKeyFor(m, 1100), 413, "no exports yet: the base art")
+  late.exports = fakeMod(2).find(nil, "national_dex_gen3").exports
+  eq(FormSource.artKeyFor(m, 1100), 413, "...not looked for again at once")
+  local realRecheck = FormSource.RECHECK
+  FormSource.RECHECK = -1
+  eq(FormSource.artKeyFor(m, 1100), "413-sandy", "...found once it is there (after RECHECK)")
+  FormSource.RECHECK = realRecheck
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

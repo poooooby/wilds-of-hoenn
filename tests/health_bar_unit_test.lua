@@ -15,7 +15,8 @@ local function eq(a, b, msg)
 end
 
 local HealthBar = assert(loadfile("lib/health_bar.lua"))()
-local RecallMath = assert(loadfile("lib/recall_math.lua"))()
+local BARE_V = {} BARE_V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(BARE_V) end
+local RecallMath = assert(loadfile("lib/recall_math.lua"))(BARE_V)
 
 -- ------- fill width
 eq(HealthBar.fillWidth(1, true), 16, "a full bar is 16 px")

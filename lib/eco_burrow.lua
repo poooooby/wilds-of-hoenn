@@ -17,10 +17,7 @@ local EcoWater = V.require("eco_water")
 local EcoBurrow = {}
 
 local function between(rng, r) return rng(r[1], r[2]) end
-local function ease(p)
-  p = math.max(0, math.min(1, p))
-  return p * p * (3 - 2 * p)
-end
+local ease = V.require("mathx").smoothstep
 
 --- How far under burrow `s` is `t` ticks in: 0 on top .. 1 gone. Pure (riders read it a few
 --- ticks late, so a group goes down and comes up one after another).

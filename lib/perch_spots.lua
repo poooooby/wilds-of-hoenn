@@ -9,6 +9,7 @@
 local V = ...
 local Config = V.require("config")
 local EnginePatch = V.require("engine_patch")
+local cellKey = V.require("mathx").cellKey
 
 local PerchSpots = {}
 PerchSpots.__index = PerchSpots
@@ -31,7 +32,7 @@ function PerchSpots.build(opts)
   local w, h = EnginePatch.mapBounds()
   local lift = Config.FLYERS.perchLift
   local function add(x, y, kind)
-    local key = y * 4096 + x
+    local key = cellKey(x, y)
     if self.byKey[key] then return end
     local spot = { x = x, y = y, kind = kind, lift = lift[kind] or 0 }
     self.byKey[key] = spot
@@ -66,7 +67,7 @@ end
 
 --- The spot on (x, y), or nil.
 function PerchSpots:at(x, y)
-  return self.byKey[y * 4096 + x]
+  return self.byKey[cellKey(x, y)]
 end
 
 --- A random free spot passing `accept(spot)` (true = usable), `tries` attempts; nil when

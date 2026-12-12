@@ -205,6 +205,122 @@ do
   eq(state.active, nil, "...and the hunt is over")
 end
 
+-- ------- the skirmish's other ends: a helper that catches, tunes the fighters and runs it out
+-- (returns the skirmish, the world's despawn list, the ctx, the hunt state and a count of
+-- the escape rolls: rng(1, 100) calls made while the skirmish ran)
+local function skirmishTo(rel, tune, roll)
+  player = { x = 0, y = 29 }
+  local pred, prey = mon(261, 10, 10, 30, HUNTER), mon(263, 11, 10, 5, PREY)
+  local list = { pred, prey }
+  local state, ctx, tick, despawned = world(list)
+  local rolls = 0
+  ctx.rng = function(a, b)
+    if a == 1 and b == 100 then rolls = rolls + 1 return roll end
+    return math.random(a, b)
+  end
+  state.active = { pred = pred, prey = prey, rel = rel }
+  ctx.onCatch(pred, prey)
+  local sk = state.active and state.active.sk
+  check(sk ~= nil, rel .. ": the catch starts a skirmish")
+  if not sk then return nil end
+  -- 1 damage a blow each unless `tune` says otherwise (moveDamage reads the fighter's `hits`)
+  pred.owWild.hits, prey.owWild.hits = 1, 1
+  tune(pred.owWild, prey.owWild)
+  for _ = 1, 2000 do tick() if sk.over then break end end
+  return sk, pred, prey, despawned, ctx, state, rolls
+end
+
+-- ------- (a) the hunter worn to 1 HP gives up: it flees the prey, both freed, nobody gone
+do
+  local sk, pred, prey, despawned, ctx, state = skirmishTo("hunt", function(fp, fq)
+    fp.hp = 2   -- one blow from the prey leaves it at 1 HP (the "ally" side never faints)
+    fq.hits = 5
+  end, 1)
+  check(sk.over, "exhausted: the skirmish ends")
+  eq(sk.phase, "fight", "...in the fight, never the knockout")
+  eq(sk.turns, 2, "...on the prey's first blow (turn 2)")
+  eq(sk.fight:outcome(), "exhausted", "...OwCombat calls the hunter exhausted")
+  eq(pred.owWild.hp, 1, "...the hunter worn to exactly 1 HP")
+  eq(prey.owWild.hp, 29, "...the prey took the hunter's one blow")
+  eq(pred.eco, nil, "the hunter's skirmish is cleared")
+  eq(prey.eco, nil, "the prey's skirmish is cleared")
+  check(pred.react and pred.react.target == prey, "the hunter runs from its prey")
+  eq(pred.react and pred.react.kind, "weak", "...a flight, not a chase")
+  eq(pred.react and pred.react.next, "flee", "...the '!' then away")
+  eq(prey.react, nil, "the prey stands its ground")
+  eq(prey.renderer.act, nil, "...its skirmish lean undone")
+  eq(#despawned, 0, "nothing is despawned")
+  eq(prey.state, Config.STATE.AVAILABLE, "the prey is still out there")
+  check(not prey.defeated, "...not knocked out")
+  eq(state.active, nil, "the hunt is over")
+  eq(pred.huntRole, nil, "...roles cleared")
+  check(state.next and state.next > ctx.now, "...and the next one waits its cooldown")
+end
+
+-- ------- (b) a hurt prey breaks away on its own turn when the escape roll comes up
+do
+  local sk, pred, prey, despawned, ctx, state, rolls = skirmishTo("hunt", function(_, fq)
+    fq.hp = 11  -- the hunter's first blow takes it to 10 / 30 = 0.33 <= escapeFrac 0.35
+  end, 1)
+  check(sk.over, "hurt prey: the skirmish ends")
+  eq(sk.turns, 2, "...at the end of the prey's own turn (turn 2), not the hunter's")
+  eq(rolls, 1, "...after exactly one escape roll")
+  eq(sk.fight:outcome(), nil, "...with no win or exhaustion")
+  eq(prey.owWild.hp, 10, "the prey got away hurt")
+  eq(pred.eco, nil, "the hunter's skirmish is cleared")
+  eq(prey.eco, nil, "the prey's skirmish is cleared")
+  eq(pred.renderer.act, nil, "...the hunter's lean undone")
+  check(prey.react and prey.react.target == pred, "the prey runs from the hunter")
+  eq(prey.react and prey.react.kind, "weak", "...a flight")
+  eq(pred.react, nil, "the hunter does not chase on")
+  eq(#despawned, 0, "nothing is despawned")
+  check(not prey.defeated, "...the prey is not knocked out")
+  eq(state.active, nil, "the hunt is over")
+  check(state.next and state.next > ctx.now, "...cooldown set")
+end
+
+-- ------- ...but a miss on that roll keeps them fighting (then maxTurns lets it go)
+do
+  local sk, _, prey, despawned, _, _, rolls = skirmishTo("hunt", function(_, fq) fq.hp = 11 end, 100)
+  check(sk.over, "escape roll missed: the skirmish still ends")
+  eq(sk.turns, Config.ECO.hunt.maxTurns, "...only at maxTurns")
+  eq(rolls, Config.ECO.hunt.maxTurns / 2, "...one roll on each of the prey's turns")
+  eq(prey.owWild.hp, 11 - Config.ECO.hunt.maxTurns / 2, "...the prey took every hunter blow")
+  eq(#despawned, 0, "...nothing despawned")
+end
+
+-- ------- (c) a long fight: maxTurns reached, the prey gets away the same way
+do
+  local sk, pred, prey, despawned, _, state, rolls = skirmishTo("hunt", function() end, 1)
+  check(sk.over, "long fight: the skirmish ends")
+  eq(sk.turns, Config.ECO.hunt.maxTurns, "...after maxTurns (" .. Config.ECO.hunt.maxTurns .. ") turns")
+  eq(rolls, 0, "...a healthy prey never rolls to escape")
+  eq(sk.fight:outcome(), nil, "...no winner")
+  eq(prey.owWild.hp, 30 - Config.ECO.hunt.maxTurns / 2, "the prey is hurt but standing")
+  eq(pred.owWild.hp, 30 - Config.ECO.hunt.maxTurns / 2, "...and so is the hunter")
+  eq(pred.eco, nil, "the hunter's skirmish is cleared")
+  eq(prey.eco, nil, "the prey's skirmish is cleared")
+  check(prey.react and prey.react.target == pred and prey.react.kind == "weak", "the prey runs from the hunter")
+  eq(pred.react, nil, "...the hunter stays")
+  eq(#despawned, 0, "nothing is despawned")
+  eq(state.active, nil, "the hunt is over")
+end
+
+-- ------- (d) a rivalry never takes the escape roll, however hurt
+do
+  local sk, pred, prey, despawned, _, state, rolls = skirmishTo("rival", function(_, fq) fq.hp = 11 end, 1)
+  eq(sk.rel, "rival", "the skirmish knows it is a rivalry")
+  check(sk.over, "rivals: the skirmish ends")
+  eq(rolls, 0, "...never one escape roll, though the 'prey' is below escapeFrac")
+  eq(sk.turns, Config.ECO.hunt.maxTurns, "...it fights on to maxTurns")
+  eq(prey.owWild.hp, 11 - Config.ECO.hunt.maxTurns / 2, "...taking every blow")
+  check(prey.react and prey.react.target == pred, "...then the weaker side breaks off")
+  eq(pred.eco, nil, "both freed (hunter)")
+  eq(prey.eco, nil, "both freed (prey)")
+  eq(#despawned, 0, "nothing is despawned")
+  eq(state.active, nil, "the rivalry is over")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

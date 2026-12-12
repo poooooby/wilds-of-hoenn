@@ -1,5 +1,53 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Loading a save or a checkpoint while a wild battle was starting could carry it over: the
+  next ordinary wild battle could open as "A wild ... group appeared!" with a group that was
+  not there (and its stat boosts), or touching wild Pokémon could do nothing for a few
+  seconds.
+- A broken Mystery Dungeon sprite in the cache (a file cut short, for example) no longer slows
+  the game down every frame or leaves an invisible wild Pokémon you can still bump into. That
+  sprite shows the community art and the official art is rebuilt from your import.
+- A wild battle the game refuses to open no longer makes the Pokémon you touched disappear. It
+  stays where it was.
+- Your Battler no longer freezes mid-fight when it goes back in its ball (a bike ride, Surf, a
+  cutscene). The fight is called off and the wild Pokémon runs away.
+- A Battler knockout always gives its EXP (Exp. Share and shiny chain included), even when you
+  leave the map while the knocked-out Pokémon is still sinking away.
+- No group or two-Pokémon battles in the Safari Zone: those battles are always ordinary Safari
+  battles.
+- A rare case where you could be left unable to move after touching a wild Pokémon (the game
+  was busy, for example with a Fly landing, when the mod let go of you).
+- Battler hotkey: the next press is no longer ignored after the game missed the key being let
+  go (for example after switching windows while holding it).
+- A shiny from a shiny chain keeps its ability, as well as its nature and gender.
+- Building the official PMD art: a finished rebuild is recorded before its progress notes are
+  cleared (a crash at the wrong moment could throw the whole rebuild away), and a refused
+  background job is retried calmly instead of every frame.
+- Marks over a wild Pokémon's head ("!", "?", hearts, z's) could sit higher than meant for the
+  rest of the session if its sprite was still loading the first time they were placed.
+- Safe Towns: turning the option on stops a wild Pokémon that is already chasing you in town.
+- The PMD sprites progress bar: its label is translated, and it no longer jumps or sticks when a
+  rebuild was cut short earlier.
+- After a cut-short PMD rebuild failed, importing the ROM again is noticed sooner, and a
+  background job the game refused is tried again a few times.
+- Alternate-form art (from National Dex Gen 3) shows even when that mod finishes loading after
+  this one.
+- The grass rustle, the grass over a Pokémon's feet and your partner's hot spring water no
+  longer leave their colour on whatever the game draws next.
+
+### Performance
+
+- Less work when wild Pokémon chase you or your Battler looks for a target on a crowded route,
+  and less memory churn measuring your partner's art each frame.
+- Official PMD sprites are no longer decoded again after every memory clean-up, and the sprite
+  caches are capped, so long sessions use less memory.
+- Less memory churn from Water Life, local scenes, hunts, wild reactions and partner effects
+  every frame, and from door checks while you walk.
+
 ## 2.2.2 (2026-12-11)
 
 ### Fixed

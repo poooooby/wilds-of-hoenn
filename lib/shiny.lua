@@ -34,8 +34,9 @@ end
 Shiny._xor16 = xor16 -- exposed for the unit test
 
 --- Constructs a personality value that is shiny for (otId, otSecretId) and
---- keeps `basePersonality`'s nature (p % 25) and, when `genderFn` is given,
---- its gender. `genderFn(personality)` should call the engine's
+--- keeps `basePersonality`'s nature (p % 25), its ability slot (p % 2: the engine
+--- takes a species' second ability for an odd personality, pokemon.lua) and, when
+--- `genderFn` is given, its gender. `genderFn(personality)` should call the engine's
 --- Pokemon.gender(species, personality) -- passed in rather than called
 --- here so this function stays a pure, directly testable search.
 ---
@@ -49,11 +50,14 @@ Shiny._xor16 = xor16 -- exposed for the unit test
 function Shiny.boostedPersonality(basePersonality, otId, otSecretId, genderFn, maxAttempts)
   maxAttempts = maxAttempts or 64
   local nature = basePersonality % 25
+  local slot = basePersonality % 2
   local wantGender = genderFn and genderFn(basePersonality) or nil
   local xorTarget = xor16(otId or 0, otSecretId or 0)
   for _ = 1, maxAttempts do
     for shinyValue = 0, 7 do
+      -- (p % 2 is the low half's lowest bit: pinned to the rolled one, nothing rejected for it)
       local lo = math.random(0, 65535)
+      lo = lo - lo % 2 + slot
       local hi = xor16(lo, xor16(xorTarget, shinyValue))
       local p = hi * 65536 + lo
       if p % 25 == nature and (wantGender == nil or not genderFn or genderFn(p) == wantGender) then

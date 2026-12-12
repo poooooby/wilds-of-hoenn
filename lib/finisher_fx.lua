@@ -112,7 +112,7 @@ PixelShapes.defineAll({
 --   { "flash", r, g, b, alpha }                     a soft disc over the body
 -- dx / dy from the body's centre (dy negative = up).
 
-local function clamp01(v) return v < 0 and 0 or (v > 1 and 1 or v) end
+local clamp01 = V.require("mathx").clamp01
 local function fade(p, inn, out) return clamp01(p / inn) * clamp01((1 - p) / out) end
 
 -- `n` shapes flung out from the centre, slowing, dropping under `grav`, fading

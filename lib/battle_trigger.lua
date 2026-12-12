@@ -37,17 +37,9 @@ local EnginePatch = V.require("engine_patch")
 local WildDouble = V.require("wild_double")
 local WildHerd = V.require("wild_herd")
 local HdField = V.require("hd_field")
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-do
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr = T.t
 
 local BattleTrigger = {}
 BattleTrigger.__index = BattleTrigger
@@ -74,6 +66,30 @@ end
 --- before the battle has actually opened.
 function BattleTrigger:isPending()
   return self.pendingId ~= nil
+end
+
+-- (a pending battle forgotten: nothing waits for it any more)
+function BattleTrigger:_unpend()
+  self.pendingId, self.pendingLured, self.pendingAge, self.pendingIdle = nil, false, nil, nil
+  self.pendingStarted = nil
+end
+
+--- A different save / checkpoint became current: whatever this trigger waited for belongs
+--- to the old one. A battle restored away never calls its `done`, so its pending state, the
+--- player's hold and the wild double's / herd battle's wraps would otherwise linger (a herd
+--- wrap still waiting could have dressed up the next wild battle as a group's).
+function BattleTrigger:reset()
+  self:_hold(false)
+  self:_unpend()
+  self.contact, self.graceX, self.graceY = nil, nil, nil
+  if EnginePatch.endWildDouble then EnginePatch.endWildDouble() end
+  if EnginePatch.endWildHerd then EnginePatch.endWildHerd() end
+end
+
+--- main.lua's battle.started: the battle we are waiting for really opened (see
+--- _onBattleEnded: a `done` with no battle behind it means the engine refused it).
+function BattleTrigger:onBattleStarted()
+  if self.pendingId ~= nil then self.pendingStarted = true end
 end
 
 --- The engine's `world.stepped` event: a step just FINISHED on (x, y). This is
@@ -234,17 +250,35 @@ function BattleTrigger:onPlayerBumped(entity)
     if ow.status and ow.status ~= 0 then enc.status = ow.status end
   end
   self.pendingId = entity.id
+  self.pendingStarted = nil
   -- called over by Sweet Scent: main.lua's battle.started lowers the foe's evasion
   self.pendingLured = entity.lured ~= nil
   self.spawnManager:markEncounterStarting(entity.id)
 
+  -- The engine can refuse a battle by calling its `done("win")` from INSIDE startWild
+  -- (battle_bridge.lua fail(): no transition / fade could start) and then returning nil.
+  -- Taken as a win, the Pokemon the player just walked onto vanished with no battle (and a
+  -- double's fallbacks ran on a removed one). While a start call runs, a `done` only marks
+  -- the attempt as refused (_onBattleEnded).
+  local function attempt(fn, ...)
+    self._starting, self._failedEarly = true, false
+    local okA, a, b = pcall(fn, ...)
+    self._starting = nil
+    if not okA then return nil, a end
+    if self._failedEarly then return nil, "the engine refused the battle (" .. tostring(b) .. ")" end
+    return a, b
+  end
+
+  -- no group battle in the Safari Zone: the engine turns a wild battle into a Safari one
+  -- there (no FIGHT, no party Pokemon out), which the double and the herd intro do not fit
+  local safari = EnginePatch.safariActive and EnginePatch.safariActive() or false
   local ok, err
-  if type(entity.caught) == "table" and EnginePatch.startWildDouble then
+  if not safari and type(entity.caught) == "table" and EnginePatch.startWildDouble then
     -- a sea bird up from its dive with a fish in its beak (lib/sky_flyers.lua): both at once,
     -- in the mod's own wild double (lib/wild_double.lua); else the bird alone
     local fish = {}
     for k, v in pairs(entity.caught) do fish[k] = v end
-    ok, err = EnginePatch.startWildDouble(self.spawnManager.game, { enc, fish }, {
+    ok, err = attempt(EnginePatch.startWildDouble, self.spawnManager.game, { enc, fish }, {
       done = function(result) self:_onBattleEnded(entity.id, result) end,
       refuse = tr("Two POKéMON are out! There's no clear shot!"),
     }, WildDouble)
@@ -252,11 +286,12 @@ function BattleTrigger:onPlayerBumped(entity)
       self.log:warn("[wilds_of_hoenn] wild double did not start (%s): the bird alone", tostring(err))
     end
   end
-  local herd = not ok and not entity.roamer and WildHerd.members(entity, self.spawnManager.entities)
+  local herd = not ok and not safari and not entity.roamer
+    and WildHerd.members(entity, self.spawnManager.entities)
   if herd and #herd > 0 and EnginePatch.startWildHerd then
     -- the leader of a group (a pack, herd, swarm ...): the rest of it on screen behind it,
     -- watching (lib/wild_herd.lua); the leader is fought as ever
-    ok, err = EnginePatch.startWildHerd(self.spawnManager.game, enc, herd, {
+    ok, err = attempt(EnginePatch.startWildHerd, self.spawnManager.game, enc, herd, {
       done = function(result) self:_onBattleEnded(entity.id, result) end,
       text = function(name) return tr(WildHerd.TEXT, name) end,
       -- the bigger the group, the stronger its leader: +1 to a stat for each one of the rest
@@ -273,7 +308,7 @@ function BattleTrigger:onPlayerBumped(entity)
     end
   end
   if not ok then
-    ok, err = EnginePatch.startWild(self.spawnManager.game, enc, {
+    ok, err = attempt(EnginePatch.startWild, self.spawnManager.game, enc, {
       done = function(result) self:_onBattleEnded(entity.id, result) end,
       -- the species is the one on screen (spawn filters already ran): mods that swap
       -- species at battle time should leave this battle alone (lib/spawn_filters.lua)
@@ -288,9 +323,12 @@ function BattleTrigger:onPlayerBumped(entity)
     if self.log then
       self.log:warn("[wilds_of_hoenn] wild battle did not start: %s", tostring(err))
     end
-    self.pendingId, self.pendingLured = nil, false
+    self:_unpend()
     local e = self.spawnManager.entities[entity.id]
     if e then e.state = Config.STATE.AVAILABLE end
+    -- standing on it: not again every tick (checkContact) -- stepping off and back on tries
+    local p = EnginePatch.playerCell and EnginePatch.playerCell()
+    if p then self.graceX, self.graceY = p.x, p.y end
   end
 end
 
@@ -303,7 +341,7 @@ function BattleTrigger:_giveUp()
     self.log:warn("[wilds_of_hoenn] wild battle never opened (%d ticks): letting go of the player",
       self.pendingAge or 0)
   end
-  self.pendingId, self.pendingLured, self.pendingAge, self.pendingIdle = nil, false, nil, nil
+  self:_unpend()
   self:_hold(false)
   if EnginePatch.endWildDouble then EnginePatch.endWildDouble() end -- (a double that never opened)
   if EnginePatch.endWildHerd then EnginePatch.endWildHerd() end -- (a herd battle neither)
@@ -313,11 +351,28 @@ function BattleTrigger:_giveUp()
   if p then self.graceX, self.graceY = p.x, p.y end
 end
 
-function BattleTrigger:_onBattleEnded(entityId, _result)
-  self:_hold(false)
-  if self.pendingId == entityId then
-    self.pendingId, self.pendingLured, self.pendingAge, self.pendingIdle = nil, false, nil, nil
+function BattleTrigger:_onBattleEnded(entityId, result)
+  if self._starting then
+    -- (inside our own start call: the engine refused it -- onPlayerBumped's `attempt` cleans up)
+    self._failedEarly = true
+    return
   end
+  if self.pendingId == entityId and result == "win" and not self.pendingStarted then
+    -- a "win" for a battle that never opened (the engine's fail() after the transition):
+    -- nothing was fought, so the Pokemon stays where it is
+    if self.log then
+      self.log:warn("[wilds_of_hoenn] wild battle ended before it opened: the Pokemon stays")
+    end
+    self:_unpend()
+    self:_hold(false)
+    local e = self.spawnManager.entities[entityId]
+    if e and e.state == Config.STATE.ENCOUNTER_STARTING then e.state = Config.STATE.AVAILABLE end
+    local p = EnginePatch.playerCell and EnginePatch.playerCell()
+    if p then self.graceX, self.graceY = p.x, p.y end
+    return
+  end
+  self:_hold(false)
+  if self.pendingId == entityId then self:_unpend() end
   -- Win, lose, flee, catch: the mon the player fought is gone from the
   -- overworld either way. SpawnManager's own refill() on the next tick
   -- puts a freshly rolled wild Pokemon somewhere else on the map.

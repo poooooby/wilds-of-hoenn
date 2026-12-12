@@ -19,11 +19,23 @@ local EnginePatch = V.require("engine_patch")
 
 local FormSource = {}
 
-local cache = {} -- [mod] = { byId = { [id] = form row } } | false
+local cache = {} -- [mod] = { byId = { [id] = form row } } | { absent = clock at the look }
+
+-- An "absent" answer is looked for again after RECHECK seconds: a first ask before National
+-- Dex Gen 3 published its exports (or with it switched on later) must not leave every form
+-- on its base art for the whole session.
+FormSource.RECHECK = 5
+local function clock()
+  if love and love.timer and love.timer.getTime then return love.timer.getTime() end
+  return os.clock()
+end
 
 local function formsFor(mod)
   local hit = cache[mod]
-  if hit ~= nil then return hit or nil end
+  if hit ~= nil then
+    if not hit.absent then return hit end
+    if clock() - hit.absent < FormSource.RECHECK then return nil end
+  end
   local state = false
   if mod and type(mod.find) == "function" then
     local ok, other = pcall(mod.find, mod, "national_dex_gen3")
@@ -42,7 +54,7 @@ local function formsFor(mod)
       end
     end
   end
-  cache[mod] = state
+  cache[mod] = state or { absent = clock() }
   return state or nil
 end
 

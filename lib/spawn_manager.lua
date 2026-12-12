@@ -75,6 +75,30 @@ function SpawnManager:occupiedBy(x, y, me)
   return nil
 end
 
+-- one scratch set per kind, refilled for each path search (a search never runs inside
+-- another, and nobody moves while it runs)
+local function clearSet(t)
+  for k in pairs(t) do t[k] = nil end
+  return t
+end
+
+--- The cells occupiedBy would answer for (any `x, y` but `me`'s), as a set keyed by
+--- CellPath.key -- built once before a path search instead of scanning every Pokemon for
+--- every cell it visits. The set is reused: read it during that search only.
+function SpawnManager:occupiedSet(me)
+  local set = clearSet(self._occSet or {})
+  self._occSet = set
+  local key = CellPath.key
+  for _, o in pairs(self.entities) do
+    if o ~= me and o.state ~= Config.STATE.DESPAWNED and not (o.fx and o.fx.under) then
+      if o.cellX then set[key(o.cellX, o.cellY)] = true end
+      if o.moving and o.targetX then set[key(o.targetX, o.targetY)] = true end
+      if o.eco and o.eco.rx then set[key(o.eco.rx, o.eco.ry)] = true end
+    end
+  end
+  return set
+end
+
 -- Is `e` coming or going by air (lib/sky_flyers.lua, mode "swoop") or swimming under the
 -- sea (lib/water_life.lua, mode "swim")? Either way it is not on its tile yet / any more.
 local function travelling(e)
@@ -771,7 +795,10 @@ function SpawnManager:_tickRider(e, ctx)
       v.burrow, bt = nil, nil
       if e.renderer and e.renderer.act and e.renderer.act.ecoBurrow then e.renderer.act = nil end
     elseif e.renderer then
-      e.renderer.act = { sink = math.min(1, EcoBurrow.sinkAt(b.s, bt)), ecoBurrow = true }
+      local a = e.renderer.act -- (refilled while it lasts: no table a tick)
+      if not (a and a.ecoBurrow) then a = { ecoBurrow = true } end
+      a.sink = math.min(1, EcoBurrow.sinkAt(b.s, bt))
+      e.renderer.act = a
     end
     if bt and bt < b.s.sinkTicks then
       e.cellX, e.cellY = l.cellX, l.cellY -- (still going down where it stood)
@@ -1291,6 +1318,7 @@ function SpawnManager:_reactContext()
     return self.sky ~= nil and self.sky:canFly(e)
   end
   ctx.occupied = ctx.occupied or function(x, y, me) return self:occupiedBy(x, y, me) ~= nil end
+  ctx.occupiedSet = ctx.occupiedSet or function(me) return self:occupiedSet(me) end
   ctx.takeoff = ctx.takeoff or function(e) self:despawn(e.id, { animate = true, fly = true }) end
   ctx.fleeVanish = ctx.fleeVanish or function(e) self:fleeVanish(e) end
   ctx.startled = ctx.startled or function(e) return self:scatterStartled(e) > 0 end
@@ -1365,7 +1393,12 @@ function SpawnManager:_tickParting(e, p)
   local k = ra.t / cfg.partTicks
   local d = LUNGE[e.facing] or LUNGE.down
   local reach = math.sin(math.pi * math.min(1, k)) * cfg.lungePx
-  if e.renderer then e.renderer.act = { dx = d[1] * reach, dy = d[2] * reach, runLunge = true } end
+  if e.renderer then
+    local a = e.renderer.act -- (refilled while it lasts: no table a tick)
+    if not (a and a.runLunge) then a = { runLunge = true } end
+    a.dx, a.dy = d[1] * reach, d[2] * reach
+    e.renderer.act = a
+  end
   if k < 1 then return false end
   if e.renderer and e.renderer.act and e.renderer.act.runLunge then e.renderer.act = nil end
   ra.phase = "run"
@@ -1411,6 +1444,23 @@ function SpawnManager:calmReactions()
     if e.react then WildReactions.finish(e, self.ticks, 0) end
     Eco.abort(e, self) -- and nobody carries on with its ecology (lib/eco.lua)
   end
+end
+
+--- Safe Towns switched on while in a town: a charge at the player already under way stops
+--- there (it was started before the option, which only refuses NEW ones); fleeing goes on,
+--- and a hunt of another Pokemon is not about the player.
+function SpawnManager:calmChases()
+  if not self:_safeTown() then return 0 end
+  local n = 0
+  for _, e in pairs(self.entities) do
+    local r = e.react
+    if r and not r.target and (r.mode == "turn" or r.mode == "chase" or r.next == "chase") then
+      WildReactions.finish(e, self.ticks, nil)
+      e.charging = nil
+      n = n + 1
+    end
+  end
+  return n
 end
 
 local EMPTY = {} -- (read only: an empty list to loop over)
@@ -1800,6 +1850,24 @@ function SpawnManager:entityAt(tx, ty)
     end
   end
   return nil
+end
+
+--- The cells entityAt would answer for, as a set keyed by CellPath.key (the Battler's
+--- target search: built once per search). Reused: read it during that search only.
+function SpawnManager:blockingSet()
+  local set = clearSet(self._blockSet or {})
+  self._blockSet = set
+  local key = CellPath.key
+  for _, id in ipairs(self.order) do
+    local e = self.entities[id]
+    -- (entityAt's own test)
+    if e and e.state == Config.STATE.AVAILABLE and e.cellX
+      and not travelling(e) and not (e.fx and e.fx.under) and not e.defeated and not e.runAway
+      and not e.rider and Eco.touchable(e) then
+      set[key(e.cellX, e.cellY)] = true
+    end
+  end
+  return set
 end
 
 --- engine_patch's `blocks` hook: true when something we spawned occupies

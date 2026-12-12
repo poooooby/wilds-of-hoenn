@@ -523,6 +523,37 @@ do
   check(e == nil, "...which the old land-only search never could (the inconsistency)")
 end
 
+-- ------- occupiedSet: the wild Pokemon's cells read once per search, from the set
+do
+  reset()
+  local CP = V.require("cell_path")
+  local w = wildEntity(1, 12, 12)
+  local calls, perCell = 0, 0
+  local b = newBattler({
+    occupied = function() perCell = perCell + 1 return false end,
+    occupiedSet = function()
+      calls = calls + 1
+      local set = {}
+      for _, e in ipairs(entities) do set[CP.key(e.cellX, e.cellY)] = true end
+      return set
+    end,
+  })
+  local e = b:_findTarget(env(newMon()))
+  check(e == w, "with the set it still finds its target")
+  eq(calls, 1, "the set is built once for the search")
+  eq(perCell, 0, "...and occupied is never asked per cell")
+  -- a wall of wild Pokemon the set reports cuts it off
+  b = newBattler({
+    cellFree = function(x, y) return x >= 0 and x <= 40 and y >= 0 and y <= 40 and not (x == 12 and y == 12) end,
+    occupiedSet = function()
+      local set = {}
+      for y = 0, 40 do set[CP.key(11, y)] = true end
+      return set
+    end,
+  })
+  check(b:_findTarget(env(newMon())) == nil, "a cell in the set is never walked through")
+end
+
 -- ------- a wild Pokemon caught mid-step is planned for the cell it lands on
 do
   reset()
@@ -767,13 +798,16 @@ do
   local mon = newMon()
   check(untilMode(b, mon, "win"), "staged: a knockout")
   eq(wild.defeated, true, "the knockout marks the wild Pokemon defeated (0 HP)")
-  -- ...and abandoning now just removes it, no run, no EXP
+  -- ...and abandoning now just removes it (no run) -- its EXP was earned at the knockout
   local ran = {}
   b.deps.runAway = function(e) ran[#ran + 1] = e return true end
   b:abandon()
   eq(#defeated, 1, "job taken away while it sinks: it is simply gone")
   eq(#ran, 0, "...it does not run")
-  eq(mon.exp, nil, "...and no EXP is given")
+  check((mon.exp or 0) > 0, "...but the knockout's EXP is still given (" .. tostring(mon.exp) .. ")")
+  local before = mon.exp
+  b:abandon()
+  eq(mon.exp, before, "...once only")
   eq(b.mode, "idle", "...the Battler resets")
 
   -- mid-fight: the wild Pokemon runs off (deps.runAway), nothing is defeated or earned
@@ -866,6 +900,93 @@ do
   if b.finisher then eq(b.finisher.level, 42, "the knockout burst takes the Battler's level") end
   eq(b:_levelOf(true), 42, "the Battler's level")
   check(b:_levelOf(false) == nil or b:_levelOf(false) == 8, "the wild Pokemon's level (8 here)")
+end
+
+-- ------- the exhausted Battler, step by step: retreat -> cry -> rest (away) -> emerge -> idle
+do
+  reset()
+  local cfg = Config.OW_BATTLE
+  local b = newBattler()
+  local mon = newMon({ hp = 1, maxHp = 60 }) -- worn to 1 HP by the fight it just lost
+  b.checkRest = false
+  b:step(env(mon, { still = false })) -- idle at the follower's tile
+  eq(b.mode, "idle", "staged: starts idle")
+  -- the fight ends exhausted two tiles out from the follower's tile
+  b.wx, b.wy = 160 + 24, 160
+  b.mode = "fight"
+  b.fight = { outcome = function() return "exhausted" end }
+  local s = b:_finishFight(env(mon))
+  eq(b.mode, "retreat", "an exhausted fight ends in a retreat")
+  eq(b.fight, nil, "...the fight dropped")
+  check(s and s.moving, "...it runs")
+  check(not b.away, "...still out on the field")
+  local seq, counts, lastDx, closing, facing = { "retreat" }, { retreat = 1 }, s.dx, true, s.facing
+  local cryTicks, awayInRest, awayOut, nilHome, busyInside = 0, true, true, true, true
+  local hurtTicks = 0
+  for _ = 1, 400 do
+    s = b:step(env(mon))
+    local m = b.mode
+    if seq[#seq] ~= m then seq[#seq + 1] = m end
+    counts[m] = (counts[m] or 0) + 1
+    if m == "retreat" then
+      if not (s.dx < lastDx) then closing = false end
+      lastDx = s.dx
+      facing = s.facing
+    end
+    if m == "rest" then
+      if not (s and s.away and b.away) then awayInRest = false end
+      if b:homeOffset() ~= nil then nilHome = false end
+      if not b:isBusy() then busyInside = false end
+      hurtTicks = hurtTicks + 1
+      if hurtTicks == 100 then
+        mon.hp = mon.maxHp -- healed (a Pokemon Center, a Potion)
+      end
+    end
+    if m == "emerge" and s and s.away then awayOut = false end
+    if m == "idle" and #seq > 1 then break end
+  end
+  eq(table.concat(seq, ">"), "retreat>cry>rest>emerge>idle", "the whole sequence, in order")
+  check(closing, "retreating, it closes in on its tile every tick")
+  eq(facing, "left", "...facing the way it runs")
+  eq(#cries, 1, "it cries once")
+  eq(cries[1], 252, "...its own cry")
+  eq(counts.cry, cfg.cryPause, "...holding cryPause (" .. cfg.cryPause .. ") ticks")
+  check(awayInRest, "resting: away on the Battler and in the state it hands the adapter")
+  check(nilHome, "...no run-home offset while inside")
+  check(busyInside, "...busy (no follower menu) while inside")
+  check(counts.rest >= 100 and counts.rest <= 100 + cfg.restCheck,
+    "healed, it comes out at the next restCheck (" .. counts.rest .. " rest ticks)")
+  eq(counts.emerge, cfg.recallTicks, "emerging takes recallTicks (" .. cfg.recallTicks .. ")")
+  check(awayOut, "...no longer away while it grows back out")
+  eq(b.mode, "idle", "back to idle")
+  check(not b.away, "...not away")
+  eq(b.cooldown, cfg.cooldown, "...with the calm cooldown after a fight")
+  eq(b.dx, 0, "...on its own tile (x)")
+  eq(b.dy, 0, "...on its own tile (y)")
+  check(not b:isBusy(), "...not busy")
+end
+
+-- ------- still hurt: rest never ends between restChecks, and never without healing
+do
+  reset()
+  local cfg = Config.OW_BATTLE
+  local b = newBattler()
+  local mon = newMon({ hp = 1, maxHp = 60 })
+  b.mode, b.t, b.away = "cry", 0, false
+  b.cried = true
+  for _ = 1, cfg.cryPause + 1 do b:step(env(mon)) end
+  eq(b.mode, "rest", "after the cry it rests")
+  eq(#cries, 0, "...already cried: no second cry")
+  check(b.away, "...away")
+  for _ = 1, cfg.restCheck * 5 do b:step(env(mon)) end
+  eq(b.mode, "rest", "hurt, it stays in through several restChecks")
+  -- healed just after a check: it waits for the next one
+  while b.t % cfg.restCheck ~= 0 do b:step(env(mon)) end
+  mon.hp = mon.maxHp
+  local waited = 0
+  while b.mode == "rest" and waited < cfg.restCheck * 2 do b:step(env(mon)) waited = waited + 1 end
+  eq(waited, cfg.restCheck, "healed right after a check, it waits one whole restCheck")
+  eq(b.mode, "emerge", "...then grows back out")
 end
 
 if failures > 0 then

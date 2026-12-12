@@ -85,7 +85,7 @@ function FollowerActions:_planPlay()
   self.play.total = c.throwTicks + run + spin + run
 end
 
-local function lerp(a, b, u) return a + (b - a) * u end
+local lerp = V.require("mathx").lerp
 
 function FollowerActions:_stepPlay(t)
   local p, c = self.play, self.cfg.play

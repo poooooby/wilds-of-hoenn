@@ -74,9 +74,12 @@ function SpawnFx.rustleActor(sheet, frames, age, gx, gy, py, elevation, id)
     x = x, y = y,
     i = 91600 + (tonumber(id) or 0),
     draw = function(_, camX, camY)
-      if not (love and love.graphics and love.graphics.draw) then return end
-      love.graphics.setColor(1, 1, 1, 1)
-      love.graphics.draw(sheet.image, q, x - camX, y - camY)
+      local g = love and love.graphics
+      if not (g and g.draw) then return end
+      local r, gg, b, a = g.getColor()
+      g.setColor(1, 1, 1, 1)
+      g.draw(sheet.image, q, x - camX, y - camY)
+      g.setColor(r, gg, b, a)
     end,
   }
 end

@@ -360,7 +360,12 @@ function EcoHunt.collectActors(state, actors)
   local a = state and state.active
   local sk = a and a.sk
   if not sk or sk.over then return end
-  for _, e in ipairs({ sk.pred, sk.prey }) do
+  local pair = sk.pair -- (the two fighters, listed once for the skirmish)
+  if not (pair and pair[1] == sk.pred and pair[2] == sk.prey) then
+    pair = { sk.pred, sk.prey }
+    sk.pair = pair
+  end
+  for _, e in ipairs(pair) do
     local r = e.renderer
     local lift = r and ((r.headLift and r:headLift()) or 20) or 20
     lift = math.max(10, math.min(96, lift)) + 2

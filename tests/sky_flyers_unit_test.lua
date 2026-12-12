@@ -573,6 +573,209 @@ do
   eq(sky:passerOver(), nil, "a percher is not flying over")
 end
 
+-- ------- a sea bird that stays: handed over (onSurface) once up from its dive, its take-off next
+do
+  local savedSlots, savedStay = tables.ROUTE_104.water.slots, Config.FLYERS.dive.stayChance
+  tables.ROUTE_104.water.slots = { { species = 11, minLevel = 10, maxLevel = 12 } }
+  local sky = SkyFlyers.new(mod)
+  sky:onMapEntered("ROUTE_104")
+  sky:collectActors({}, 0, 0)
+  player.x, player.y = 0, 19
+  local function newDiver(chance)
+    Config.FLYERS.dive.stayChance = chance
+    sky.birds = {}
+    for _ = 1, 50 do if sky:_spawnDiver() then break end end
+    sky.timers.passer, sky.timers.perch, sky.timers.dive = 99999, 99999, 99999
+    return sky.birds[1]
+  end
+  local calls, seen, answer = 0, nil, true
+  sky.onSurface = function(b)
+    calls = calls + 1
+    local ph = FlightPath.current(b.plan)
+    seen = { b = b, lazy = ph and ph.lazy, type = ph and ph.type, t = b.plan.t }
+    return answer
+  end
+  local d = newDiver(100)
+  check(d and d.stays == true and d.cellX >= 21, "stayChance 100: a diver with table levels may stay")
+  local splashed = ripples
+  for _ = 1, 3000 do sky:tick() if calls > 0 then break end end
+  eq(calls, 1, "onSurface: handed over once it is up from its dive")
+  check(seen and seen.b == d and seen.lazy and seen.type == "fly" and seen.t == 0,
+    "...just as its (lazy) take-off is next")
+  check(ripples - splashed >= 2, "...after the splash going in and the one coming up")
+  eq(#sky.birds, 0, "...it stays (a real wild Pokemon now): the ambient bird is gone")
+  -- the field cannot take it: it takes off as usual, asked only once
+  answer = false
+  calls = 0
+  local d2 = newDiver(100)
+  local lifted = false
+  for _ = 1, 3000 do
+    sky:tick()
+    local still = false
+    for _, b in ipairs(sky.birds) do if b == d2 then still = true end end
+    if calls > 0 and still and (d2.h or 0) > 0.05 then lifted = true end
+    if not still then break end
+  end
+  eq(calls, 1, "refused: asked only once")
+  check(lifted and d2.stays == nil, "...and it flies off again")
+  -- one that does not stay is never handed over
+  answer = true
+  calls = 0
+  local d3 = newDiver(0)
+  check(d3 and not d3.stays, "stayChance 0: it never stays")
+  for _ = 1, 3000 do sky:tick() if #sky.birds == 0 then break end end
+  eq(calls, 0, "...never handed over")
+  -- nor one whose species has no table levels
+  tables.ROUTE_104.water.slots = { { species = 11 } }
+  sky:onMapEntered("ROUTE_104")
+  sky:collectActors({}, 0, 0)
+  local d4 = newDiver(100)
+  check(d4 and not d4.stays, "no table levels: it never stays (nothing to meet)")
+  sky.onSurface = nil
+  sky:onMapExited()
+  tables.ROUTE_104.water.slots, Config.FLYERS.dive.stayChance = savedSlots, savedStay
+end
+
+-- ------- a high passer is handed over (onLand) at `landAt` of its ticks, only on screen
+do
+  local saved = tables.ROUTE_104.land.slots
+  tables.ROUTE_104.land.slots = { { species = 10, minLevel = 4, maxLevel = 6 } }
+  local sky = SkyFlyers.new(mod)
+  sky:onMapEntered("ROUTE_104")
+  sky:collectActors({}, 160, 320)
+  local function newLander()
+    for _ = 1, 400 do
+      sky.birds = {}
+      sky:_spawnPasser()
+      if sky.birds[1] and sky.birds[1].lander then break end
+    end
+    sky.timers.passer, sky.timers.perch, sky.timers.dive = 99999, 99999, 99999
+    return sky.birds[1]
+  end
+  local calls, at = 0, nil
+  sky.onLand = function(b) calls = calls + 1 at = b.age return true end
+  -- on screen all along (collectActors not run: onScreen held): handed over exactly at landAt
+  local b = newLander()
+  check(b and b.lander and b.landAt > 0 and b.landAt == math.floor(b.plan.phases[1].n * Config.FLYERS.passer.landAt),
+    "a lander comes down `landAt` of its way across")
+  b.onScreen = true
+  for _ = 1, b.landAt - 1 do sky:tick() end
+  eq(calls, 0, "...not before landAt")
+  sky:tick()
+  eq(calls, 1, "...handed over at landAt")
+  eq(at, b.landAt, "...exactly then")
+  -- off screen past landAt: it waits until it shows
+  calls = 0
+  local b2 = newLander()
+  b2.onScreen = false
+  for _ = 1, b2.landAt + 5 do sky:tick() end
+  eq(calls, 0, "off screen: not handed over, even past landAt")
+  check(b2.lander, "...still meaning to come down")
+  b2.onScreen = true
+  sky:tick()
+  eq(calls, 1, "...handed over once it is on screen")
+  eq(at, b2.landAt + 6, "...then, not earlier")
+  -- a passer that is not a lander is never handed over
+  calls = 0
+  local b3 = newLander()
+  b3.lander = nil
+  b3.onScreen = true
+  for _ = 1, b3.plan.phases[1].n do sky:tick() end
+  eq(calls, 0, "a passer not coming down: never handed over")
+  sky.onLand = nil
+  sky:onMapExited()
+  tables.ROUTE_104.land.slots = saved
+end
+
+-- ------- a perched bird is asked (onAttack) only once the player comes close, and only once
+do
+  local sky = SkyFlyers.new(mod)
+  mapType, neighbours = 1, { "ROUTE_104" }
+  sky:onMapEntered("TOWN")
+  sky:collectActors({}, 0, 0)
+  player.x, player.y = 0, 19
+  local asked = 0
+  sky.onAttack = function() asked = asked + 1 return false end
+  local bird
+  for _ = 1, 60 * 60 do
+    sky:tick()
+    for _, b in ipairs(sky.birds) do if b.kind == "perch" and b.sitting then bird = b end end
+    if bird then break end
+  end
+  check(bird ~= nil, "a bird perched (for onAttack)")
+  if bird then
+    sky.timers.passer, sky.timers.perch, sky.timers.dive = 99999, 99999, 99999
+    for _ = 1, 60 do sky:tick() end
+    eq(asked, 0, "the player far off: it is never asked")
+    check(not bird.attackTried and bird.sitting, "...and sits on")
+    player.x, player.y = bird.perch.x, bird.perch.y + 1
+    sky:tick()
+    eq(asked, 1, "the player close: asked")
+    check(bird.attackTried == true, "...noted (attackTried)")
+    for _ = 1, 30 do sky:tick() end
+    eq(asked, 1, "...and never asked again")
+  end
+  sky.onAttack = nil
+  sky:onMapExited()
+  player.x, player.y = 0, 19
+  mapType, neighbours = 3, {}
+end
+
+-- ------- the plans handed to a real wild Pokemon: a pounce off a perch, a landing from the sky
+do
+  local sky = SkyFlyers.new(mod)
+  sky:onMapEntered("ROUTE_104")
+  local RF = V.require("renderer_factory")
+  local e = { id = 90, cellX = 10, cellY = 5, dex = 276, isFlyer = true,
+              renderer = RF.new(mod, 276, false, "pokemmo", "land") }
+  local spot = { x = 12, y = 3, lift = 6 }
+  local fx = sky:planPounce(e, spot)
+  check(fx.kind == "land" and fx.mode == "swoop" and fx.view ~= nil and #fx.plan.phases == 1,
+    "planPounce: one swoop that lands (kind land, a view to draw)")
+  local ph = fx.plan.phases[1]
+  check(ph.type == "fly" and ph.from.x == 192 and ph.from.y == 48 and ph.from.lift == 6 and ph.from.h == 0,
+    "...off the perch, from its lift")
+  check(ph.to.x == 160 and ph.to.y == 80 and ph.to.h == 0, "...onto its cell, low all the way")
+  eq(ph.n, Config.FLYERS.perch.pounceTicks + 2 * 4, "...pounceTicks + 4 a tile")
+  eq(math.abs(ph.curve), 6, "...on a small bow")
+  local ticks = 0
+  while not sky:stepFlight(fx) do ticks = ticks + 1 if ticks > 500 then break end end
+  check(ticks <= ph.n + 1, "...over in its ticks (" .. ticks .. ")")
+  check(math.abs(fx.view.x - 160) < 1e-6 and math.abs(fx.view.y - 80) < 1e-6 and fx.view.h == 0,
+    "...down on its cell")
+  SkyFlyers.restore(fx.view)
+
+  -- planLanding: lands on its cell within landTicks, bowed away from the player
+  player.x, player.y = 15, 6
+  local cfg = Config.FLYERS.passer
+  local e2 = { id = 91, cellX = 12, cellY = 10, dex = 276, isFlyer = true,
+               renderer = RF.new(mod, 276, false, "pokemmo", "land") }
+  local away = true
+  for _ = 1, 20 do
+    local f = sky:planLanding(e2, { x = 200, y = 40, h = 1 })
+    local p = f.plan.phases[1]
+    local mine = SkyFlyers._closestTo(p.from, p.to, p.curve, 240, 96)
+    local other = SkyFlyers._closestTo(p.from, p.to, -p.curve, 240, 96)
+    if mine < other then away = false end
+  end
+  check(away, "planLanding: its bow bends away from the player")
+  local lf = sky:planLanding(e2, { x = 200, y = 40, h = 1 })
+  local n = lf.plan.phases[1].n
+  check(n >= cfg.landTicks[1] and n <= cfg.landTicks[2], "...over landTicks (" .. n .. ")")
+  local t2, lowest = 0, 1
+  while not sky:stepFlight(lf) do
+    t2 = t2 + 1
+    lowest = math.min(lowest, lf.view.h or 1)
+    if t2 > 500 then break end
+  end
+  check(t2 <= n + 1, "...over in its ticks")
+  check(math.abs(lf.view.x - 192) < 1e-6 and math.abs(lf.view.y - 160) < 1e-6 and lf.view.h == 0,
+    "...down on its cell, on the ground")
+  SkyFlyers.restore(lf.view)
+  player.x, player.y = 0, 19
+  sky:onMapExited()
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

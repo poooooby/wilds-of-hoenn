@@ -17,14 +17,16 @@
 -- blocked. States are carried along each path, so one-way moves (a ledge, a
 -- dismount) are one-way here too: the result is "reachable FROM the start",
 -- not "connected to".
+local V = ...
+local cellKey = V.require("mathx").cellKey
 local Reachability = {}
 
 local DIRS = { "up", "down", "left", "right" }
 Reachability.DEFAULT_MAX_CELLS = 60000
 
---- The set key of a cell.
+--- The set key of a cell (lib/mathx.lua's, so a negative coordinate never aliases another).
 function Reachability.key(x, y)
-  return y * 65536 + x
+  return cellKey(x, y)
 end
 
 --- True when (x, y) is in a set built by build().

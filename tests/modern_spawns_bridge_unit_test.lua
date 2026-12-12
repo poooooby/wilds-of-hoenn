@@ -155,8 +155,12 @@ legendary = "SNORLAX"
 eq(Bridge.apply("ROUTE_101", "land", enc(261, 2)).species, 1143, "LEGENDARIES roll replaces the slot")
 -- ...but never with the roaming legendary's species while it is still out: it exists once
 fakeEngine.roamerNow = function() return { species = 1143, roamer = true } end
-check(Bridge.apply("ROUTE_101", "land", enc(261, 2)).species ~= 1143,
+local before = #calls
+local hitRoamer = Bridge.apply("ROUTE_101", "land", enc(261, 2))
+check(hitRoamer.species ~= 1143,
   "the roamer's species is not placed by the LEGENDARIES roll while it roams")
+eq(#calls, before, "...and no second Modern Spawns roll (drawFor) for that pick: the engine's slot stands")
+eq(hitRoamer.species, 261, "...the species the engine rolled")
 fakeEngine.roamerNow = function() return { species = 1245, roamer = true } end
 eq(Bridge.apply("ROUTE_101", "land", enc(261, 2)).species, 1143, "another species roaming: no effect")
 fakeEngine.roamerNow = function() return nil end

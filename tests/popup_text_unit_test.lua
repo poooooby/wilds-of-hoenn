@@ -120,19 +120,6 @@ check(#rects > 0, "...over the glow")
 local rd = PopupText.actor("New move ready!", 64, 48, 3, 20, 2, 25)
 eq(rd.style, "bubble", "\"New move ready!\" is a speech bubble like the rest")
 
--- the Game Boy font only draws dark: the classic light plate there, for every label
-E.fontLayout = function() return "gb" end
-fakeLove()
-E.drawn = {}
-a.draw(a, 8, 4)
-love = savedLove
-eq(#rects, 2, "Game Boy: a dark outline and a white plate")
-fakeLove()
-E.drawn = {}
-lv.draw(lv, 8, 4)
-love = savedLove
-eq(#rects, 2, "...a level-up too (no rainbow)")
-E.fontLayout = nil
 E.drawn = {}
 fakeLove()
 a.draw(a, 8, 4)

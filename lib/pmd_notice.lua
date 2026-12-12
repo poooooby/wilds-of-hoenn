@@ -21,19 +21,9 @@
 local V = ...
 local EnginePatch = V.require("engine_patch")
 
-local I18n
-do
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
-local function tr(english)
-  if I18n then return I18n.t(english) end
-  return english
-end
-local function trc(context, english)
-  if I18n then return I18n.tc(context, english) end
-  return english
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr, trc = T.t, T.tc
 
 local Notice = {}
 Notice.__index = Notice

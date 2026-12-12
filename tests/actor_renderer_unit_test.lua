@@ -435,6 +435,35 @@ do
   love = savedLove
 end
 
+-- ------- the sheet cache owns what it loaded: kept across garbage collections, the least
+-- recently used let go past MAX_IMAGES, never a sheet asked for this frame
+do
+  local loads = 0
+  local m = { assets = { image = function() loads = loads + 1 return { getDimensions = function() return 18, 18 * 18 end } end } }
+  local realMax = ActorRenderer.MAX_IMAGES
+  ActorRenderer.forgetImages(function() return true end) -- (the earlier tests' sheets)
+  eq(ActorRenderer.imageCount(), 0, "forgetImages empties the count too")
+  ActorRenderer.MAX_IMAGES = 2
+  ActorRenderer.newFrame()
+  ActorRenderer.loadImage(m, "lru/a.png")
+  ActorRenderer.newFrame()
+  ActorRenderer.loadImage(m, "lru/b.png")
+  collectgarbage("collect")
+  ActorRenderer.newFrame() -- (a later frame than b's, so the two never tie)
+  ActorRenderer.loadImage(m, "lru/a.png")
+  eq(loads, 2, "loaded sheets survive a garbage collection (no reload)")
+  ActorRenderer.newFrame()
+  ActorRenderer.loadImage(m, "lru/c.png") -- one over the cap: b is the least recently used
+  check(ActorRenderer.cachedImage("lru/a.png") ~= nil, "...the one used again is kept")
+  check(ActorRenderer.cachedImage("lru/b.png") == nil, "...the least recently used one is let go")
+  ActorRenderer.loadImage(m, "lru/d.png")
+  ActorRenderer.loadImage(m, "lru/e.png")
+  check(ActorRenderer.cachedImage("lru/c.png") and ActorRenderer.cachedImage("lru/d.png")
+    and ActorRenderer.cachedImage("lru/e.png"), "...but never one asked for this frame")
+  ActorRenderer.forgetImages(function(p) return p:sub(1, 4) == "lru/" end)
+  ActorRenderer.MAX_IMAGES = realMax
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

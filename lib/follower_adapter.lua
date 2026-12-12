@@ -28,12 +28,9 @@ local EaveDuck = V.require("eave_duck")
 local SweatDrop = V.require("sweat_drop")
 local MoodFx = V.require("mood_fx")
 local PopupText = V.require("popup_text")
--- this mod's translations (lib/i18n.lua); English when it cannot be loaded (a bare test)
-local I18n
-if type(V) == "table" and V.require then
-  local okI, mod = pcall(V.require, "i18n")
-  if okI and type(mod) == "table" then I18n = mod end
-end
+-- this mod's translations (lib/tr.lua: English when lib/i18n.lua cannot be loaded)
+local T = V.require("tr")
+local tr = T.t
 -- a module required on first use and kept (the mod loader's require builds garbage on
 -- every call; these are asked for every tick)
 local lazyMods = {}
@@ -46,16 +43,6 @@ local function lazy(name)
   return m
 end
 
-local function tr(english, ...)
-  if I18n then return I18n.t(english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
-local function trc(context, english, ...)
-  if I18n then return I18n.tc(context, english, ...) end
-  if select("#", ...) > 0 then return string.format(english, ...) end
-  return english
-end
 local ShinySparkle = V.require("shiny_sparkle")
 local SignatureFx = V.require("signature_fx")
 local PartnerFx = V.require("partner_fx")
@@ -243,6 +230,11 @@ function FollowerAdapter:_tickBehavior(npc)
     if hx and hy then self.homeRun = { x = hx, y = hy } end
   end
   local b = self.behaviors and self.behaviors[self.role]
+  -- called into its ball (a bike, a cutscene, the nurse, Fly, the Follower option off) while
+  -- it has a wild Pokemon engaged: the skirmish is called off as for a job change
+  -- (OverworldBattle:abandon). Left as it was, the wild one stood frozen mid-lunge with both
+  -- health bars over it until the partner came back out.
+  if self.surfRecall and b and b.target ~= nil and b.abandon then pcall(b.abandon, b) end
   local state
   if self.homeRun then
     -- running back to its place first; the new job starts once it is there

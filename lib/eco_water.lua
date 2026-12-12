@@ -89,9 +89,15 @@ function EcoWater.collectFx(e, actors)
   for _, f in ipairs(list) do
     local d
     if f.parts then
-      actors[#actors + 1] = { kind = "ow_water_droplets", elevation = 3, sortY = f.sortY, x = f.x, y = f.y,
-        i = 96000 + (e.id or 0), parts = f.parts, age = f.age, seed = f.seed, color = f.color or WHITE,
-        draw = drawParts }
+      -- (its actor kept on it, refilled each frame)
+      local a = f._actor
+      if not a then
+        a = { kind = "ow_water_droplets", elevation = 3, draw = drawParts }
+        f._actor = a
+      end
+      a.sortY, a.x, a.y, a.i = f.sortY, f.x, f.y, 96000 + (e.id or 0)
+      a.parts, a.age, a.seed, a.color = f.parts, f.age, f.seed, f.color or WHITE
+      actors[#actors + 1] = a
     elseif f.kind == "splash" then
       d = WaterLife.splash(f.age, f.seed)
     else
@@ -164,7 +170,10 @@ Eco.register("leap", {
     local sink = 0
     if p < 0.15 then sink = 1 - p / 0.15 elseif p > 0.85 then sink = (p - 0.85) / 0.15 end
     if r then
-      r.act = { dy = -math.sin(math.pi * p) * height, sink = math.min(0.95, sink), ecoLeap = true }
+      local a = r.act -- (refilled while the leap lasts: no table a tick)
+      if not (a and a.ecoLeap) then a = { ecoLeap = true } end
+      a.dy, a.sink = -math.sin(math.pi * p) * height, math.min(0.95, sink)
+      r.act = a
       if r.isPmd and r.advanceAs then r:advanceAs("hop", 1, "idle") end
     end
     if s.t >= s.n then

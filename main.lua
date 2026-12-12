@@ -111,7 +111,7 @@ return function(mod)
   -- index, so this is a normal, silent false everywhere except a release
   -- ZIP built with the atlas (scripts/build-mod.py's default mode).
   local atlasOk, atlasReason = SpriteAtlas.install(mod)
-  SpriteAtlas.configure({ maxShards = Config.ATLAS_MAX_SHARDS })
+  SpriteAtlas.configure({ maxShards = Config.ATLAS_MAX_SHARDS, maxImages = Config.ATLAS_MAX_IMAGES })
   mod.log:info("[wilds_of_hoenn] sprite atlas: %s", atlasOk and "installed" or tostring(atlasReason))
   -- The big JSON indexes are decoded now, while the game boots, not in the middle of
   -- play: the PMD index (1.1 MB) used to be read on the first map's first spawn
@@ -236,7 +236,9 @@ return function(mod)
         if Config.spriteStyle(mod) ~= "pmd" then return nil end
         return PmdRip.problem()
       end,
-      identity = function() return PmdRip.identity(mod) end,
+      -- (the one worked out when the rebuild last looked at the import: no ROM reads; the
+      -- notice asks every couple of seconds)
+      identity = function() return PmdRip.lastIdentity() or PmdRip.identity(mod) end,
       free = function()
         return EnginePatch.gameFree() and not EnginePatch.uiBusy() and not EnginePatch.isMessageOpen()
       end,
@@ -352,6 +354,7 @@ return function(mod)
     cellFree = EnginePatch.cellFree,
     swimFree = EnginePatch.waterFree,
     occupied = function(x, y) return spawnManager:blocksCell(x, y) end,
+    occupiedSet = function() return spawnManager:blockingSet() end,
     defeat = function(id) spawnManager:despawn(id) end,
     -- its fight called off mid-way (a job change): the wild Pokemon runs off and disappears
     runAway = function(e) return spawnManager:runAway(e) end,
@@ -462,6 +465,7 @@ return function(mod)
       return true
     end,
     followerTick = function(game)
+      EnginePatch.retryUnlocks() -- (a lock of ours the engine would not let go of yet)
       HdField.beginFrame()
       ActorRenderer.newFrame() -- (a fresh sprite-loading window: one shard decode)
       PmdRip.tick()
@@ -515,6 +519,10 @@ return function(mod)
       pcall(function() followerAdapter:resetBehaviors() end)
       pcall(function() followerAdapter:resetDisplay() end)
       pcall(function() flyMount:reset() end)
+      -- a battle restored away never calls its `done`: its hold, its pending state and the
+      -- wild double's / herd battle's wraps go with the old save
+      pcall(function() battleTrigger:reset() end)
+      pcall(function() roleHotkey:reset() end)
     end)
   end
 
@@ -530,6 +538,7 @@ return function(mod)
   -- (Config.SWEET_SCENT.evasion, -1 = 75%), as the in-battle move would leave it
   mod.events:on("battle.started", function(_ev)
     pcall(function()
+      battleTrigger:onBattleStarted() -- (it really opened: lib/battle_trigger.lua _onBattleEnded)
       if battleTrigger.pendingLured then
         battleTrigger.pendingLured = false
         EnginePatch.setFoeStage("evasion", Config.SWEET_SCENT.evasion)
@@ -642,6 +651,9 @@ return function(mod)
       pcall(function() localScenes:onOptionChanged(current and current.mapId) end)
     elseif ev.key == "wild_reacts" then
       if ev.value == false then pcall(function() spawnManager:calmReactions() end) end
+    elseif ev.key == "safe_towns" then
+      -- (on in a town: a charge at the player already under way is called off too)
+      if ev.value ~= false then pcall(function() spawnManager:calmChases() end) end
     elseif ev.key == "species_sizes" then
       HdField.setSpeciesSizes(ev.value)
     elseif ev.key == "pmd_reextract" then

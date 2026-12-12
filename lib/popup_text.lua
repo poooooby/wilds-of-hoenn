@@ -11,8 +11,6 @@
 --   level   "Lv.12!": no plate -- rainbow letters, each rising and falling in a wave, the
 --           colours shifting along the word and over time, over a soft glow that grows in
 --           and out.
--- The Game Boy games keep the classic light plate (outline + white fill) for every label: no
--- animation.
 --
 -- Plates and letters are painted ONCE into tiny offscreen canvases (1 canvas pixel = 1
 -- game pixel) drawn like any sprite, so they land exactly the same at every window size,
@@ -52,12 +50,6 @@ function PopupText.styleFor(text)
   end
   return "bubble"
 end
-
--- The Game Boy font draws dark only: the classic light plate there.
-local function classic()
-  return EnginePatch.fontLayout ~= nil and EnginePatch.fontLayout() == "gb"
-end
-PopupText._classic = classic
 
 -- The small face draws its glyphs lower in a 16px cell than the pen position says,
 -- so the pen has to sit this much above where the text should appear. Ruby /
@@ -165,10 +157,6 @@ end
 -- canvas's top-left (tx, ty) and where the canvas sits from the label's anchor point (the
 -- bottom centre: the tail's tip / the plate's bottom): ax (half its width), ay (its height).
 local function geometry(width, style)
-  if classic() then
-    local cw = width + PAD * 2 + 2
-    return { cw = cw, ch = PLATE_H + 2, tx = 1 + PAD, ty = 2, ax = math.floor(cw / 2), ay = PLATE_H + 2 }
-  end
   local cw = width + PAD * 2 + 2
   local ch = PLATE_H + 2 + (style == "bubble" and TAIL_H or 0)
   return { cw = cw, ch = ch, tx = 1 + PAD, ty = 2, ax = math.floor(cw / 2), ay = ch }
@@ -189,31 +177,24 @@ end
 local function paintPlate(x, y, geo, style, words, widths)
   local g = love.graphics
   local w, h = geo.cw, PLATE_H + 2
-  if classic() then
-    g.setColor(0, 0, 0, 1)
-    g.rectangle("fill", x, y, w, h)
-    g.setColor(1, 1, 1, 1)
-    g.rectangle("fill", x + 1, y + 1, w - 2, h - 2)
-  else
-    local c = BUBBLE
-    g.setColor(c.line[1], c.line[2], c.line[3], 1)
-    roundRect(g, x, y, w, h, OUTER)
+  local c = BUBBLE
+  g.setColor(c.line[1], c.line[2], c.line[3], 1)
+  roundRect(g, x, y, w, h, OUTER)
+  g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
+  roundRect(g, x + 1, y + 1, w - 2, h - 2, INNER)
+  if style == "bubble" then
+    -- the tail: an opening in the bottom edge, then 5 / 3 / 1 px down to its tip
+    local mid = x + math.floor(w / 2)
     g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
-    roundRect(g, x + 1, y + 1, w - 2, h - 2, INNER)
-    if style == "bubble" then
-      -- the tail: an opening in the bottom edge, then 5 / 3 / 1 px down to its tip
-      local mid = x + math.floor(w / 2)
-      g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
-      g.rectangle("fill", mid - 1, y + h - 1, 3, 1)
-      g.rectangle("fill", mid - 1, y + h, 3, 1)
-      g.rectangle("fill", mid, y + h + 1, 1, 1)
-      g.setColor(c.line[1], c.line[2], c.line[3], 1)
-      g.rectangle("fill", mid - 2, y + h, 1, 1)
-      g.rectangle("fill", mid + 2, y + h, 1, 1)
-      g.rectangle("fill", mid - 1, y + h + 1, 1, 1)
-      g.rectangle("fill", mid + 1, y + h + 1, 1, 1)
-      g.rectangle("fill", mid, y + h + 2, 1, 1)
-    end
+    g.rectangle("fill", mid - 1, y + h - 1, 3, 1)
+    g.rectangle("fill", mid - 1, y + h, 3, 1)
+    g.rectangle("fill", mid, y + h + 1, 1, 1)
+    g.setColor(c.line[1], c.line[2], c.line[3], 1)
+    g.rectangle("fill", mid - 2, y + h, 1, 1)
+    g.rectangle("fill", mid + 2, y + h, 1, 1)
+    g.rectangle("fill", mid - 1, y + h + 1, 1, 1)
+    g.rectangle("fill", mid + 1, y + h + 1, 1, 1)
+    g.rectangle("fill", mid, y + h + 2, 1, 1)
   end
   local penX = x + geo.tx
   for i, word in ipairs(words) do
@@ -272,7 +253,7 @@ local function cached_(key, make)
 end
 
 local function plateFor(text, style, geo, words, widths)
-  return cached_((classic() and "gb:" or style .. ":") .. text, function()
+  return cached_(style .. ":" .. text, function()
     return bakeCanvas(geo.cw, geo.ch, function() paintPlate(0, 0, geo, style, words, widths) end)
   end)
 end
@@ -405,14 +386,14 @@ function PopupText.actor(text, ox, oy, elevation, lift, id, age)
       if not (love and love.graphics and love.graphics.rectangle) then return end
       local g = love.graphics
       local sx, sy = math.floor(gx - camX), math.floor(gy - camY - lift)
-      if tostring(text):find("\n", 1, true) and not classic() then
+      if tostring(text):find("\n", 1, true) then
         drawMulti(PopupText.lines(text), sx, sy)
         return
       end
       local words = PopupText.words(text)
       local widths, width, measured = measure(words)
       if measured <= 0 then return end -- no engine font: draw nothing
-      if style == "level" and not classic() then
+      if style == "level" then
         drawLevel(text, sx, sy, age)
         return
       end

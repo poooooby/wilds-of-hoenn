@@ -14,7 +14,8 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local Reachability = assert(loadfile("lib/reachability.lua"))(nil)
+local BARE_V = {} BARE_V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(BARE_V) end
+local Reachability = assert(loadfile("lib/reachability.lua"))(BARE_V)
 
 -- A tiny map from rows of characters:
 --   '.' floor   '#' wall   '~' water   'v' ledge (hop down over it, lands 2 below)
@@ -59,7 +60,11 @@ local function reach(rows, sx, sy, canSurf, state)
 end
 
 -- ------- key / has
-eq(Reachability.key(3, 2), 2 * 65536 + 3, "key packs x and y")
+eq(Reachability.key(3, 2), BARE_V.require("mathx").cellKey(3, 2), "key is the shared cell key")
+do
+  local ux, uy = BARE_V.require("mathx").cellUnkey(Reachability.key(-3, -2))
+  eq(ux, -3, "a negative cell round-trips (x)") eq(uy, -2, "...(y)")
+end
 check(Reachability.has({ [Reachability.key(3, 2)] = true }, 3, 2), "has finds a member")
 check(not Reachability.has({}, 3, 2), "has misses a non-member")
 check(not Reachability.has(nil, 3, 2), "has on a nil set is false (no restriction is the caller's call)")

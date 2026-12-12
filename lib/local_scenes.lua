@@ -31,8 +31,23 @@ local FlightPath = V.require("flight_path")
 local PerchSpots = V.require("perch_spots")
 local RecallMath = V.require("recall_math")
 local WildEmote = V.require("wild_emote")
+-- (loaded by renderer_factory already; a require in a per-frame builder makes garbage a call)
+local PmdRenderer = V.require("pmd_renderer")
 
 local LocalScenes = {}
+
+-- a scene's sprite offsets (`c.act`, handed to its renderer while it is drawn), refilled in
+-- place every tick: one table a scene, not one a tick
+local function sceneAct(c, dx, dy, scale, reveal)
+  local a = c._act
+  if not a then
+    a = {}
+    c._act = a
+  end
+  a.dx, a.dy, a.scale, a.reveal = dx, dy, scale, reveal
+  c.act = a
+  return a
+end
 LocalScenes.__index = LocalScenes
 
 -- the scenes of each place, by map id without its game prefix (EM_ / RU_ / SA_ / FR_ / LG_)
@@ -242,7 +257,7 @@ function LocalScenes:_tickGhost(c)
   if not s then return false end
   c.x, c.y, c.facing = s.x, s.y, s.facing
   c.alpha = cfg.alpha * LocalScenes.fade(c.t, c.n, cfg.fade)
-  c.act = { dy = math.floor(math.sin(c.t / 24) * 2 - 2) } -- a slow bob
+  sceneAct(c, nil, math.floor(math.sin(c.t / 24) * 2 - 2)) -- a slow bob
   self:_animate(c, s.flapping == true)
   return c.t < c.n
 end
@@ -374,7 +389,8 @@ end
 function LocalScenes:_tickHang(c)
   local cfg = Config.LOCAL_SCENES.hang[c.kind]
   local dy, dx, alpha = LocalScenes.hangState(c, cfg, c.t)
-  c.act, c.alpha = { dx = dx, dy = dy, scale = cfg.scale }, alpha
+  sceneAct(c, dx, dy, cfg.scale)
+  c.alpha = alpha
   local r = c.renderer
   local hanging = c.t >= c.down and c.t < c.down + c.stay
   if r.isPmd then
@@ -433,7 +449,7 @@ end
 function LocalScenes:_tickSleeper(c)
   local cfg = Config.LOCAL_SCENES.sleeper
   c.alpha = LocalScenes.fade(c.t, c.n, cfg.fade)
-  c.act = { dy = -c.spot.lift, scale = cfg.scale }
+  sceneAct(c, nil, -c.spot.lift, cfg.scale)
   local r = c.renderer
   if r.isPmd then r:advanceAs("sleep", 1, "idle") else c.pose = ActorRenderer.POSE_STAND end
   return c.t < c.n
@@ -486,7 +502,7 @@ function LocalScenes:_tickDancer(c)
   if not s then return false end
   c.x, c.y, c.facing = s.x, s.y, s.facing
   local r = c.renderer
-  c.act = { dy = -((s.lift or 0) + (s.hop or 0)) }
+  sceneAct(c, nil, -((s.lift or 0) + (s.hop or 0)))
   if s.sitting then
     if r.isPmd then
       r:advanceAs("dance", 1, "idle")
@@ -586,7 +602,7 @@ function LocalScenes:_tickTropius(c)
   local r = c.renderer
   local south = r.isPmd and (c.facing or "down") == "down"
   local reveal = LocalScenes.tropiusReveal(s.sink, south and cfg.southHalf or cfg.half)
-  c.act = { dy = -lift, reveal = reveal, scale = cfg.scale }
+  sceneAct(c, nil, -lift, cfg.scale, reveal)
   c.hidden = reveal <= 0.01
   local stirring = s.flapping == true or ((s.sink or 0) > 0 and (s.sink or 0) < 1)
   if r.isPmd then
@@ -628,7 +644,6 @@ local function leavesActor(c)
   -- (lib/pmd_renderer.lua groundOf, where the cut part is drawn), else the tile's bottom
   local groundY = 16
   if r.isPmd then
-    local PmdRenderer = V.require("pmd_renderer")
     groundY = PmdRenderer.groundOf(r.info and r.info[r.anim or "walk"], PmdRenderer.scaleOf(r.info))
   end
   local cx = c.x + 8
