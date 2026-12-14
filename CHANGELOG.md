@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.4 (2026-12-13)
+
+### Fixed
+
+- The official Mystery Dungeon art could finish building (100 %) and still not show up: wild
+  Pokémon stayed in the HGSS / PokeMMO style and, before 2.2.3, your partner could turn
+  invisible. It happened when the game keeps its data in a folder of your choice (Android's
+  Storage Folder setting, for example): the art was built into a different folder than the one
+  the game reads. The mod now checks for this and puts the art in the right place. An install
+  already affected repairs itself at the next start.
+
 ## 2.2.3 (2026-12-11)
 
 ### Fixed

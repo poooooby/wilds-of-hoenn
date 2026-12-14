@@ -49,6 +49,13 @@ PmdRip.WATCH_HASH_EVERY = 6   -- ...each look compares the import's size; every 
 PmdRip.REFUSED_RETRIES = 5    -- a rebuild the engine never let start: tried again by the watch
 -- (tick() runs from render.hud AND the field tick: twice a frame in the field, ~10 s / ~5 s)
 PmdRip.RECENT = 3             -- decoded sheets kept for the art measurements after the image
+-- CARRY. A job thread can have ANOTHER cache folder than the game: the engine works the folder
+-- out per thread, and its worker cannot tell it runs on Android (no love.system there), so with
+-- the launcher's Storage Folder set the jobs wrote ~5800 files where the game never looks --
+-- the bar reached 100 % and there was no art. Each part's progress count is therefore read back
+-- when its job ends; not there -> from then on the jobs hand their files back and this side
+-- writes them, STORE_BUDGET seconds a tick.
+PmdRip.STORE_BUDGET = 0.004
 PmdRip.PROGRESS_EVERY = 10    -- calls of PmdRip.progress between reads of the jobs' progress files
 PmdRip.NO_IMPORT = "no Explorers of Sky import"
 -- what is wrong with an import (PmdRip.problem; lib/pmd_notice.lua tells the player)
@@ -317,6 +324,27 @@ end
 
 -- ------------------------------------------------------------------ boot
 
+-- Are the rebuilt files where the game reads them? Looks at one sheet of a few species, first
+-- to last (`set` = the skipped ones, which have no file): false only when none of them is there
+-- (a single lost file is brokenSheet's).
+local function cacheHolds(set)
+  local cache, items = state.mod and state.mod.cache, state.items
+  if not (cache and cache.exists) then return true end
+  local looked = false
+  for _, at in ipairs({ 1, floor(#items / 2) + 1, #items }) do
+    local it = items[at]
+    for _, sheet in ipairs(it and it.sheets or {}) do
+      if not set[it.key .. "/" .. sheet.anim] then
+        local ok, there = pcall(cache.exists, cache, PmdRip.DIR .. "/s/" .. sheet.anim .. "/" .. it.key .. ".bin")
+        if ok and there then return true end
+        looked = looked or ok
+        break
+      end
+    end
+  end
+  return not looked
+end
+
 --- Sets up from the indexes (main.lua, at boot, after they are read). Nothing to do without
 --- recipes (a development bake) or without PMD art. The cache is rebuilt now when `build`
 --- (the PMDCollab style is chosen), else on the first PmdRip.start().
@@ -337,16 +365,21 @@ function PmdRip.init(mod, index, pindex, build)
   if okRead and doneVersion == version and (nowId == nil or doneId == nil or doneId == nowId) then
     local okSkip, text = pcall(cache.read, cache, PmdRip.SKIPPED)
     local skipped = parseSkipped(okSkip and text or "")
-    state.ready = true
-    if #skipped > 0 then
-      local set = skipSet(skipped)
-      gate(true)
-      gate(false, set)
-      dropSkipped(set)
+    local set = skipSet(skipped)
+    if cacheHolds(set) then
+      state.ready = true
+      if #skipped > 0 then
+        gate(true)
+        gate(false, set)
+        dropSkipped(set)
+      end
+      state.skipped = #skipped
+      logf("cache ready (%d species, %d pieces skipped)", #state.items, #skipped)
+      return true
     end
-    state.skipped = #skipped
-    logf("cache ready (%d species, %d pieces skipped)", #state.items, #skipped)
-    return true
+    -- marked complete, but written to a folder the game does not read (CARRY), or removed
+    if cache.delete then pcall(cache.delete, cache, PmdRip.MARKER) end
+    logf("the cache is marked complete but its files are not there: rebuilding")
   end
   gate(true)
   if build ~= false then PmdRip.start() end
@@ -433,10 +466,12 @@ local function progressFile(part) return PmdRip.DIR .. "/progress/" .. part end
 -- (the old per-slot names, removed when the work ends: a cache from before)
 local function legacySlotFile(slot) return PmdRip.DIR .. "/progress" .. slot end
 
--- "<version>\n<import identity>\n<part signature>\n<sheets> <faces> <code> <secure>\n<skipped>..."
+-- "<version>\n<import identity>\n<part signature>\n<sheets> <faces> <code> <secure> seen\n<skipped>..."
+-- ("seen" = its files were found where the game reads them: notes from before 2.2.4 lack it,
+-- and may be about files in another folder, so they are not resumed from)
 function PmdRip._partText(version, identity, sig, r)
   local lines = { version, identity or "", sig,
-    ("%d %d %s %s"):format(r.sheets or 0, r.faces or 0, tostring(r.code or "-"), tostring(r.secure or "-")) }
+    ("%d %d %s %s seen"):format(r.sheets or 0, r.faces or 0, tostring(r.code or "-"), tostring(r.secure or "-")) }
   for _, k in ipairs(r.skipped or {}) do lines[#lines + 1] = k end
   return concat(lines, "\n")
 end
@@ -446,7 +481,7 @@ function PmdRip._parsePart(text, version, identity, sig)
   local lines = {}
   for line in (text .. "\n"):gmatch("([^\n]*)\n") do lines[#lines + 1] = line end
   if lines[1] ~= version or lines[2] ~= (identity or "") or lines[3] ~= sig then return nil end
-  local sheets, faces, code, secure = (lines[4] or ""):match("^(%d+) (%d+) (%S+) (%S+)$")
+  local sheets, faces, code, secure = (lines[4] or ""):match("^(%d+) (%d+) (%S+) (%S+) seen$")
   if not sheets then return nil end
   local r = { sheets = tonumber(sheets), faces = tonumber(faces), skipped = {},
               code = code ~= "-" and code or nil, secure = secure ~= "-" and secure or nil }
@@ -469,7 +504,7 @@ end
 local function stopJobs(s)
   local job = s.mod.job
   for _, r in pairs(s.running or {}) do
-    if job and job.release then pcall(job.release, job, r.handle) end
+    if job and job.release and r.handle then pcall(job.release, job, r.handle) end
   end
   deleteProgress(s)
   s.running = nil
@@ -568,7 +603,8 @@ function PmdRip._launch()
       local file = progressFile(i)
       cacheDelete(s, file) -- (a count left by an earlier run of this part: started afresh)
       local handle, why = job:run(PmdRip.JOB,
-        { import = PmdRip.IMPORT, dir = PmdRip.DIR, items = s.parts[i].items, progress = file, fp = s.fp },
+        { import = PmdRip.IMPORT, dir = PmdRip.DIR, items = s.parts[i].items, progress = file, fp = s.fp,
+          carry = s.carry },
         { assetIO = true, maxSeconds = PmdRip.JOB_SECONDS })
       if not handle then
         -- refused (other mods' jobs fill the engine's slots ...): tried again a little later
@@ -584,7 +620,7 @@ function PmdRip._launch()
       end
       s.refused, s.refusedSince = 0, nil
       table.remove(s.queue, 1)
-      s.running[slot] = { part = i, handle = handle }
+      s.running[slot] = { part = i, handle = handle, carry = s.carry }
     end
   end
 end
@@ -607,6 +643,13 @@ local function finish(s)
   end
   cacheDelete(s, PmdRip.BAD)
   local skipped = t.skipped
+  if not cacheHolds(skipSet(skipped)) then
+    -- (never "ready" with nothing to show for it)
+    for i in ipairs(s.parts) do cacheDelete(s, partFile(i)) end
+    s.running = {}
+    fail(s, "the rebuilt files cannot be read back")
+    return
+  end
   table.sort(skipped)
   pcall(cache.write, cache, PmdRip.SKIPPED, concat(skipped, "\n"))
   pcall(cache.write, cache, PmdRip.MARKER, s.version .. "\n" .. (s.identity or ""))
@@ -649,6 +692,48 @@ local function watch(s)
   end
 end
 
+-- A part's job is done and its files are in the cache: counted and noted.
+local function partDone(s, i, out)
+  addResult(s, out)
+  s.doneWork = s.doneWork + s.parts[i].work
+  local cache = s.mod.cache
+  if cache and cache.write then
+    pcall(cache.write, cache, partFile(i), PmdRip._partText(s.version, s.identity, s.parts[i].sig, out))
+  end
+end
+
+-- A part did not work out: once more after the others, then the attempt is over (true).
+local function partFailed(s, i, why)
+  s.tries[i] = (s.tries[i] or 0) + 1
+  logf("part %d of %d failed (%s)", i, #s.parts, tostring(why))
+  if s.tries[i] >= PmdRip.TRIES then
+    fail(s, "job failed: " .. tostring(why))
+    return true
+  end
+  s.queue[#s.queue + 1] = i
+  return false
+end
+
+local function now()
+  if love and love.timer and love.timer.getTime then return love.timer.getTime() end
+  return os.clock()
+end
+
+-- Writes some of the files a job handed back (r.files, from r.at on) until the time `till`, at
+-- least one. -> "more" | "done" | nil, why
+local function store(s, r, till)
+  local cache = s.mod.cache
+  repeat
+    local f = r.files[r.at]
+    if not f then return "done" end
+    local ok, wrote, err = pcall(cache.write, cache, f[1], f[2])
+    if not (ok and wrote) then return nil, "cache write failed: " .. tostring(ok and err or wrote) end
+    r.files[r.at] = false -- (its bytes let go)
+    r.at = r.at + 1
+  until now() >= till
+  return r.files[r.at] and "more" or "done"
+end
+
 --- Polls the jobs (main.lua, every tick). Each part done is noted in the cache; all done ->
 --- the cache is marked complete, the official art shows up, and `onReady` listeners run.
 function PmdRip.tick()
@@ -667,14 +752,35 @@ function PmdRip.tick()
     return
   end
   local job, cache = s.mod.job, s.mod.cache
-  for slot, r in pairs(s.running) do
-    local ok, res = pcall(job.poll, job, r.handle)
-    local status = ok and res and res.status or "error"
+  local till = now() + PmdRip.STORE_BUDGET
+  local slots = {} -- (a copy: a slot can change hands inside the loop)
+  for slot, r in pairs(s.running) do slots[slot] = r end
+  for slot, r in pairs(slots) do
+    local ok, res, status
+    if r.files then
+      status = "pending"
+      local how, why = store(s, r, till)
+      if how ~= "more" then
+        s.running[slot] = nil
+        if how == "done" then
+          partDone(s, r.part, r.out)
+        elseif partFailed(s, r.part, why) then
+          return
+        end
+      end
+    else
+      ok, res = pcall(job.poll, job, r.handle)
+      status = ok and res and res.status or "error"
+    end
     if status ~= "pending" then
       pcall(job.release, job, r.handle)
       s.running[slot] = nil
+      local seen -- the count the job left in its progress file, as the game reads it
+      if cache and cache.read then
+        local okS, text = pcall(cache.read, cache, progressFile(r.part))
+        seen = okS and tonumber(text) or nil
+      end
       cacheDelete(s, progressFile(r.part)) -- (its count is in doneWork now, or redone: not counted twice)
-      local p = s.parts[r.part]
       if status == "ok" and type(res.result) == "table" then
         local out = res.result
         for _, e in ipairs(out.errors or {}) do logf("note: %s", e) end
@@ -686,20 +792,21 @@ function PmdRip.tick()
           s.running = {}
           break
         end
-        addResult(s, out)
-        s.doneWork = s.doneWork + p.work
-        if cache and cache.write then
-          pcall(cache.write, cache, partFile(r.part), PmdRip._partText(s.version, s.identity, p.sig, out))
+        if type(out.files) == "table" then
+          -- handed back (CARRY): the slot is kept while they are written, so at most JOBS
+          -- parts' files are held at a time
+          s.running[slot] = { part = r.part, files = out.files, at = 1, total = math.max(1, #out.files), out = out }
+        elseif not r.carry and out.done and seen ~= out.done then
+          if not s.carry then
+            logf("the jobs' cache is not the game's folder: their files are handed over instead")
+          end
+          s.carry = true
+          table.insert(s.queue, 1, r.part) -- (not a failure: again, handed back)
+        else
+          partDone(s, r.part, out)
         end
-      else
-        local why = ok and res and res.err or res
-        s.tries[r.part] = (s.tries[r.part] or 0) + 1
-        logf("part %d of %d failed (%s)", r.part, #s.parts, tostring(why))
-        if s.tries[r.part] >= PmdRip.TRIES then
-          fail(s, "job failed: " .. tostring(why))
-          return
-        end
-        s.queue[#s.queue + 1] = r.part -- once more, after the others
+      elseif partFailed(s, r.part, ok and res and res.err or res) then
+        return
       end
     end
   end
@@ -812,8 +919,12 @@ function PmdRip.progress()
     local cache, done = s.mod.cache, s.doneWork
     for _, r in pairs(s.running) do
       local ok, text = false, nil
-      if cache and cache.read then ok, text = pcall(cache.read, cache, progressFile(r.part)) end
-      done = done + (ok and tonumber(text) or 0)
+      if r.files then
+        done = done + (r.at - 1) / r.total * s.parts[r.part].work -- (handed back: what is written)
+      else
+        if cache and cache.read then ok, text = pcall(cache.read, cache, progressFile(r.part)) end
+        done = done + (ok and tonumber(text) or 0)
+      end
     end
     if done > s.done then s.done = done end -- never backwards
   end

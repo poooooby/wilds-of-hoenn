@@ -938,6 +938,128 @@ do -- a cache file unreadable once complete (cut by a crash, removed): hidden, h
   check(PmdRip.decodeFaces("PMP1\1\0") == nil, "decodeFaces: a cut face -> nil, no error")
 end
 
+do -- the jobs write to another folder than the game reads: their files are handed back instead
+  local oldJobs, oldBudget = PmdRip.JOBS, PmdRip.STORE_BUDGET
+  PmdRip.JOBS, PmdRip.STORE_BUDGET = 1, -1 -- (one part at a time, one file a tick)
+  local index, pindex = indexes()
+  local e = jobEngine()
+  e.mod.cache.exists = function(_, p) return e.written[p] ~= nil end
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  check(not e.runs[1].carry, "split: the first part writes for itself")
+  local function count(arg)
+    local n = 0
+    for _, it in ipairs(arg.items) do n = n + #it.sheets + #it.faces end
+    return n
+  end
+  e.results[1] = ok(2, 1)
+  e.results[1].result.done = count(e.runs[1]) -- its progress file is not where the game looks
+  PmdRip.tick()
+  eq(#e.runs, 2, "split: the part runs again")
+  eq(e.runs[2].items[1].key, e.runs[1].items[1].key, "split: the same part")
+  check(e.runs[2].carry == true, "split: ...handing its files back")
+  eq(e.written["pmdrip/part/1"], nil, "split: the lost part is not noted as done")
+  eq(PmdRip.progress(), 0, "split: nor counted")
+  local function carried(arg)
+    local r, files = ok(1, 0), {}
+    for _, it in ipairs(arg.items) do
+      for _, sh in ipairs(it.sheets) do
+        files[#files + 1] = { "pmdrip/s/" .. sh.anim .. "/" .. it.key .. ".bin", "bytes " .. sh.anim }
+      end
+      if #it.faces > 0 then files[#files + 1] = { "pmdrip/p/" .. it.key .. ".bin", "faces" } end
+    end
+    r.result.files, r.result.done = files, count(arg)
+    return r, files
+  end
+  local r2, files2 = carried(e.runs[2])
+  local n2 = #files2
+  check(n2 >= 2, "split: files to write (" .. n2 .. ")")
+  local first = files2[1]
+  e.results[2] = r2
+  PmdRip.tick()
+  eq(e.written[first[1]], nil, "split: taken over, written from the next tick on")
+  PmdRip.tick()
+  eq(e.written[first[1]], "bytes " .. first[2]:sub(7), "split: one file written a tick (the budget)")
+  eq(#e.runs, 2, "split: no other part while this one's files are held")
+  eq(e.written["pmdrip/part/1"], nil, "split: not noted before they are all written")
+  for _ = 1, PmdRip.PROGRESS_EVERY do PmdRip.progress() end
+  local st = PmdRip._state()
+  check(math.abs(PmdRip.progress() - st.parts[1].work / n2 / st.work) < 1e-9, "split: the bar moves with the files written")
+  for _ = 2, n2 do PmdRip.tick() end
+  check(e.written["pmdrip/part/1"] ~= nil, "split: all written -> the part is noted")
+  eq(#e.runs, 3, "split: the next part starts")
+  check(e.runs[3].carry == true, "split: handing back from the start")
+  local r3, files3 = carried(e.runs[3])
+  local n3 = #files3
+  e.results[3] = r3
+  for _ = 0, n3 do PmdRip.tick() end
+  check(PmdRip.ready(), "split: ready")
+  check(e.written["pmdrip/s/walk/1.bin"] ~= nil and e.written["pmdrip/p/1.bin"] ~= nil, "split: the art is where the game reads it")
+
+  -- a write the game cannot do: the part is tried again, then the attempt fails (told)
+  index, pindex = indexes()
+  e = jobEngine()
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  e.mod.cache.write = function() return nil, "disk full" end
+  for i = 1, 2 do
+    e.results[i] = carried(e.runs[i])
+    PmdRip.tick()
+    PmdRip.tick()
+    PmdRip.tick()
+  end
+  -- (two parts, one slot: the second part failed once by now, the first is asked again)
+  for i = 3, 4 do
+    if e.runs[i] then e.results[i] = carried(e.runs[i]) end
+    PmdRip.tick()
+    PmdRip.tick()
+  end
+  eq(PmdRip.problem(), "failed", "split: files that cannot be written -> failed (" .. tostring(PmdRip.status()) .. ")")
+  PmdRip.JOBS, PmdRip.STORE_BUDGET = oldJobs, oldBudget
+end
+
+do -- a progress count the game can read back: nothing handed over
+  local index, pindex = indexes()
+  local e = jobEngine()
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  for i = 1, 2 do
+    e.results[i] = ok(1, 0)
+    e.results[i].result.done = 3
+    e.written[e.runs[i].progress] = "3"
+  end
+  PmdRip.tick()
+  check(PmdRip.ready(), "one folder: ready at once")
+  eq(#e.runs, 2, "one folder: no part run twice")
+end
+
+do -- marked complete but the files are elsewhere (2.2.2 left such caches): rebuilt at boot
+  local index, pindex = indexes()
+  local e = jobEngine()
+  e.written["pmdrip/done"] = "abc-def\n1:00000000"
+  e.mod.cache.exists = function(_, p) return e.written[p] ~= nil end
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  eq(PmdRip.status(), "building", "empty cache marked complete: rebuilt")
+  eq(e.written["pmdrip/done"], nil, "empty cache: the marker goes")
+  check(index.dex["1"].walk == nil, "empty cache: the art hidden meanwhile (HGSS, not invisible)")
+  -- all done, yet not one file can be read back: never ready
+  e.results[1], e.results[2] = ok(1, 0), ok(1, 0)
+  PmdRip.tick()
+  eq(PmdRip.problem(), "failed", "nothing readable after the rebuild: failed, not ready")
+  eq(e.written["pmdrip/done"], nil, "...and not marked complete")
+  eq(e.written["pmdrip/part/1"], nil, "...nor resumed from")
+  -- one file there is enough (a single lost one is found when it is drawn)
+  index, pindex = indexes()
+  e.written = { ["pmdrip/done"] = "abc-def\n1:00000000" }
+  e.mod.cache.exists = function(_, p) return p:find("479-heat", 1, true) ~= nil end
+  PmdRip._reset()
+  PmdRip.init(e.mod, index, pindex)
+  check(PmdRip.ready(), "a cache with its files: ready")
+  -- a part note from before 2.2.4 (maybe about files in another folder) is not resumed from
+  eq(PmdRip._parsePart("v\nid\nsig\n3 1 C2SE decrypted", "v", "id", "sig"), nil, "an old part note: not used")
+end
+
 PmdRip._reset()
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

@@ -841,9 +841,11 @@ function Rip:bakeItem(item, write, dir, skipped)
 end
 
 --- arg = { import = <import id>, dir = <cache dir>, fp = <fingerprints, see the header>,
---- items = { {key, sheets = { {anim, rip, entry} }, faces = { {col, b, e} } } } }
+--- items = { {key, sheets = { {anim, rip, entry} }, faces = { {col, b, e} } } },
+--- progress = <cache file>, carry = <true: the files are handed back, not written here> }
 --- -> { sheets, faces, errors (the first 50), skipped = { "<key>/<anim>" | "<key>#<column>" },
----      code = the ROM's game code, secure = its secure area's state } or, for an import that is
+---      code = the ROM's game code, secure = its secure area's state, done = the count last
+---      written to `progress`, files = { {path, bytes} } with `carry` } or, for an import that is
 ---      not a usable Explorers of Sky ROM, { problem = "encrypted" | "invalid", why }.
 function Rip.run(arg)
   local api = job -- luacheck: ignore (the job's asset-I/O facade)
@@ -861,7 +863,13 @@ function Rip.run(arg)
     -- told apart for the player (lib/pmd_notice.lua), not a job failure
     return { sheets = 0, faces = 0, errors = {}, skipped = {}, problem = problem, why = why }
   end
+  -- (this thread's cache can be another folder than the game's: see lib/pmd_rip.lua CARRY)
+  local files = arg.carry and {} or nil
   local function write(path, bytes)
+    if files then
+      files[#files + 1] = { path, bytes }
+      return
+    end
     local ok, err = api.cache:write(path, bytes)
     if not ok then error("cache write failed: " .. tostring(err), 0) end
   end
@@ -879,6 +887,7 @@ function Rip.run(arg)
     done = done + #(item.sheets or {}) + #(item.faces or {})
     if arg.progress then pcall(api.cache.write, api.cache, arg.progress, tostring(done)) end
   end
+  result.done, result.files = done, files
   return result
 end
 
