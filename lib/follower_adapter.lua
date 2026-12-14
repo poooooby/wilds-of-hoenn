@@ -496,26 +496,61 @@ function FollowerAdapter:_tickDuck(npc, r)
       local feetRow = math.floor((feetY - 1) / CELL)
       local top = feetY - height
       local c0, c1, r0 = EaveDuck.window(cx - half, cx + half, top)
-      local s = self.duckScan
-      if not (s and s.npc == npc and s.c0 == c0 and s.c1 == c1 and s.r0 == r0 and s.feetRow == feetRow) then
-        s = s or {}
-        s.npc, s.c0, s.c1, s.r0, s.feetRow = npc, c0, c1, r0, feetRow
-        -- per column (a gap between trees is squeezed through sideways), and the lowest of all
-        s.cols = EaveDuck.columns(c0, c1, r0, feetRow, coversTile, solidTile, s.cols)
-        s.sides = EaveDuck.coveredColumns(c0, c1, r0, feetRow, coversTile, s.sides)
-        local low = nil
-        for _, row in ipairs(s.cols) do
-          if row and (not low or row > low) then low = row end
+      local cc = math.floor(cx / CELL)
+      -- walking up, a big one is drawn reaching down past its own row: in under a tree below
+      -- it and out again under the crown, its feet come up until it ends under that crown
+      local rise = 0
+      local baseRow = math.floor((npc.py + CELL - 1) / CELL)
+      if feetRow > baseRow + 1 then
+        local b = self.belowScan
+        if not (b and b.npc == npc and b.c0 == c0 and b.c1 == c1 and b.baseRow == baseRow and b.feetRow == feetRow) then
+          b = b or {}
+          b.npc, b.c0, b.c1, b.baseRow, b.feetRow = npc, c0, c1, baseRow, feetRow
+          b.rows, b.any = EaveDuck.below(c0, c1, baseRow, feetRow, coversTile, b.rows)
+          self.belowScan = b
         end
-        s.row = low
+        if b.any then
+          local low, ax, k, later = nil, nil, nil, nil
+          if r.upOutline then low, ax, k, later = r:upOutline() end
+          if not later then rise = EaveDuck.rise(b.rows, c0, cx, top, feetY, low, ax, k) end
+          if rise > 0 then feetRow = math.floor((feetY - rise - 1) / CELL) end
+        end
+      end
+      local risen = rise > 0
+      local s = self.duckScan
+      if not (s and s.npc == npc and s.c0 == c0 and s.c1 == c1 and s.cc == cc and s.r0 == r0 and s.feetRow == feetRow
+        and s.risen == risen) then
+        s = s or {}
+        s.npc, s.c0, s.c1, s.cc, s.r0, s.feetRow, s.risen = npc, c0, c1, cc, r0, feetRow, risen
+        s.row = EaveDuck.lowestRow(c0, c1, r0, feetRow, coversTile, solidTile)
+        -- what lies over its middle: a structure behind it (it ducks), one in front (a tree
+        -- hides it the usual way), else the far edges of the blocks beside it
+        s.behind = EaveDuck.lowestRow(cc, cc, r0, feetRow, coversTile, solidTile) ~= nil
+        s.left, s.right, s.above = nil, nil, nil
+        s.noLeft = EaveDuck.covered(cc - 1, r0, feetRow, coversTile)
+        s.noRight = EaveDuck.covered(cc + 1, r0, feetRow, coversTile)
+        if not s.behind and not EaveDuck.covered(cc, r0, feetRow, coversTile) then
+          -- (ending under a tree below it: that tree's row counts too)
+          s.left, s.right = EaveDuck.through(cc, c0, c1, r0, risen and feetRow + 1 or feetRow, coversTile, solidTile)
+          s.above = EaveDuck.above(c0, c1, r0, feetRow, coversTile, solidTile)
+        end
         self.duckScan = s
       end
-      -- covering tiles only to its sides (walking up a path between trees, in front of it or
-      -- behind): squeezed narrower (and slid toward the gap's middle) instead of squashed; a
-      -- roof right behind its middle: it ducks
-      local sc, sdx = EaveDuck.squeeze(cx, half, c0, s.cols, cfg.squeezeMin, cfg.squeezeShift, s.sides)
-      if sc then
+      -- blocks at its sides (trees along a path, in front of it or behind) just hide what
+      -- reaches under them; only art that would show again on a block's far side is slid over
+      -- and squeezed, and art that would show again above one ducks until it ends under it.
+      -- A roof right behind its middle: it ducks clear of it
+      if risen then
+        -- its feet come up, its head stays: up by `nudge` as it is, squashed for the rest
+        wantDuck = math.min(1 - cfg.minScale, math.max(0, rise - cfg.nudge) / height)
+        wantDy = -math.min(rise, cfg.nudge + wantDuck * height)
+      end
+      if not s.behind then
+        local sc, sdx = EaveDuck.squeeze(cx, half, s.left, s.right, cfg, s.noLeft, s.noRight)
         wantSqueeze, wantDx = 1 - sc, sdx
+        if not risen then
+          wantDy, wantDuck = EaveDuck.split(EaveDuck.need(s.above, top), height, cfg)
+        end
       else
         wantDy, wantDuck = EaveDuck.split(EaveDuck.need(s.row, top), height, cfg)
       end

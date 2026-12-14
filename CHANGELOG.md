@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.5 (2026-12-14)
+
+### Changed
+
+- Big partners keep their full width far more often. A wing or tail that simply reaches under a
+  tree or a roof is left alone; your partner only squeezes in when part of it would stick out
+  on the other side.
+
+### Fixed
+
+- A very big partner walking up (Lugia, Wailord, Gyarados) no longer shows its tail again below
+  the trees behind it. Its feet lift until it ends under them instead.
+- A big partner beside a tall rock or tree ducks when its head or wings would show again above
+  it. A few pixels of a wing can still peek over a low bush.
+
 ## 2.2.4 (2026-12-13)
 
 ### Fixed

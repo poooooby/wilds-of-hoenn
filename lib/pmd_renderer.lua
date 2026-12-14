@@ -335,6 +335,36 @@ function PmdRenderer:frontReach(facing)
   return reach * PmdRenderer.scaleOf(self.info) * self:hdScale()
 end
 
+-- [path] = { its back view's outline from below } (false = unreadable)
+local outlineCache = {}
+
+--- The outline from below of its back view in the animation it shows (Idle at rest, else
+--- Walk), the px column on its middle and the size it is drawn at: lib/eave_duck.lua `rise`.
+--- nil when unreadable.
+function PmdRenderer:upOutline()
+  local anim = (self.anim == "idle" and type(self.info and self.info.idle) == "table") and "idle" or "walk"
+  local entry = self.info and self.info[anim]
+  if type(entry) ~= "table" or not (entry.cw and entry.ch and entry.ax) then return nil end
+  local path = pathOf(self, anim)
+  if not path then return nil end
+  local low = outlineCache[path]
+  if low == nil then
+    local data, later = ActorRenderer.sheetData(self.mod, path)
+    if later then return nil, nil, nil, true end -- (read next frame: no shard decode left this one)
+    low = false
+    if data then
+      local w = data:getDimensions()
+      local y = PmdRenderer.rowIn(entry, "up") * entry.ch
+      local cells = {}
+      for col = 0, math.floor(w / entry.cw) - 1 do cells[#cells + 1] = { col * entry.cw, y } end
+      low = V.require("eave_duck").outline(data:getString(), w, entry.cw, entry.ch, cells) or false
+    end
+    outlineCache[path] = low
+  end
+  if not low then return nil end
+  return low, entry.ax, PmdRenderer.scaleOf(self.info) * self:hdScale()
+end
+
 --- Screen position (integer pixels) of the top-left of a cell so its ground
 --- point lands on the tile's feet spot: horizontal centre of the 16px tile,
 --- `groundY` px below the tile's top edge. `sx, sy` = tile top-left on

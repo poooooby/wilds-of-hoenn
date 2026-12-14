@@ -1541,20 +1541,55 @@ do
   eq(rs.duck, 0, "duck: art no taller than a tile never ducks")
   covers["5,4"] = nil
 
-  -- a wide one walking up between trees: covering tiles behind it at one SIDE only -> squeezed
-  -- narrower and slid toward the gap (cx 88, half 24: columns 4..6, the left one covered)
+  -- a wide one (cx 88, columns 4..6) beside a tree on its left: ending under it, it is drawn
+  -- as it is; only art that comes out on the tree's far side is slid over and squeezed
   width = 48
   local h = FollowerAdapter.new(mod)
-  local rw = { recall = 1, headLift = function() return 48 end, visualWidth = function() return width end }
+  local rw = { recall = 1, headLift = function() return 32 end, visualWidth = function() return width end }
   covers["4,4"] = true
   for _ = 1, 60 do h:_tickDuck({ px = 80, py = 80 }, rw) end
-  local sc = V.require("eave_duck").squeeze(88, 24, 4, { 4, false, false }, Cfg.FOLLOWER_DUCK.squeezeMin,
-    Cfg.FOLLOWER_DUCK.squeezeShift, { true, false, false })
-  check(math.abs(rw.squeeze - (1 - sc)) < 0.01, "duck: a side covered -> squeezed by EaveDuck.squeeze (" .. rw.squeeze .. ")")
-  check(rw.squeeze > 0, "duck: ...narrower")
-  eq(rw.squeezeDx, Cfg.FOLLOWER_DUCK.squeezeShift, "duck: ...slid (capped) toward the open side")
+  eq(rw.squeeze, 0, "duck: a wing that ends under a tree: full width")
+  eq(rw.squeezeDx, 0, "duck: ...in its place")
   eq(rw.duck, 0, "duck: ...and not squashed")
+  -- tall enough to show again above that tree: it ducks until it ends under it (64 px of art
+  -- from y 32, the tree's top edge at 64: 32 px)
+  local tall = { recall = 1, headLift = function() return 64 end, visualWidth = function() return 48 end }
+  local hn = FollowerAdapter.new(mod)
+  for _ = 1, 60 do hn:_tickDuck({ px = 80, py = 80 }, tall) end
+  eq(tall.duckDy, Cfg.FOLLOWER_DUCK.nudge, "duck: out above a tree at its side: dips")
+  check(math.abs(tall.duck - (32 - Cfg.FOLLOWER_DUCK.nudge) / 64) < 0.01,
+    "duck: ...and squashes until it ends under it (" .. tall.duck .. ")")
+  eq(tall.squeeze, 0, "duck: ...full width")
+  -- walking up it is drawn reaching down past its own row (pushY): in under a tree below it
+  -- and out again under the crown -> its feet come up, its head stays where it was
   covers["4,4"] = nil
+  covers["5,6"] = true
+  local long = { recall = 1, pushY = 32, headLift = function() return 64 end, visualWidth = function() return 16 end }
+  local hs = FollowerAdapter.new(mod)
+  for _ = 1, 60 do hs:_tickDuck({ px = 80, py = 80 }, long) end
+  -- feet at y 128, the crown's lower edge at 112
+  eq(long.duckDy, -16, "duck: down past a tree below it: its feet come up to the crown's edge")
+  check(math.abs(long.duck - (16 - Cfg.FOLLOWER_DUCK.nudge) / 64) < 0.01, "duck: ...squashed, all but the nudge")
+  eq(long.squeeze, 0, "duck: ...full width")
+  long.pushY = 16 -- (feet at 112: it ends under the crown)
+  for _ = 1, 60 do hs:_tickDuck({ px = 80, py = 80 }, long) end
+  check(long.duckDy == 0 and long.duck == 0, "duck: ending under the crown: as it is")
+  covers["5,6"] = nil
+  covers["4,4"] = true
+  width = 80 -- (48..128: 16 px past the tree's far edge, 64)
+  for _ = 1, 60 do h:_tickDuck({ px = 80, py = 80 }, rw) end
+  eq(rw.squeezeDx, Cfg.FOLLOWER_DUCK.squeezeShift, "duck: out on its far side: slid (capped) away from it")
+  check(math.abs(rw.squeeze - (1 - 36 / 40)) < 0.01, "duck: ...and squeezed for the rest (" .. rw.squeeze .. ")")
+  eq(rw.duck, 0, "duck: ...and not squashed")
+  -- a tree right beside it on the other side too: it does not slide under that one
+  covers["6,4"], covers["7,4"], covers["8,4"], covers["9,4"] = true, true, true, true
+  local rt = { recall = 1, headLift = rw.headLift, visualWidth = rw.visualWidth }
+  local ht = FollowerAdapter.new(mod)
+  for _ = 1, 60 do ht:_tickDuck({ px = 80, py = 80 }, rt) end
+  eq(rt.squeezeDx, 0, "duck: a tree on the other side: no slide under it")
+  check(math.abs(rt.squeeze - (1 - 28 / 40)) < 0.01, "duck: ...squeezed in place (" .. rt.squeeze .. ")")
+  covers["4,4"], covers["6,4"], covers["7,4"], covers["8,4"], covers["9,4"] = nil, nil, nil, nil, nil
+  h.duckScan = nil -- (a real map change makes a new npc, and so a new scan)
   for _ = 1, 60 do h:_tickDuck({ px = 80, py = 80 }, rw) end
   eq(rw.squeeze, 0, "duck: past the trees: full width again (eased)")
   eq(rw.squeezeDx, 0, "duck: ...back in its place")

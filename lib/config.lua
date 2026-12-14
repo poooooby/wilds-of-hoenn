@@ -718,10 +718,12 @@ Config.HGSS_FOLLOWER = { down = 0, upOverlap = 10, side = 0 }
 -- squashed (`widen` x the squash), easing in and out by `ease` of the way each tick.
 -- While it crouches more than `sweatFrom` it sweats (lib/sweat_drop.lua): one drop for a light
 -- crouch, up to `sweatMax` drops, cycling faster, the harder it is squashed.
--- squeezeMin / squeezeShift: squeezing sideways between covering tiles at its sides (a path
--- between trees): at most to half its width, slid at most 8 px toward the gap's middle
+-- squeezeMin / squeezeShift / squeezeSlack: squeezing sideways only when its art would come
+-- out on the far side of a block beside it (a tree along a path; ending under or over one is
+-- fine): at most to half its width, slid at most 8 px away from that side (not toward a tree
+-- right beside it), and up to 4 px past the block do not count
 Config.FOLLOWER_DUCK = { nudge = 4, minScale = 0.5, widen = 0.15, ease = 0.2, sweatFrom = 0.03, sweatMax = 3,
-  squeezeMin = 0.5, squeezeShift = 8 }
+  squeezeMin = 0.5, squeezeShift = 8, squeezeSlack = 4 }
 Config.PMD_FOLLOWER_IDLE_DELAY = 300
 Config.PMD_FOLLOWER_IDLE_SPEED = 0.5
 -- Resting on Idle's first frame, the follower is nudged so that frame's feet sit on its

@@ -13,6 +13,10 @@
 -- walkable ground at or above the follower's own row -- a house it stands in front of. A
 -- tree or building whose covering tiles and solid base go on south past the follower's row
 -- is in front of it: there it is hidden the usual way and does not duck.
+--
+-- Beside and below it the rule is looser: blocks may hide whatever reaches in under them, and
+-- only art that would come out again on a block's FAR side is drawn narrower (`through`,
+-- `squeeze`) or shorter (`above`, `below`, `rise`), just enough to end under that block.
 -- Pure (the map is asked through `covers(x, y)` / `solid(x, y)`).
 local EaveDuck = {}
 
@@ -63,82 +67,167 @@ function EaveDuck.need(row, top)
   return math.max(0, (row + 1) * CELL - top)
 end
 
---- Per column c0..c1: the lowest row holding a covering tile of a structure behind the
---- follower (lowestRow for that column alone), or false -- written into `out` (index 1 =
---- column c0).
-function EaveDuck.columns(c0, c1, r0, feetRow, covers, solid, out)
-  out = out or {}
-  local n = 0
-  for col = c0, c1 do
-    n = n + 1
-    out[n] = EaveDuck.lowestRow(col, col, r0, feetRow, covers, solid) or false
+--- Does any covering tile (a structure behind the follower OR in front, a tree's crown) lie
+--- over column `col`, rows r0 .. feetRow - 1?
+function EaveDuck.covered(col, r0, feetRow, covers)
+  for row = r0, feetRow - 1 do
+    if covers(col, row) then return true end
   end
-  for k = #out, n + 1, -1 do out[k] = nil end
-  return out
+  return false
 end
 
---- Per column c0..c1: does any covering tile (a structure behind it OR in front, a tree's
---- crown) lie over the art, rows r0 .. feetRow - 1? -- written into `out` (index 1 = c0).
-function EaveDuck.coveredColumns(c0, c1, r0, feetRow, covers, out)
-  out = out or {}
-  local n = 0
-  for col = c0, c1 do
-    n = n + 1
-    local hit = false
-    for row = r0, feetRow - 1 do
-      if covers(col, row) then hit = true break end
+--- Where the art would come out on the FAR side of a block beside it. A block is a run of
+--- covering and solid tiles (a tree's crown and trunk, a house): the art may end under its
+--- covering parts or over its solid ones, but art reaching on past it onto open ground shows
+--- again there, as if it went straight through. Row by row from the column over its middle
+--- (`cc`) outward: the first open tile after a block that covers some of it is where that
+--- would be (a block that covers nothing hides nothing: it is simply in front of it). Returns
+--- the world px its art may reach to on the left and on the right (the blocks' far edges, the
+--- nearest over all rows), nil = no limit on that side (nothing there, or the block goes on
+--- as far as the scan does). The scan takes one column more each side than the art spans, for
+--- the slide.
+function EaveDuck.through(cc, c0, c1, r0, feetRow, covers, solid)
+  local left, right
+  for row = r0, feetRow - 1 do
+    local under = false
+    for col = cc - 1, c0 - 1, -1 do
+      if covers(col, row) then
+        under = true
+      elseif under and not solid(col, row) then
+        local x = (col + 1) * CELL
+        if not left or x > left then left = x end
+        break
+      end
     end
-    out[n] = hit
+    under = false
+    for col = cc + 1, c1 + 1 do
+      if covers(col, row) then
+        under = true
+      elseif under and not solid(col, row) then
+        local x = col * CELL
+        if not right or x < right then right = x end
+        break
+      end
+    end
+  end
+  return left, right
+end
+
+--- The same from south to north: art that goes in under a block behind the follower, beside
+--- its middle (a rock, a tree along its path), and is tall enough to show again ABOVE it. The
+--- open row above the lowest such block over columns c0..c1 (the lowest of them: ducking to
+--- end under that one ends under all), nil = none. `need` of it = the px of art over that
+--- edge.
+function EaveDuck.above(c0, c1, r0, feetRow, covers, solid)
+  local best
+  for col = c0, c1 do
+    local r = EaveDuck.lowestRow(col, col, r0, feetRow, covers, solid)
+    if r then
+      while r >= r0 and (covers(col, r) or solid(col, r)) do r = r - 1 end
+      if r >= r0 and (not best or r > best) then best = r end
+    end
+  end
+  return best
+end
+
+--- And from north to south: a big one walking up is drawn reaching down past its own row
+--- (`baseRow`), so its body can go in under a tree right below it and its tail show again
+--- below the crown. Per column c0..c1: the first row it would show on again (down to
+--- `feetRow`), or false -- written into `out` (index 1 = c0). Returns out, and whether there
+--- is any.
+function EaveDuck.below(c0, c1, baseRow, feetRow, covers, out)
+  out = out or {}
+  local any, n = false, 0
+  for col = c0, c1 do
+    n = n + 1
+    local under, open = false, false
+    for row = baseRow + 1, feetRow do
+      if covers(col, row) then
+        under = true
+      elseif under then
+        open, any = row, true
+        break
+      end
+    end
+    out[n] = open
   end
   for k = #out, n + 1, -1 do out[k] = nil end
+  return out, any
+end
+
+--- How far (px) its feet must come up, its head staying where it is, so that none of its art
+--- shows below those crowns (`rows` from EaveDuck.below, from column `c0`). `cx` its middle,
+--- `top` / `feetY` its art's top and bottom (world px). `low` = its outline from below, per
+--- px of its sheet: how far above its feet the art ends there (false = none), `ax` the px on
+--- its middle, `k` the size it is drawn at -- a tail is narrow and wings end higher than the
+--- feet, so most of its width never reaches a crown. No outline -> its whole width counts.
+function EaveDuck.rise(rows, c0, cx, top, feetY, low, ax, k)
+  local best = 0
+  for i = 1, #rows do
+    if rows[i] then
+      local x = (c0 + i - 1) * CELL
+      local bottom = feetY
+      if low then
+        local gap
+        for px = math.max(1, math.floor((x - cx) / k + ax) + 1), math.min(#low, math.ceil((x + CELL - cx) / k + ax)) do
+          if low[px] and (not gap or low[px] < gap) then gap = low[px] end
+        end
+        bottom = gap and feetY - gap * k or top
+      end
+      -- (a point part way down its body comes up by that part of what the feet do)
+      local over = bottom - rows[i] * CELL
+      if over > 0 then best = math.max(best, over * (feetY - top) / (bottom - top)) end
+    end
+  end
+  return best
+end
+
+--- The outline `rise` reads: over the frames `cells` (a list of { x, y } = their top-left px
+--- in a `w`-wide sheet, `cw` x `ch` each, `bytes` its RGBA), per px column how far above the
+--- lowest art of them all the art ends (false = a column with none). nil for empty art.
+function EaveDuck.outline(bytes, w, cw, ch, cells)
+  local byte = string.byte
+  local out, lowest = {}, 0
+  for x = 0, cw - 1 do
+    local bottom = 0
+    for _, cell in ipairs(cells) do
+      for y = ch - 1, bottom, -1 do
+        if byte(bytes, ((cell[2] + y) * w + cell[1] + x) * 4 + 4) > 0 then bottom = y + 1 break end
+      end
+    end
+    out[x + 1] = bottom > 0 and bottom or false
+    if bottom > lowest then lowest = bottom end
+  end
+  if lowest == 0 then return nil end
+  for x = 1, cw do out[x] = out[x] and lowest - out[x] end
   return out
 end
 
---- Squeezing SIDEWAYS through a gap (a big Pokemon walking up a path between trees): when the
---- columns over the art's middle (`cx`, world px) are clear and only columns to its sides hold
---- covering tiles behind it (`cols` from EaveDuck.columns, starting at column `c0`), the art
---- (`half` px each side of `cx`) is drawn narrower, `scale` of its width (>= `minScale`), and
---- slid `dx` px (at most `shiftMax`) toward the middle of the clear gap, so it fits between
---- them. `sides` (optional, EaveDuck.coveredColumns): every column with covering tiles over
---- the art, in front of it too -- the gap's edges are those (a tree it walks past hides a
---- wing the usual way, but squeezed it fits between the trees). Returns scale, dx -- 1, 0
---- when nothing is at its sides (or a tree in front covers its middle: hidden as usual), and
---- nil when a structure BEHIND it covers its middle column (squeezing cannot help: duck
---- instead). Pure.
-function EaveDuck.squeeze(cx, half, c0, cols, minScale, shiftMax, sides)
-  local n = #cols
-  if n == 0 or not half or half <= 0 then return 1, 0 end
-  local cc = math.floor(cx / CELL)
-  local function behindAt(col)
-    if col < c0 or col > c0 + n - 1 then return false end
-    return cols[col - c0 + 1] ~= false
+--- Squeezing SIDEWAYS (a big Pokemon walking up a path between trees), only as far as its art
+--- needs to stop showing on the far side of the blocks beside it: `left` / `right` (world px,
+--- EaveDuck.through; nil = no limit). The art (`half` px each side of `cx`) is slid away from
+--- the side it comes out at, then drawn narrower for the rest. `cfg` = { squeezeMin (never
+--- below this share of its width), squeezeShift (px it may slide), squeezeSlack (px past a
+--- block that do not count: the art's outer corners are mostly empty) }; `noLeft` / `noRight`:
+--- it may not slide that way (a tree right beside it: its head would go under). Returns scale,
+--- dx -- 1, 0 when it fits. Pure.
+function EaveDuck.squeeze(cx, half, left, right, cfg, noLeft, noRight)
+  if not half or half <= 0 then return 1, 0 end
+  local lo = left and left - cfg.squeezeSlack or -math.huge
+  local hi = right and right + cfg.squeezeSlack or math.huge
+  local centre
+  if hi - lo < 2 * half then
+    centre = (lo + hi) / 2 -- (both sides: the middle between them)
+  elseif cx + half > hi then
+    centre = hi - half
+  elseif cx - half < lo then
+    centre = lo + half
+  else
+    return 1, 0
   end
-  if behindAt(cc) then return nil end
-  local function blocked(col)
-    if col < c0 or col > c0 + n - 1 then return false end
-    if sides then return sides[col - c0 + 1] == true or cols[col - c0 + 1] ~= false end
-    return cols[col - c0 + 1] ~= false
-  end
-  if blocked(cc) then return 1, 0 end
-  local L, R = cc, cc
-  while L - 1 >= c0 and not blocked(L - 1) do L = L - 1 end
-  while R + 1 <= c0 + n - 1 and not blocked(R + 1) do R = R + 1 end
-  local leftOpen, rightOpen = not blocked(L - 1), not blocked(R + 1)
-  if leftOpen and rightOpen then return 1, 0 end
-  -- the gap's edges (an open side: as far as the art reaches, plus the room to slide over)
-  local m = shiftMax or 8
-  local A = leftOpen and (cx - half - m) or L * CELL
-  local B = rightOpen and (cx + half + m) or (R + 1) * CELL
-  local scale = math.max(minScale or 0.5, math.min(1, (B - A) / (2 * half)))
-  local h = half * scale
-  -- the squeezed box as near its own place as fits in the gap
-  local centre = cx
-  if centre - h < A then centre = A + h end
-  if centre + h > B then centre = B - h end
-  if B - A < 2 * h then centre = (A + B) / 2 end -- (too wide even squeezed: the middle)
-  local dx = centre - cx
-  if dx > m then dx = m elseif dx < -m then dx = -m end
-  return scale, dx
+  local dx = math.max(noLeft and 0 or -cfg.squeezeShift, math.min(noRight and 0 or cfg.squeezeShift, centre - cx))
+  local h = math.min(half, cx + dx - lo, hi - cx - dx)
+  return math.max(cfg.squeezeMin, h / half), dx
 end
 
 --- From the overlap and the art's height (px above its feet): the px it moves down and how

@@ -660,6 +660,38 @@ function ActorRenderer:artSize(facing, standing)
   return b.w * k, b.h * k, front * k
 end
 
+-- [path] = { its back view's outline from below } (false = unreadable)
+local outlineCache = {}
+
+--- The outline from below of its back view (stand, walk and run frames), the px column on its
+--- middle and the size it is drawn at: lib/eave_duck.lua `rise`. nil when unreadable.
+function ActorRenderer:upOutline()
+  local path = self:imagePath()
+  if not path then return nil end
+  local low = outlineCache[path]
+  if low == nil then
+    local data, later = ActorRenderer.sheetData(self.mod, path)
+    if later then return nil, nil, nil, true end -- (read next frame: no shard decode left this one)
+    low = false
+    if data then
+      local w, h = data:getDimensions()
+      local n = self.frameCount or 18
+      local fh = math.floor(h / n)
+      local cells, seen = {}, {}
+      for _, f in pairs((FRAME_COUNT_TO_TABLE[n] or FRAME_INDEX_18).up) do
+        if not seen[f] then
+          seen[f] = true
+          cells[#cells + 1] = { 0, f * fh }
+        end
+      end
+      low = V.require("eave_duck").outline(data:getString(), w, w, fh, cells) or false
+    end
+    outlineCache[path] = low
+  end
+  if not low then return nil end
+  return low, #low / 2, HdField.scaleOfPath(self.mod, path) or 1
+end
+
 --- How far (px) a follower is kept back behind the player along `facing`, for art `artW` x
 --- `artH` reaching `front` ahead of its centre (as drawn) that way: Config.HGSS_FOLLOWER.
 --- Sideways it is the front that reaches toward the player. Pure (tested).

@@ -73,55 +73,111 @@ check(dy == 8 and math.abs(squash - 0.4) < 1e-9, "too much: never squashed below
 dy, squash = ED.split(0, 70, cfg)
 check(dy == 0 and squash == 0, "nothing over it: standing tall")
 
--- ------- squeezing sideways between trees (walking up a narrow path)
+-- ------- squeezing sideways: only when the art would come out on a block's far side
 do
-  -- tree crowns behind it on columns 0-1 and 4 (their trunks end above its row), the path
-  -- (columns 2-3) open; it stands on row 4
+  local CFG = { squeezeMin = 0.5, squeezeShift = 8, squeezeSlack = 4 }
+  -- a path (columns 4-5) between two single trees (2-3 and 6-7), open ground past them
   local cv, sd = map({
-    "CC..C",
-    "CC..C",
-    "WW..W",
-    "WW..W",
-    ".....",
+    "..CC..CC..",
+    "..CC..CC..",
+    "..WW..WW..",
+    "..........",
   })
-  local cols = ED.columns(0, 4, 0, 4, cv, sd)
-  check(cols[1] and cols[2] and not cols[3] and not cols[4] and cols[5], "columns: trees at the sides, the path clear")
-  -- 80 px of art centred on the path's left column (x 40): the gap is 32..64
-  local scale, dx = ED.squeeze(40, 40, 0, cols, 0.5, 8)
-  eq(scale, 0.5, "too wide for the gap: squeezed as far as it goes")
-  eq(dx, 8, "...and slid toward the gap's middle, at most 8 px")
-  -- 36 px of art in the middle of the gap (x 48): squeezed just enough
-  scale, dx = ED.squeeze(48, 18, 0, cols, 0.5, 8)
-  check(math.abs(scale - 32 / 36) < 1e-9, "a little too wide: squeezed to fit the gap exactly")
-  eq(dx, 0, "...in place")
-  -- narrower than the gap: nothing to do
-  scale, dx = ED.squeeze(48, 12, 1, ED.columns(1, 3, 0, 4, cv, sd), 0.5, 8)
-  check(scale == 1 and dx == 0, "fits the gap: drawn as it is")
-  -- only one side blocked: squeezed toward the open side
-  local cols2 = ED.columns(1, 4, 0, 4, cv, sd) -- columns 1..4: tree, path, path, tree... drop the right tree
-  cols2[4] = false
-  scale, dx = ED.squeeze(40, 20, 1, cols2, 0.5, 8)
-  check(scale > 0.85 and dx == 8, "one side blocked, room on the other: slid over first, squeezed only a little")
-  -- a tree whose trunk goes on past its row is in front of it: not in the way
-  local cv3, sd3 = map({ "CC..C", "WW..W", "WW..." })
-  local front = ED.columns(0, 4, 0, 2, cv3, sd3)
-  check(not front[1] and not front[2] and front[5], "trees in front of it (trunks past its row) do not count")
-  -- ...for ducking; squeezing fits it between them all the same
-  local sides = ED.coveredColumns(0, 4, 0, 2, cv3)
-  check(sides[1] and sides[2] and not sides[3] and not sides[4] and sides[5], "coveredColumns: every covered column")
-  scale, dx = ED.squeeze(40, 34, 0, front, 0.5, 8)
-  eq(dx, -8, "without the trees in front: it slides into them")
-  scale, dx = ED.squeeze(40, 34, 0, front, 0.5, 8, sides)
-  eq(scale, 0.5, "with them: squeezed between the trees")
-  eq(dx, 8, "...toward the gap's middle")
-  -- walking right behind a tree in front of it: hidden as usual, no squeeze
-  scale, dx = ED.squeeze(8, 34, 0, front, 0.5, 8, sides)
-  check(scale == 1 and dx == 0, "a tree in front over its middle: drawn as it is (the tree hides it)")
-  -- its middle under a roof: squeezing cannot help (it ducks instead)
-  local cv2, sd2 = map({ "CCCCC", "WWWWW", "....." })
-  eq(ED.squeeze(40, 40, 0, ED.columns(0, 4, 0, 2, cv2, sd2), 0.5, 8), nil, "a roof right behind it: no squeeze (duck)")
-  scale, dx = ED.squeeze(40, 40, 0, ED.columns(0, 4, 0, 2, function() return false end, sd2), 0.5, 8)
-  check(scale == 1 and dx == 0, "nothing covering: drawn as it is")
+  local function limits(cc, c0, c1, feet) return ED.through(cc, c0, c1, 0, feet, cv, sd) end
+  local l, r = limits(4, 1, 8, 3)
+  eq(l, 32, "through: the left tree's far edge")
+  eq(r, 128, "through: the right tree's far edge")
+  -- the scan looks one column past the art; art that ends under a tree has no more to fear
+  l, r = limits(4, 3, 5, 3)
+  eq(l, nil, "through: the tree goes on as far as the scan does: no limit")
+  eq(r, nil, "through: ...on the right too")
+  check(ED.covered(3, 0, 3, cv) and not ED.covered(4, 0, 3, cv), "covered: the tree's column, not the path")
+
+  -- ending under the trees: drawn as it is
+  local scale, dx = ED.squeeze(72, 40, 32, 128, CFG)
+  check(scale == 1 and dx == 0, "ends under the trees beside it: drawn as it is")
+  -- up to the slack past one: still drawn as it is
+  scale, dx = ED.squeeze(72, 44, 32, 128, CFG)
+  check(scale == 1 and dx == 0, "a few px past the block do not count")
+  -- out on the far side of the left one only: slid away from it first
+  scale, dx = ED.squeeze(72, 48, 32, nil, CFG)
+  check(scale == 1 and dx == 4, "out on one far side: slid over, not squeezed (" .. scale .. ", " .. dx .. ")")
+  scale, dx = ED.squeeze(72, 60, 32, nil, CFG)
+  eq(dx, 8, "further out: slid as far as it may")
+  check(math.abs(scale - 52 / 60) < 1e-9, "...and squeezed for the rest only (" .. scale .. ")")
+  -- mirrored
+  scale, dx = ED.squeeze(88, 60, nil, 128, CFG)
+  check(dx == -8 and math.abs(scale - 52 / 60) < 1e-9, "the right side works the same")
+  -- a tree right beside it on the other side: it may not slide under that one
+  scale, dx = ED.squeeze(88, 60, nil, 128, CFG, true, true)
+  check(dx == 0 and math.abs(scale - 44 / 60) < 1e-9, "no slide toward a tree right beside it: squeezed in place")
+  -- out on both sides: the middle between them
+  scale, dx = ED.squeeze(80, 60, 32, 128, CFG)
+  check(dx == 0 and math.abs(scale - 52 / 60) < 1e-9, "out on both sides: squeezed to the blocks' far edges")
+  -- never below squeezeMin
+  scale = ED.squeeze(80, 200, 32, 128, CFG)
+  eq(scale, 0.5, "never narrower than squeezeMin")
+  scale, dx = ED.squeeze(80, 200, nil, nil, CFG)
+  check(scale == 1 and dx == 0, "nothing at its sides: drawn as it is")
+
+  -- a forest: crowns and trunks in turn, all one block -> over a trunk is not its far side
+  local cv2, sd2 = map({
+    ".CWCW..",
+    ".CCCC..",
+    ".......",
+  })
+  l, r = ED.through(0, 0, 6, 0, 2, cv2, sd2)
+  eq(r, 80, "through: a trunk inside the forest is not its far side, the open ground past it is")
+  l, r = ED.through(0, 0, 3, 0, 2, cv2, sd2)
+  eq(r, nil, "through: ...nothing while the art ends inside the forest")
+  -- a block that covers nothing (a fence, a rock) hides nothing: the art is in front of it
+  local cv3, sd3 = map({ ".WW..", "....." })
+  l, r = ED.through(0, 0, 4, 0, 1, cv3, sd3)
+  eq(r, nil, "through: a block that covers nothing is no limit")
+
+  -- south to north: a rock behind it on column 2 (row 1 covers, row 2 solid), open above it
+  local cv4, sd4 = map({ ".....", "..C..", "..W..", "....." })
+  eq(ED.above(1, 2, 0, 3, cv4, sd4), 0, "above: tall enough to show over the rock: the open row above it")
+  eq(ED.need(0, 4), 12, "above: ...the px of art over the rock's edge")
+  eq(ED.above(1, 2, 1, 3, cv4, sd4), nil, "above: ending under it: nothing")
+  eq(ED.above(0, 1, 0, 3, cv4, sd4), nil, "above: a rock it does not reach: nothing")
+  local cv5, sd5 = map({ ".....", "..C..", "..W..", "..W..", "..W.." })
+  eq(ED.above(1, 2, 0, 3, cv5, sd5), nil, "above: a tree in front of it hides it the usual way")
+
+  -- north to south: it stands on row 0 and is drawn down to row 3, past a tree's crown (row 1)
+  local cv6 = map({ ".....", "..C..", "..W..", "....." })
+  local rows, any = ED.below(1, 3, 0, 3, cv6)
+  check(any and not rows[1] and rows[2] == 2 and not rows[3], "below: its tail would show again on the row under the crown")
+  rows, any = ED.below(1, 3, 0, 1, cv6, rows)
+  check(not any and #rows == 3 and not rows[2], "below: ending under the crown: nothing")
+  rows, any = ED.below(0, 1, 0, 3, cv6, rows)
+  check(not any and #rows == 2, "below: a tree it does not reach: nothing")
+  rows, any = ED.below(1, 3, 1, 3, cv6)
+  check(not any, "below: a crown on its own row is beside it, not below")
+
+  -- how far its feet come up: 64 px of art from y 0 to 64 (its middle on x 40), that crown's
+  -- lower edge at 32
+  rows = ED.below(1, 3, 0, 3, cv6)
+  eq(ED.rise(rows, 1, 40, 0, 64), 32, "rise: no outline: its whole width counts")
+  -- an outline 48 px wide: only a narrow tail (its middle 8 px) reaches down, the rest ends 40
+  -- px up
+  local low = {}
+  for x = 1, 48 do low[x] = (x > 20 and x <= 28) and 0 or 40 end
+  eq(ED.rise(rows, 1, 40, 0, 64, low, 24, 1), 32, "rise: the tail is over that column: it comes up")
+  eq(ED.rise({ 2, false, 2 }, 1, 40, 0, 64, low, 24, 1), 0, "rise: only columns where its art ends higher: nothing")
+  -- art ending half way down (y 48 of 64) over it: 16 px past the edge, and it moves by 3/4
+  for x = 1, 48 do low[x] = 16 end
+  check(math.abs(ED.rise(rows, 1, 40, 0, 64, low, 24, 1) - 16 * 64 / 48) < 1e-9, "rise: part way down its body")
+  for x = 1, 48 do low[x] = false end
+  eq(ED.rise(rows, 1, 40, 0, 64, low, 24, 1), 0, "rise: no art over it: nothing")
+
+  -- reading that outline from a sheet: two 3 x 3 cells side by side
+  local O, E = string.char(255, 255, 255, 255), string.char(0, 0, 0, 0)
+  local px = { "O..", "...", "OO.", ".O.", "...", ".O." }
+  local bytes = (table.concat(px):gsub(".", function(ch) return ch == "O" and O or E end))
+  low = ED.outline(bytes, 6, 3, 3, { { 0, 0 }, { 3, 0 } })
+  check(low and low[1] == 1 and low[2] == 0 and low[3] == false, "outline: per column, over every cell")
+  eq(ED.outline(E:rep(18), 6, 3, 3, { { 0, 0 } }), nil, "outline: empty art")
 end
 
 print("")
