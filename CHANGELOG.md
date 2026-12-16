@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.6 (2026-12-16)
+
+### Fixed
+
+- The launcher's dependency list shows where to get each optional mod (National Dex Gen 3,
+  Modern Spawns, G9 Battle Sprites Gen 3, Gen 3 HD Sprites) instead of "Source: Unknown".
+
 ## 2.2.5 (2026-12-14)
 
 ### Changed

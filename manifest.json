@@ -1,7 +1,7 @@
 {
   "id": "wilds_of_hoenn",
   "name": "Vivid Worlds",
-  "version": "2.2.5",
+  "version": "2.2.6",
   "api": 2,
   "entry": "main.lua",
   "profile": "content",
@@ -16,6 +16,12 @@
     "g9-battle-sprites-gen3",
     "gen3-hd-sprites"
   ],
+  "dependency_sources": {
+    "national_dex_gen3": "poooooby/national_dex_gen3",
+    "modern_spawns": "poooooby/g1r_modern_spawns",
+    "g9-battle-sprites-gen3": "poooooby/g9-battle-sprites-gen3",
+    "gen3-hd-sprites": "poooooby/gen3-hd-sprites"
+  },
   "conflicts": [
     "wildfollowers",
     "wilds_of_firered",
