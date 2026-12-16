@@ -3132,6 +3132,18 @@ function EnginePatch.localHour()
   return okD and type(d) == "table" and tonumber(d.hour) or nil
 end
 
+--- True while a render pipeline draws the world (SuperVoxel69's 3D view ...): the engine
+--- then draws every actor as an upright card around its own tile (display.lua
+--- drawClaimedField -> FieldView billboard pass; SuperVoxel69 cuts each card to a fixed
+--- box round the actor's feet), so the follower's flat-view spacing / ducking only cut it.
+--- False when unknown (no Pipelines module, an older engine).
+function EnginePatch.cardActors()
+  local Pipelines = loadModule("src.render.Pipelines")
+  if not (Pipelines and Pipelines.worldPipeline) then return false end
+  local ok, id = pcall(Pipelines.worldPipeline)
+  return ok and id ~= nil
+end
+
 function EnginePatch.healingActive()
   local Heal = loadModule("src.core.game3.pokecenter_heal")
   if not (Heal and Heal.isActive) then return false end

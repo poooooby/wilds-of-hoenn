@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- With SuperVoxel69's 3D view on, a big partner (Lugia, Wailord, Groudon ...) walking up is no
+  longer cut off in a straight line or hidden behind you: in 3D your partner stands on its own
+  tile, whole, and the 3D view decides what is in front. It also no longer ducks or squeezes
+  there (that was for the flat view's roofs and trees).
+
 ## 2.2.6 (2026-12-16)
 
 ### Fixed

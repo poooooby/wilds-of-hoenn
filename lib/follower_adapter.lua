@@ -487,7 +487,8 @@ local function solidTile(x, y) return EnginePatch.isWall(x, y) == true end
 function FollowerAdapter:_tickDuck(npc, r)
   local cfg = Config.FOLLOWER_DUCK
   local wantDy, wantDuck, wantSqueeze, wantDx = 0, 0, 0, 0
-  if EnginePatch.coversActors and EnginePatch.isWall and (r.recall or 1) >= 1 and npc.px and npc.py then
+  if EnginePatch.coversActors and EnginePatch.isWall and (r.recall or 1) >= 1 and npc.px and npc.py
+      and not self.cards then
     local height = r.headLift and r:headLift() or nil
     if height and height > CELL then
       local cx = npc.px + CELL / 2 + (r.pushX or 0)
@@ -811,6 +812,11 @@ function FollowerAdapter:tick()
   end
   -- walking out of a doorway: hidden in it, fading in as it steps out; nothing
   -- else (a scene, a Forager trip ...) starts until it is out
+  -- a render pipeline draws the world (SuperVoxel69's 3D view): every actor is an upright
+  -- card on its own tile, cut to a box round its feet, so the flat view's spacing and
+  -- ducking below only cut the partner off; it stands on its own tile and the 3D view
+  -- decides what is in front (eased back like a turn)
+  self.cards = EnginePatch.cardActors and EnginePatch.cardActors() or false
   self:_tickRipple(npc)
   local emerging = self:_tickEmerge(npc)
   local scene = nil
@@ -853,7 +859,8 @@ function FollowerAdapter:tick()
     -- (measured: side views are seldom centred). Eased so a turn glides.
     local PmdRenderer = lazy("pmd_renderer")
     local cw = PmdRenderer.contentSize(r.info, r:hdScale())
-    local push = ActorRenderer.followerPush(npc.facing, cw, r:headLift(), r:frontReach(npc.facing))
+    local push = self.cards and 0
+      or ActorRenderer.followerPush(npc.facing, cw, r:headLift(), r:frontReach(npc.facing))
     local tx, ty = ActorRenderer.behindOffset(npc.facing, push)
     if not Config.smoothFollow(self.mod) then
       -- Smooth Follow off: spaced out the same, but no glide -- it snaps to its place
@@ -955,7 +962,7 @@ function FollowerAdapter:tick()
   -- frame's width in every direction before: a big frame trailed far above the player
   -- walking down and crowded over them walking up.) Unreadable art -> the frame width.
   local pushback = 0
-  if self.renderer.style == SpriteSource.STYLE_POKEMMO then
+  if self.renderer.style == SpriteSource.STYLE_POKEMMO and not self.cards then
     -- (at rest its stand frame's reach: a walk frame can lunge further; "at rest" =
     -- still for a few ticks, not the one-tick pause between two steps)
     if moving then self.stillTicks = 0 else self.stillTicks = (self.stillTicks or 0) + 1 end

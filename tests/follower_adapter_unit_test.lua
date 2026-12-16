@@ -468,6 +468,16 @@ npc.facing = "left"
 fa:tick()
 check(fa.renderer.pushX > 0 and fa.renderer.pushX < sideX, "switched back on: a turn glides again")
 for _ = 1, 60 do fa:tick() end
+-- a render pipeline draws the world (SuperVoxel69's 3D cards): back onto its own tile,
+-- eased like a turn; switched off again, the spacing comes back
+fakeEngine.cardActors = function() return true end
+fa:tick()
+check(fa.renderer.pushX > 0 and fa.renderer.pushX < sideX, "3D cards: the spacing eases away, not snapping")
+for _ = 1, 60 do fa:tick() end
+check(fa.renderer.pushX == 0 and fa.renderer.pushY == 0, "3D cards: the partner stands on its own tile")
+fakeEngine.cardActors = nil
+for _ = 1, 60 do fa:tick() end
+eq(fa.renderer.pushX, sideX, "3D cards off: the spacing is back")
 -- a push of 0 facing down must not leave the follower off to the side after walking
 -- sideways: its offset eases back to 0 anyway
 HF.down = 0
@@ -1503,6 +1513,13 @@ do
   eq(r.duckDy, Cfg.FOLLOWER_DUCK.nudge, "duck: settles on the full nudge")
   eq(r.duck, 1 - Cfg.FOLLOWER_DUCK.minScale, "duck: ...and the deepest squash")
   eq(r.squeeze, 0, "duck: a roof behind its middle is ducked under, not squeezed")
+  -- 3D cards (a render pipeline draws the world): no duck, eased back up
+  f.cards = true
+  for _ = 1, 60 do f:_tickDuck(d, r) end
+  eq(r.duck, 0, "duck: 3D cards: no squash")
+  eq(r.duckDy, 0, "duck: 3D cards: no nudge")
+  f.cards = false
+  for _ = 1, 60 do f:_tickDuck(d, r) end
   check(f:isCramped(), "duck: crouching under it: cramped")
   check((f.sweatAge or 0) > 0, "duck: ...and sweating")
   -- the map is only asked again when the tiles the art spans change

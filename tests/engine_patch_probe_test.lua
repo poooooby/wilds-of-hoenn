@@ -121,6 +121,15 @@ do
   end
 end
 
+-- 3D world pipelines (SuperVoxel69): EnginePatch.cardActors asks Pipelines.worldPipeline
+-- whether actors are drawn as upright cards; a rename would quietly bring back the flat
+-- view's spacing / ducking there (the partner cut off at its card's edge).
+do
+  local okP, Pipelines = pcall(require, "src.render.Pipelines")
+  check(okP and type(Pipelines.worldPipeline) == "function", "engine: Pipelines.worldPipeline (3D cards)")
+  check(EnginePatch.cardActors() == false, "EnginePatch.cardActors: no pipeline on -> false")
+end
+
 -- Water reflections and ripples for wild Pokemon and the follower (lib/reflection.lua,
 -- EnginePatch.reflectionKind/reflectiveAt/reflectionWobble/coverReflections/
 -- ripplesAt/startRipple, and the optional drawBehind wrap): every engine piece they
