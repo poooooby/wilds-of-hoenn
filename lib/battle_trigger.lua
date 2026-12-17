@@ -70,6 +70,7 @@ end
 
 -- (a pending battle forgotten: nothing waits for it any more)
 function BattleTrigger:_unpend()
+  if EnginePatch.unpinWildHeldItem then EnginePatch.unpinWildHeldItem() end
   self.pendingId, self.pendingLured, self.pendingAge, self.pendingIdle = nil, false, nil, nil
   self.pendingStarted = nil
 end
@@ -89,6 +90,8 @@ end
 --- main.lua's battle.started: the battle we are waiting for really opened (see
 --- _onBattleEnded: a `done` with no battle behind it means the engine refused it).
 function BattleTrigger:onBattleStarted()
+  -- (a pin its build did not use -- a FireRed battle, a legendary -- is not left for the next)
+  if EnginePatch.unpinWildHeldItem then EnginePatch.unpinWildHeldItem() end
   if self.pendingId ~= nil then self.pendingStarted = true end
 end
 
@@ -244,6 +247,12 @@ function BattleTrigger:onPlayerBumped(entity)
   -- worn down by the player's Battler (lib/overworld_battle.lua keeps its fighter on it):
   -- the real battle starts with the HP it has left, and with that fighter's IVs so its max
   -- HP is the same one the damage was dealt against
+  -- the item it was seen holding (rolled as it appeared; Frisk shows it): the battle's foe
+  -- holds exactly that, or nothing (RSE re-rolls it while building the battle: pinned)
+  if not entity.roamer and entity.heldRolled then
+    enc.item = entity.heldItem or 0
+    if EnginePatch.pinWildHeldItem then EnginePatch.pinWildHeldItem(enc.item) end
+  end
   local ow = not entity.roamer and entity.owWild
   if type(ow) == "table" and (tonumber(ow.hp) or 0) > 0 then
     enc.ivs, enc.hp = ow.ivs or enc.ivs, ow.hp

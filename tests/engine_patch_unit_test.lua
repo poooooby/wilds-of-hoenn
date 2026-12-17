@@ -482,8 +482,15 @@ bagFull = false
 check(EnginePatch.bagCanAdd(13, 1), "bagCanAdd: an item that fits")
 eq(#bagLog, 1, "...and asking adds nothing")
 local catalog = EnginePatch.itemCatalog({ content = { items = { each = function()
-  local list = { { "DAWN_STONE", { id = "DAWN_STONE", name = "Dawn Stone", index = 900, price = 0 } },
-                 { "POTION", { id = "POTION", name = "Potion", index = 13 } } }
+  local list = { { "DAWN_STONE", { id = "DAWN_STONE", name = "Dawn Stone", index = 900, price = 0, fieldUse = "evo" } },
+                 { "POTION", { id = "POTION", name = "Potion", index = 13 } },
+                 { "HONEY", { id = "HONEY", name = "HONEY", index = 1505, price = 300, pocket = "ITEMS" } },
+                 { "ADAMANT_MINT", { id = "ADAMANT_MINT", name = "ADAMANT MINT", index = 1610, price = 1000,
+                                     pocket = "ITEMS", effect = "ADAMANT_MINT" } },
+                 { "MEGA_RING", { id = "MEGA_RING", name = "MEGA RING", index = 1700, price = 0,
+                                  pocket = "KEY_ITEMS", importance = 1 } },
+                 { "HEAL_BALL", { id = "HEAL_BALL", name = "HEAL BALL", index = 1600, price = 300, pocket = "POKE_BALLS" } },
+                 { "TM51", { id = "TM51", name = "TM51", index = 1100, price = 3000, pocket = "TM_CASE" } } }
   local i = 0
   return function() i = i + 1 if list[i] then return list[i][1], list[i][2] end end
 end } } })
@@ -495,6 +502,18 @@ eq(byName["POTION"].use, "heal", "...with their use kind")
 check(byName["HM08"] and byName["HM08"].isHm, "...flagging HMs")
 check(byName["Dawn Stone"] and byName["Dawn Stone"].extra, "an item another mod registered (index 900+) is added as extra")
 check(byName["Dawn Stone"].use == "evo", "...as an evolution item")
+check(byName["HONEY"] and not byName["HONEY"].extra and byName["HONEY"].pocket == "ITEMS" and byName["HONEY"].use == "none",
+  "a registered held item (Honey) is an ordinary item, not an evolution one")
+eq(byName["ADAMANT MINT"] and byName["ADAMANT MINT"].use, "level", "a registered item with a Bag use of its own (a Mint): never found")
+eq(byName["MEGA RING"] and byName["MEGA RING"].pocket, "KEY_ITEMS", "a registered key item stays a key item")
+eq(byName["HEAL BALL"] and byName["HEAL BALL"].pocket, "POKE_BALLS", "a registered ball is a ball")
+check(byName["TM51"] and byName["TM51"].isTm, "a registered TM is a TM")
+do
+  local FI = assert(loadfile("lib/forage_items.lua"))()
+  eq(FI.weightOf(byName["ADAMANT MINT"]), 0, "...so the Forager never finds a Mint")
+  eq(FI.weightOf(byName["MEGA RING"]), 0, "...nor the Mega Ring")
+  check(FI.weightOf(byName["HONEY"]) > 0, "...but can find Honey")
+end
 check(EnginePatch.playSuccess(), "playSuccess plays SE_SUCCESS")
 eq(seLog[1], 25, "...the right id")
 eq(EnginePatch.measureText("abc"), 18, "measureText reads the engine font")

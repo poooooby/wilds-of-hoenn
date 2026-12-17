@@ -15,6 +15,7 @@ Config.DEFAULTS = {
   flyers = true,
   smooth_follow = true,
   show_follower = true,
+  follow_lead = true,
   portraits = true,
   wild_reacts = true,
   safe_towns = true,
@@ -77,6 +78,24 @@ Config.SPAWN_AMOUNT = {
   normal = { min = Config.MIN_VISIBLE, max = Config.MAX_VISIBLE, tilesPer = Config.TILES_PER_ADDITIONAL },
   high = { min = 2, max = 12, tilesPer = 13 },   -- about one and a half times
 }
+
+-- The partner's ability while it stands with you (lib/partner_flavour.lua), in ticks.
+Config.PARTNER_FLAVOUR = {
+  -- Dancer: the first dance `after` standing still, then every `every`; `ticks` long (the
+  -- PMD Dance sheet loops; without one it turns about every `turnTicks`, hopping `hopPx`)
+  dance = { after = 480, every = { 1200, 2400 }, ticks = 150, turnTicks = 18, hopPx = 3 },
+  -- Truant / Comatose: nods off `after` standing still, up the moment you move on
+  nap = { after = 1200 },
+  -- an ability in its weather: Idle at `idleSpeed`; `hops` hops of `hopTicks` / `hopPx`,
+  -- the first `first` standing still, then every `every`
+  weather = { idleSpeed = 1.4, first = 120, every = { 360, 600 }, hops = 2, hopTicks = 12, hopPx = 4 },
+  -- Natural Cure / Healer: every `steps` steps it has a status condition, `chance` % to shake it off
+  cure = { steps = 128, chance = 30 },
+}
+
+-- The LEAD Pokemon's ability: this many more (or fewer) wild Pokemon per terrain than the
+-- Spawn Amount says (never below 1) -- the cart's encounter-rate abilities, made visible.
+Config.SPAWN_AMOUNT_ABILITY = { ILLUMINATE = 1, ARENA_TRAP = 1, STENCH = -1, WHITE_SMOKE = -1 }
 
 -- Sweet Scent used in the field while Show Wild Mons is on: instead of the engine's
 -- instant wild battle, `min`..`max` wild Pokemon are called to free spawn cells
@@ -361,6 +380,27 @@ Config.REACT = {
     -- a group's members join its leader's "!" / anger mark one by one
     memberLag = { 4, 16 },
   },
+  -- the LEAD Pokemon's ability (like the cart's own field abilities; lib/engine_patch.lua
+  -- abilityName): `chase` / `flee` x the % a reaction of that kind starts (capped at 100),
+  -- `reach` + the tiles a Pokemon notices the player from (min 1; `skittishOnly`: only
+  -- skittish ones). Intimidate & co. put them off charging and send the weak running; Stench
+  -- & co. and Keen Eye let the player come closer.
+  ability = {
+    INTIMIDATE = { chase = 0.5, flee = 1.5 },
+    PRESSURE = { chase = 0.5, flee = 1.5 },
+    UNNERVE = { chase = 0.5, flee = 1.5 },
+    STENCH = { reach = -1 },
+    WHITE_SMOKE = { reach = -1 },
+    QUICK_FEET = { reach = -1 },
+    INFILTRATOR = { reach = -1 },
+    KEEN_EYE = { reach = -1, skittishOnly = true },
+  },
+  -- Cute Charm on the lead: a wild Pokemon of the other gender within `radius` tiles of the
+  -- moving player rolls `chance` % (a miss rests `missCooldown`) and comes over instead --
+  -- walking up (`frames` a step, within `leash` tiles) to stop beside the player, hearts over
+  -- its head, gazing at them `adoreTicks`; then it goes home. No battle unless walked into.
+  admire = { ability = "CUTE_CHARM", radius = 3, chance = 30, missCooldown = 600, frames = 12,
+             leash = 5, adoreTicks = 180, cooldown = 1800 },
 }
 
 -- A wild Pokemon whose fight with the Battler is broken off (its job changed: lib/
@@ -532,13 +572,19 @@ Config.OW_BATTLE = {
   restCheck = 30,       -- ticks between "healed yet?" checks while resting
   popupTicks = 110,     -- "+EXP" label time
   expShare = 0.5,       -- fraction of the engine's EXP value a win is worth
-  dropChance = 25,      -- % of knockouts that shake loose the wild Pokemon's held item (if it holds one)
+  dropChance = 25,
+  -- ...or this % for a Battler with one of these abilities
+  dropByAbility = { SUPER_LUCK = 50, COMPOUND_EYES = 50, PICKPOCKET = 100, MAGICIAN = 100 },      -- % of knockouts that shake loose the wild Pokemon's held item (if it holds one)
   dropShowAt = 18,      -- ticks after the knockout before the dropped item glints on the ground
   resumeFrac = 0.25,    -- healed past this share of max HP (with PP) it may fight again
 }
 
 -- Forager role (lib/forager.lua, lib/forage_items.lua): all ticks / px / cells.
 -- It only ever leaves the player's side for a find, and every trip finds something.
+-- Frisk (the partner's ability): a glint over each wild Pokemon holding an item, `show`
+-- ticks of every `every` (staggered by Pokemon), `gap` px above its head mark line
+Config.FRISK = { every = 150, show = 80, gap = 2 }
+
 Config.FORAGE = {
   minSpread = 3,         -- the find is this many cells from the PLAYER ...
   maxSpread = 5,         -- ... to this many
@@ -582,6 +628,20 @@ Config.FORAGE = {
     { 0.80, 1.35, 1.0, 0 },-- 130-199
     { 0.70, 1.40, 1.6, 1.0 }, -- 200-254
     { 0.60, 1.40, 2.6, 2.5 }, -- 255
+  },
+  -- abilities that make a better forager (by the ability's name, lib/engine_patch.lua
+  -- abilityName): `interval` x the wait between finds, `rare` x the odds of tiers 2-4
+  -- (a tier still needs its friendship gate). Pickup: the cart's own item finder. `favor` +
+  -- `favorChance`: that share of its finds are first looked for among those items only
+  -- (ForageItems.FAVOR: honey = WoobleDex's Honey, berry = the berry pocket, ball = balls).
+  abilityBoost = {
+    PICKUP = { interval = 0.6, rare = 1.6 },
+    HONEY_GATHER = { favor = "honey", favorChance = 0.35 },
+    HARVEST = { favor = "berry", favorChance = 0.5 },
+    CUD_CHEW = { favor = "berry", favorChance = 0.5 },
+    RIPEN = { favor = "berry", favorChance = 0.5 },
+    GLUTTONY = { favor = "berry", favorChance = 0.5 },
+    BALL_FETCH = { favor = "ball", favorChance = 0.5 },
   },
   evoTop = 3000,         -- an evolution item this dear (or dearer) is tier 4, else tier 3
   maxTmPrice = 3000,     -- TMs dearer than this are "high level" and never found
@@ -988,6 +1048,11 @@ end
 --- reading it would hide the partner of a player who has had it out ever since.
 function Config.followerOn(mod)
   return optGet(mod, "show_follower") ~= false
+end
+
+--- Lead Follows: a Pokemon moved to the front of the party becomes the partner (on Follow).
+function Config.followLeadOn(mod)
+  return optGet(mod, "follow_lead") ~= false
 end
 
 --- The controller button / keyboard key that switches the partner between Battle and

@@ -520,6 +520,68 @@ for _, a in ipairs(actors) do
   check(a.elevation ~= nil, "actor has an elevation for applyDrawOrder")
 end
 
+-- ------- the lead's ability: Illuminate one more wild Pokemon a terrain, Stench one fewer
+do
+  local smA = SpawnManager.new(mod)
+  local realLead, realAb = fakeEngine.leadPartyMon, fakeEngine.abilityName
+  local ab = nil
+  fakeEngine.leadPartyMon = function() return { level = 10, species = 1 } end
+  fakeEngine.abilityName = function() return ab end
+  local row = { min = 2, max = 6, tilesPer = 10 }
+  local function want(a) ab = a smA._abDeltaAt = nil return smA:_wantFor(30, row) end
+  eq(want(nil), 5, "no ability: the Spawn Amount's own count")
+  eq(want("ILLUMINATE"), 6, "Illuminate: one more")
+  eq(want("ARENA_TRAP"), 6, "Arena Trap: one more")
+  eq(want("STENCH"), 4, "Stench: one fewer")
+  eq(want("WHITE_SMOKE"), 4, "White Smoke: one fewer")
+  ab = "STENCH" smA._abDeltaAt = nil
+  eq(smA:_wantFor(1, { min = 1, max = 1, tilesPer = 99 }), 1, "...never below 1")
+  eq(smA:_wantFor(0, row), 0, "no eligible tiles: none at all")
+  fakeEngine.leadPartyMon, fakeEngine.abilityName = realLead, realAb
+end
+
+-- ------- Frisk: a glint over the ones holding an item, only with a Frisk partner out
+do
+  local C = V.require("config")
+  local held, plain
+  for _, id in ipairs(sm.order) do
+    local e = sm.entities[id]
+    if not held then held = e elseif not plain then plain = e end
+  end
+  if held and not plain then -- (a second one beside it: a copy on the next cell)
+    local id = held.id + 1000
+    plain = {}
+    for k, v in pairs(held) do plain[k] = v end
+    plain.id, plain.cellX, plain.px = id, held.cellX + 1, held.px + 16
+    plain.renderer = setmetatable({}, { __index = held.renderer })
+    sm.entities[id] = plain
+    sm.order[#sm.order + 1] = id
+  end
+  check(held and plain, "staged: two wild Pokemon for Frisk")
+  if held and plain then
+    held.heldItem, plain.heldItem = 139, nil
+    held.fx, plain.fx = nil, nil
+    local function glints(ability)
+      sm.partnerAbility = ability
+      local over = {}
+      for t = 0, C.FRISK.every - 1 do
+        sm.ticks = t
+        local list = {}
+        sm:collectActors(list)
+        for _, a in ipairs(list) do
+          if a.kind == "ow_forage_sparkle" then over[a.i] = true end
+        end
+      end
+      return over
+    end
+    local seen = glints("FRISK")
+    check(seen[90900 + held.id], "Frisk: the one holding an item glints")
+    check(not seen[90900 + plain.id], "Frisk: one holding nothing does not")
+    check(next(glints("PICKUP")) == nil, "another ability (or none): no glints")
+    sm.partnerAbility = nil
+  end
+end
+
 -- ------- refill respects _cellFree: a fully-occupied strip refuses new spawns
 tables.TINY = { land = { rate = 10, slots = {} } }
 fakeEngine.mapBounds = function() return 1, 1 end

@@ -38,6 +38,10 @@ end
 local ok, why = ForageItems.allowed(item("HM01", "TM_CASE", 0, { isHm = true }), CFG)
 check(ok == false and why == "hm", "allowed() says why")
 check(ForageItems.allowed(nil, CFG) == false, "no entry is not allowed")
+local okMail, whyMail = ForageItems.allowed(item("ORANGE MAIL", "ITEMS", 50), CFG)
+check(okMail == false and whyMail == "mail", "Mail is never found (it is for trading letters)")
+eq(ForageItems.weightOf(item("HARBOR MAIL", "ITEMS", 50), CFG), 0, "...any Mail")
+check(ForageItems.allowed(item("POTION", "ITEMS", 300, { use = "heal" }), CFG) == true, "...other items still are")
 
 -- ------- TMs: only the cheap ones
 check(w(item("TM04 Calm Mind", "TM_CASE", 2000, { isTm = true })) > 0, "a low-tier TM can be found")
@@ -122,6 +126,13 @@ eq(tw(0)[3] + tw(0)[4], 0, "a friendship-0 Pokemon finds nothing rare")
 check(tw(255)[3] > tw(200)[3] and tw(200)[3] > tw(130)[3], "rare finds grow with friendship above the gate")
 check(tw(255)[4] > tw(200)[4], "...very rare too")
 check(tw(255)[1] < tw(0)[1], "common finds fade as friendship grows")
+do
+  local boost = { rare = 1.6 }
+  local a, b = ForageItems.tierWeights(255, nil, boost), tw(255)
+  eq(a[1], b[1], "Pickup: common finds keep their weight")
+  for t = 2, 4 do check(math.abs(a[t] - b[t] * 1.6) < 1e-9, "Pickup: tier " .. t .. " x1.6") end
+  eq(ForageItems.tierWeights(0, nil, boost)[3], 0, "Pickup: a gated tier stays gated")
+end
 eq(ForageItems.band(-5), 1, "friendship below 0 is the first band")
 eq(ForageItems.band(300), 6, "...above 255 the last")
 eq(ForageItems.band(nil), 1, "...and none at all is 0")
@@ -194,6 +205,36 @@ for _ = 1, 2000 do
   seen[x.name] = (seen[x.name] or 0) + 1
 end
 check(seen["Potion"] > 0 and seen["Super Potion"] > 0, "both tiers come up")
+
+-- ------- ability favours (Config.FORAGE.abilityBoost: Honey Gather, berries, Ball Fetch)
+do
+  local honey = item("HONEY", "ITEMS", 300)
+  honey.id = "HONEY"
+  local fpool = ForageItems.buildPool({ potion, item("Oran Berry", "BERRY_POUCH", 20),
+    item("POK\195\169 BALL", "POKE_BALLS", 200), honey, superPotion }, CFG)
+  local function share(boost, want, n)
+    local r, hit = lcg(5), 0
+    for _ = 1, n do
+      local e = ForageItems.roll(fpool, 70, r, nil, CFG, boost)
+      if want(e) then hit = hit + 1 end
+    end
+    return hit / n
+  end
+  local isHoney, isBerry, isBall = ForageItems.FAVOR.honey, ForageItems.FAVOR.berry, ForageItems.FAVOR.ball
+  local plainHoney = share(nil, isHoney, 4000)
+  local gather = share({ favor = "honey", favorChance = 0.35 }, isHoney, 4000)
+  check(gather > plainHoney + 0.25, string.format("Honey Gather: Honey %.2f of finds vs %.2f", gather, plainHoney))
+  local berries = share({ favor = "berry", favorChance = 0.5 }, isBerry, 4000)
+  check(berries > share(nil, isBerry, 4000) + 0.35, string.format("Harvest & co.: berries %.2f of finds", berries))
+  local balls = share({ favor = "ball", favorChance = 0.5 }, isBall, 4000)
+  check(balls > share(nil, isBall, 4000) + 0.35, string.format("Ball Fetch: balls %.2f of finds", balls))
+  -- nothing it favours fits / exists: the usual roll
+  local e = ForageItems.roll(fpool, 70, lcg(2), function(x) return not isHoney(x) end, CFG, { favor = "honey", favorChance = 1 })
+  check(e and not isHoney(e), "no Honey that fits: an ordinary find instead")
+  local nopool = ForageItems.buildPool({ potion }, CFG)
+  check(ForageItems.roll(nopool, 70, lcg(2), nil, CFG, { favor = "berry", favorChance = 1 }) == potion,
+    "no berries at all: an ordinary find")
+end
 
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

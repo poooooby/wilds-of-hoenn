@@ -106,6 +106,32 @@ do
   check(m == a and role == "forage", "nor does an egg")
 end
 
+-- ------- Lead Follows off: a new lead does not take over; on again, the NEXT change does
+do
+  local mod = newMod()
+  local on = false
+  local c = Companion.new(mod, { followLead = function() return on end })
+  local a, b, d, e = mon(10), mon(20), mon(30), mon(40)
+  local m, role = c:resolve({ a, b, d })
+  eq(m, a, "Lead Follows off: the first lead still follows (nothing chosen yet)")
+  m, role = c:resolve({ b, a, d })
+  check(m == a and role == "follow", "...another Pokemon put first: the partner stays")
+  eq(mod.store["companion/state"].lead, 20, "...the new lead noted")
+  c:set(d, "forage")
+  m, role = c:resolve({ b, a, d })
+  check(m == d and role == "forage", "...the party menu still picks another")
+  on = true
+  m, role = c:resolve({ b, a, d })
+  check(m == d and role == "forage", "turned back on: no swap for the lead it already saw")
+  m, role = c:resolve({ e, b, a, d })
+  check(m == e and role == "follow", "...the next lead change swaps")
+  on = false
+  m = c:resolve({ mon(50, { hp = 0 }), b, e, d })
+  eq(m, e, "off: a fainted lead changes nothing")
+  m = c:resolve({ b, a, d })
+  eq(m, b, "off: the partner left the party -> the first healthy one follows (as ever)")
+end
+
 -- ------- an old save (no lead remembered): the current lead is only noted, no switch
 do
   local mod = newMod()

@@ -33,6 +33,7 @@ local CFG = {
   perkMax = 45, perkMin = 30, forageSpeedMin = 2.2, forageSpeedMax = 3.0, runSpeed = 4,
   digTicks = 12, cryPause = 6, cryGap = 10, rarePause = 20, rarePause4 = 30,
   popupTicks = 40, popupTicksRare = 60, popupTicksTop = 80,
+  abilityBoost = { PICKUP = { interval = 0.6, rare = 1.6 } },
 }
 
 -- a long open road with a wall column at x = 40 (north of y = 30 only)
@@ -374,6 +375,25 @@ do
   check(mean0 > 125 and mean0 < 155, string.format("friendship 0 waits ~140 s on average (%.0f s)", mean0))
   check(mean255 > 80 and mean255 < 100, string.format("friendship 255 waits ~90 s (%.0f s)", mean255))
   check(f:goal(nil) == f:goal(0), "no friendship counts as 0")
+end
+
+-- ------- Pickup: finds come sooner and lean rarer (Config.FORAGE.abilityBoost)
+do
+  local f = Forager.new({ cellFree = open, cfg = Config.FORAGE })
+  local pick = f:boostOf("PICKUP")
+  check(pick and pick.interval < 1 and pick.rare > 1, "Pickup has a boost: a shorter wait, rarer finds")
+  eq(f:boostOf("OVERGROW"), nil, "another ability has none")
+  eq(f:boostOf(nil), nil, "no ability known: none")
+  f.goalRoll = 0.5
+  eq(f:goal(130, pick), math.floor(f:goal(130) * pick.interval), "Pickup's wait is the usual one x its interval")
+  -- the roll is told the boost
+  local seen
+  local g = newForager({ rollItem = function(_, boost) seen = boost return { name = "Potion", tier = 1 } end })
+  walk(g, 20, 200, nil, { ability = "PICKUP" })
+  eq(seen, CFG.abilityBoost.PICKUP, "a Pickup forager's roll gets its boost")
+  local plain = newForager({ rollItem = function(_, boost) seen = boost or "none" return { name = "Potion", tier = 1 } end })
+  walk(plain, 20, 200)
+  eq(seen, "none", "...a plain one's none")
 end
 
 -- ------- the real defaults

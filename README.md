@@ -54,7 +54,17 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
 - ⚔️ **Battler:** stand still and it fights wild Pokémon around you with its real moves, earning
   EXP (Exp. Share works). It never faints, and new moves and evolutions are offered after a fight.
 - 🍂 **Forager:** on routes and in caves it digs up items as you walk. Friendlier partners find
-  more and rarer items.
+  more and rarer items, and a partner with **Pickup** is a natural: it finds them sooner and
+  turns up rare ones more often. **Honey Gather** turns up Honey, **Harvest**, **Cud Chew**,
+  **Ripen** and **Gluttony** Berries, and **Ball Fetch** Poké Balls.
+- 🧬 **Abilities at your side:** your partner's ability shows on the field. With **Frisk** it
+  spots wild Pokémon holding an item (a twinkle over them), and that is the item they hold in
+  battle. A Battler with **Super Luck** or **Compound Eyes** knocks a held item loose more often,
+  and one with **Pickpocket** or **Magician** always does. A **Dancer** breaks into a dance now
+  and then, **Truant** and **Comatose** Pokémon doze off when you stand around, Pokémon that
+  love the weather (Swift Swim in the rain, Chlorophyll in the sun, Sand Veil in a sandstorm,
+  Ice Body in the snow ...) hop about happily in it, and **Natural Cure** or **Healer** shakes
+  off a status condition now and then as you walk.
 - 🚲 It rides along in its Poké Ball on a bike, when you Fly, and during cutscenes.
 - ♨️ It takes a soak with you in Lavaridge Town's hot spring, sinking into the water just like
   you do.
@@ -67,6 +77,13 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
   down. Some sleep by night or by day, diggers
   burrow, hunters chase prey, and some glow after dark. Ghosts now and then fade from sight
   and drift back in a few steps away.
+- 🎭 **Your lead's ability matters out here too:** wild Pokémon think twice about charging a
+  lead with **Intimidate**, **Pressure** or **Unnerve** and run from it more readily; **Stench**,
+  **White Smoke**, **Quick Feet** and **Infiltrator** let you slip a step closer before anyone
+  notices (**Keen Eye** does for the skittish ones). **Illuminate** and **Arena Trap** draw one
+  more wild Pokémon out, **Stench** and **White Smoke** keep one away. And with a **Cute Charm**
+  lead, a wild Pokémon of the other gender may come up to gaze at it with hearts in its eyes,
+  then wander home (walk into it to battle as usual).
 - 🌊 **Water life:** swimmers dive and resurface, fish leap, Wailmer spout, and Finizen porpoise
   out at sea.
 - 🕊️ **Birds in the sky:** birds fly overhead, perch on roofs and dive for fish. They are not just
@@ -108,6 +125,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
 | **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
+| **Lead Follows** | ON / OFF | ON | Moving a Pokémon to the front of your party makes it your partner. Off: your partner stays until you pick another in the party menu. |
 | **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
 | **Smooth Follow** | ON / OFF | ON | Your partner glides round turns instead of snapping. |
@@ -154,7 +172,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 
 - **Choosing your partner:** your party's lead is your partner. To change it, pick a Pokémon in
   the party menu and choose **FOLLOW**, **BATTLE** or **FORAGE**. Your pick stays until you
-  change your lead.
+  change your lead (or for good, with **Lead Follows** off).
 - **Battler button:** set one in the options to send your partner in or call it back without a
   menu. In FireRed / LeafGreen, that button no longer opens Help in the overworld.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.

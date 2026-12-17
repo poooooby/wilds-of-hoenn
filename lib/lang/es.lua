@@ -14,6 +14,7 @@ return {
   ["option|Safe Towns"] = "Ciudad segura",
   ["option|Sprite Style"] = "Estilo sprite",
   ["option|Follower"] = "Acompañante",
+  ["option|Lead Follows"] = "Líder sigue",
   ["option|Battler: Pad"] = "Lucha: mando",
   ["option|Battler: Key"] = "Lucha: tecla",
   ["option|Smooth Follow"] = "Seguir suave",
@@ -64,8 +65,10 @@ return {
     "PMDCollab usa sprites al estilo de Mundo Misterioso, con el andar y la espera totalmente animados (las especies sin arte PMD usan HGSS / PokeMMO).",
   ["Builds the Mystery Dungeon sprites and portraits from your imported Explorers of Sky ROM again, from scratch, with the progress bar in the top right corner. Only needed if some of them look wrong or are missing. It turns itself back OFF when it is done."] =
     "Vuelve a crear desde cero los sprites y retratos de Mystery Dungeon a partir de tu ROM importada de Explorers of Sky, con la barra de progreso arriba a la derecha. Solo hace falta si algunos se ven mal o faltan. Al terminar vuelve sola a NO.",
-  ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again). Changing your party order still changes who your partner is."] =
-    "Tu Pokémon compañero camina detrás de ti. No: se queda en su Poké Ball (sus papeles de luchar y buscar, y acariciar / jugar / hablar, esperan a que salga). Cambiar el orden del equipo sigue cambiando quién es tu compañero.",
+  ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again)."] =
+    "Tu Pokémon compañero camina detrás de ti. No: se queda en su Poké Ball (sus papeles de luchar y buscar, y acariciar / jugar / hablar, esperan a que salga).",
+  ["Moving a Pokemon to the front of your party makes it your partner. Off: your partner stays until you pick another one in the party menu."] =
+    "Poner un Pokémon al frente de tu equipo lo hace tu compañero. No: tu compañero se queda hasta que elijas otro en el menú del equipo.",
   ["A controller shoulder button that switches your partner between Battle and Follow while you walk around -- you call it out like a trainer in battle ('Go! Mudkip!', 'Come back, Mudkip!'). In FireRed / LeafGreen that button then no longer opens Help in the overworld; the other shoulder still does."] =
     "Un gatillo del mando que cambia a tu compañero entre luchar y seguirte mientras caminas: lo llamas como un entrenador en combate ('¡Adelante, Mudkip!', '¡Vuelve, Mudkip!'). En Rojo Fuego / Verde Hoja ese botón ya no abre la Ayuda fuera de combate; el otro sí.",
   ["The keyboard key that switches your partner between Battle and Follow while you walk around. E and Q are the game's R and L buttons (in FireRed / LeafGreen that one then no longer opens Help in the overworld); R is a free key."] =
@@ -117,6 +120,7 @@ return {
   ["%s is already doing that."] = "%s ya está haciendo eso.",
   ["Nothing happened."] = "No ha pasado nada.",
   ["Found %s!"] = "¡Encontró %s!",
+  ["Feels better!"] = "¡Se siente mejor!",
   ["Two POKéMON are out! There's no clear shot!"] = "¡Hay dos POKéMON! ¡No hay tiro limpio!",
   ["A wild %s group appeared!"] = "¡Apareció un grupo de %s salvajes!",
   ["%s's group cheers it on!"] = "¡El grupo de %s lo anima!",

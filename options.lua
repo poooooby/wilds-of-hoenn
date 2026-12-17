@@ -102,7 +102,14 @@ return {
     label = "Follower",
     type = "toggle",
     default = true,
-    description = "Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again). Changing your party order still changes who your partner is.",
+    description = "Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again).",
+  },
+  {
+    key = "follow_lead",
+    label = "Lead Follows",
+    type = "toggle",
+    default = true,
+    description = "Moving a Pokemon to the front of your party makes it your partner. Off: your partner stays until you pick another one in the party menu.",
   },
   {
     key = "role_pad",

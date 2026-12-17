@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A Forager with the **Pickup** ability (Zigzagoon, Meowth, Teddiursa, Munchlax ...) is a
+  better forager: it finds items about 40 % sooner and rare finds come up more often (rare
+  finds still need the usual friendship). Works with WoobleDex's abilities, including an
+  Ability Capsule or Ability Patch.
+- More abilities on the field. Your partner's: **Honey Gather** forages Honey, **Harvest** /
+  **Cud Chew** / **Ripen** / **Gluttony** Berries and **Ball Fetch** Poké Balls; **Frisk**
+  shows which wild Pokémon hold an item (they keep that item in the battle); a Battler with
+  **Super Luck** / **Compound Eyes** knocks a held item loose more often, **Pickpocket** /
+  **Magician** always; a **Dancer** (Oricorio dances in PMD style) dances now and then;
+  **Truant** / **Comatose** doze off when you stand around; weather lovers (Swift Swim, Rain
+  Dish, Dry Skin, Hydration in rain; Chlorophyll, Solar Power, Leaf Guard, Flower Gift in sun;
+  Slush Rush, Ice Body, Snow Cloak in snow; Sand Rush, Sand Veil, Sand Force in a sandstorm)
+  hop about happily in their weather; **Natural Cure** / **Healer** shake off a status
+  condition now and then as you walk. Your lead's: **Intimidate**, **Pressure** and
+  **Unnerve** make wild Pokémon less likely to charge and more likely to flee; **Stench**,
+  **White Smoke**, **Quick Feet**, **Infiltrator** (and **Keen Eye**, with skittish ones) let
+  you get a step closer; **Illuminate** / **Arena Trap** bring one more wild Pokémon out,
+  **Stench** / **White Smoke** one fewer; a **Cute Charm** lead draws admirers of the other
+  gender, who come up with hearts and wander home without a battle.
+- **Lead Follows** option (on by default): turn it off and moving a Pokémon to the front of
+  your party no longer changes your partner; pick one in the party menu instead.
+
+### Fixed
+
+- The Forager no longer digs up WoobleDex's special items as if they were evolution stones
+  (Mega Ring, Ability Patch, Mints ...): its items are now sorted like any other (Honey, held
+  items, balls, TMs), and those with a use of their own are never found.
+
+### Changed
+
+- The Forager no longer digs up Mail (Orange Mail, Harbor Mail ...): it is for trading letters
+  with other players, and those were a dozen of its common finds.
+
 ## 2.2.7 (2026-12-17)
 
 ### Fixed

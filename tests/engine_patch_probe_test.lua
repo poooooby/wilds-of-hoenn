@@ -121,6 +121,50 @@ do
   end
 end
 
+-- Abilities (EnginePatch.abilityName, Pickup's forage boost): the battle adapter's id -> name
+-- table and the species' pairs, the way WoobleDex decides a party mon's ability.
+do
+  local okA, Adapter = pcall(require, "src.core.game3.battle.adapter")
+  check(okA and type(Adapter.ABILITY_BY_ID) == "table" and Adapter.ABILITY_BY_ID[53] == "PICKUP",
+    "engine: battle/adapter.lua ABILITY_BY_ID names ability 53 PICKUP")
+  local P = require("src.core.game3.pokemon")
+  check(type(P.abilities) == "function" and type(P.speciesOf) == "function", "engine: Pokemon.abilities / speciesOf")
+  local real = P.abilities
+  P.abilities = function(sp) if sp == 263 then return { 53, 0 } elseif sp == 300 then return { 56, 0 } end return { 0, 0 } end
+  local EP = loadEnginePatch()
+  check(EP.abilityName({ species = 263, personality = 7 }) == "PICKUP", "abilityName: an empty 2nd slot -> the 1st (Pickup)")
+  check(EP.abilityName({ species = 1, abilityId = 53 }) == "PICKUP", "abilityName: no pair -> the stored id")
+  check(EP.abilityName({ species = 300, abilityId = 53, extra = { national_dex_gen3 = { hiddenAbility = true } } }) == "PICKUP",
+    "abilityName: an Ability Patch's hidden ability wins")
+  check(EP.abilityName({ species = 263, isEgg = true }) == nil, "abilityName: an egg has none")
+  P.abilities = real
+end
+
+-- A spawn's held item is the battle's (EnginePatch.pinWildHeldItem): Emerald's battle build
+-- re-rolls the wild foe's item through Encounters.rules().wildHeldItem (battle/init.lua), so
+-- the pin answers that roll once and puts the rules back.
+do
+  local GV = require("src.core.GameVersion")
+  local okV = pcall(GV.set, "emerald")
+  local Enc = require("src.core.game3.encounters")
+  local okR, rules = pcall(Enc.rules)
+  check(okV and okR and type(rules) == "table" and type(rules.wildHeldItem) == "function",
+    "engine: Emerald's encounter rules roll a wild held item (wildHeldItem)")
+  if okR and type(rules) == "table" and type(rules.wildHeldItem) == "function" then
+    local EP = loadEnginePatch()
+    local orig = rules.wildHeldItem
+    check(EP.pinWildHeldItem(139) == true, "pinWildHeldItem: pinned on Emerald")
+    check(rules.wildHeldItem ~= orig, "...the rules' roll is wrapped")
+    check(Enc.rules().wildHeldItem(263) == 139, "...the battle's roll answers the pinned item")
+    check(rules.wildHeldItem == orig, "...once: the rules are put back")
+    EP.pinWildHeldItem(0)
+    check(Enc.rules().wildHeldItem(263) == 0, "a pinned 0 = holds nothing")
+    EP.pinWildHeldItem(139)
+    EP.unpinWildHeldItem()
+    check(rules.wildHeldItem == orig, "an unused pin is taken back")
+  end
+end
+
 -- 3D world pipelines (SuperVoxel69): EnginePatch.cardActors asks Pipelines.worldPipeline
 -- whether actors are drawn as upright cards; a rename would quietly bring back the flat
 -- view's spacing / ducking there (the partner cut off at its card's edge).

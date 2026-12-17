@@ -36,11 +36,12 @@ end
 --- Rolls what a Pokemon with `friendship` will find, WITHOUT bagging it (the
 --- Forager sets out only once it knows it will find something). Only items that
 --- fit in the bag are considered. Returns { entry, name, tier }, or nil when
---- nothing at all can be found (empty pool, full bag).
-function ForageSource:roll(friendship)
-  local entry, tier = ForageItems.roll(self:getPool(), friendship, self.rng, fits, Config.FORAGE)
+--- nothing at all can be found (empty pool, full bag). `boost`: the forager's ability
+--- boost (Config.FORAGE.abilityBoost row) or nil.
+function ForageSource:roll(friendship, boost)
+  local entry, tier = ForageItems.roll(self:getPool(), friendship, self.rng, fits, Config.FORAGE, boost)
   if not entry then return nil end
-  return { entry = entry, name = entry.name, tier = tier, friendship = friendship }
+  return { entry = entry, name = entry.name, tier = tier, friendship = friendship, boost = boost }
 end
 
 --- Puts a rolled find in the bag (at the end of the dig). If the bag filled up
@@ -49,7 +50,7 @@ end
 function ForageSource:commit(rolled)
   if type(rolled) ~= "table" or not rolled.entry then return nil end
   if EnginePatch.bagAdd(rolled.entry.id, 1) then return rolled end
-  local again = self:roll(rolled.friendship)
+  local again = self:roll(rolled.friendship, rolled.boost)
   if again and EnginePatch.bagAdd(again.entry.id, 1) then return again end
   return nil
 end

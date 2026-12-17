@@ -18,6 +18,7 @@ local HotSprings = V.require("hot_springs")
 local ModernSpawns = V.require("modern_spawns_bridge")
 local SpawnFilters = V.require("spawn_filters")
 local SweetScentHearts = V.require("sweet_scent_hearts")
+local ForageSparkle = V.require("forage_sparkle")
 local SpawnFx = V.require("spawn_fx")
 local SkyFlyers = V.require("sky_flyers")
 local WaterLife = V.require("water_life")
@@ -250,7 +251,7 @@ function SpawnManager:trimToAmount()
   local row = Config.spawnAmount(self.mod)
   local p = EnginePatch.playerCell and EnginePatch.playerCell()
   for _, terrain in ipairs({ "land", "water" }) do
-    local want = targetCount(self.source:eligibleCount(terrain), row)
+    local want = self:_wantFor(self.source:eligibleCount(terrain), row)
     local list = {}
     for id, e in pairs(self.entities) do
       if e.terrain == terrain and e.state == Config.STATE.AVAILABLE and not e.engaged and not e.lured
@@ -1004,6 +1005,14 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
     profile = EcoProfile.of(enc.species),
   }
   local e = self.entities[id]
+  -- its held item, rolled the game's way once as it appears (the roamer keeps the engine's):
+  -- Frisk shows it, the Battler's knockout can shake it loose, and a battle gives it to the
+  -- foe (BattleTrigger: the encounter's `item`, pinned on Ruby / Sapphire / Emerald)
+  if not enc.roamer then
+    e.heldItem = tonumber(enc.item) or (EnginePatch.wildHeldItem and EnginePatch.wildHeldItem(enc.species)) or nil
+    if e.heldItem == 0 then e.heldItem = nil end
+    e.heldRolled = true
+  end
   -- one passing for a tree (Sudowoodo) never wanders off, even before it is asked to stand
   -- still (lib/eco_land.lua "mimic")
   if e.profile and e.profile.mimic then e.behavior = "idle" end
@@ -1257,10 +1266,31 @@ end
 --- Tops `terrain` up to its target count. Runs every tick, so it copies nothing: the
 --- usual full map returns after a count, and a spawn picks a cell straight from the
 --- source's filtered list.
+--- The lead's ability's say in how many wild Pokemon are out (Config.SPAWN_AMOUNT_ABILITY:
+--- Illuminate / Arena Trap one more, Stench / White Smoke one fewer, per terrain), read
+--- again every 60 ticks.
+function SpawnManager:_abilityDelta()
+  local now = self.ticks or 0
+  if self._abDeltaAt and now - self._abDeltaAt < 60 and now >= self._abDeltaAt then return self._abDelta or 0 end
+  self._abDeltaAt = now
+  local lead = EnginePatch.leadPartyMon and EnginePatch.leadPartyMon()
+  local ab = lead and EnginePatch.abilityName and EnginePatch.abilityName(lead)
+  self._abDelta = ab and Config.SPAWN_AMOUNT_ABILITY[ab] or 0
+  return self._abDelta
+end
+
+--- The number of wild Pokemon a terrain with `count` eligible tiles keeps out now: the Spawn
+--- Amount option's, plus or minus the lead's ability (never below 1).
+function SpawnManager:_wantFor(count, row)
+  local want = targetCount(count, row)
+  if want <= 0 then return want end
+  return math.max(1, want + self:_abilityDelta())
+end
+
 function SpawnManager:refill(terrain)
   local count = self.source:eligibleCount(terrain)
   if count == 0 then return end
-  local want = targetCount(count, (Config.spawnAmount(self.mod)))
+  local want = self:_wantFor(count, (Config.spawnAmount(self.mod)))
   local have = self:_activeCountFor(terrain)
   if have >= want then return end
   local attempts = 0
@@ -1309,11 +1339,27 @@ function SpawnManager:_reactContext()
     local l = ctx._lead or {}
     ctx._lead = l
     l.level, l.bst = tonumber(lead.level), bst and bst(tonumber(lead.species or lead.speciesId)) or nil
+    -- its ability and gender (Intimidate, Cute Charm ...: Config.REACT.ability / admire),
+    -- read again only when the lead changes
+    local sp, pers = lead.species or lead.speciesId, lead.personality
+    local slot = lead.abilityId or lead.ability or lead.abilityNum
+    if l.mon ~= lead or l.sp ~= sp or l.pers ~= pers or l.slot ~= slot then
+      l.mon, l.sp, l.pers, l.slot = lead, sp, pers, slot
+      l.ability = EnginePatch.abilityName and EnginePatch.abilityName(lead) or nil
+      l.gender = EnginePatch.genderOf and EnginePatch.genderOf(tonumber(sp), pers) or "U"
+    end
     ctx.lead = l
   else
     ctx.lead = nil
   end
   ctx.bst = bst
+  -- a wild one's gender (Cute Charm), read once per Pokemon
+  ctx.genderOf = ctx.genderOf or function(e)
+    if e.gender == nil then
+      e.gender = EnginePatch.genderOf and EnginePatch.genderOf(e.species, e.personality) or "U"
+    end
+    return e.gender
+  end
   ctx.canFly = ctx.canFly or function(e)
     return self.sky ~= nil and self.sky:canFly(e)
   end
@@ -1826,6 +1872,26 @@ function SpawnManager:collectActors(actors, camX, camY)
         local a = ShinySparkle.actor(self.ticks or 0, id, e.px + 8, e.py + 16 - lift, lift * 0.85,
           ShinySparkle.bodyWidth(r) * 0.5 * 0.8, e.py + 1, e.elevation)
         if a then actors[#actors + 1] = a end
+      end
+      -- Frisk: the partner out with that ability sees what it holds -- a glint over its head
+      -- now and then (Config.FRISK), only on the Pokemon really holding something (the item
+      -- it was rolled as it appeared, the one its battle gives it)
+      if e.heldItem and self.partnerAbility == "FRISK" and not e.fx and not e.rider
+          and e.state == Config.STATE.AVAILABLE and e.renderer and not e.renderer.silhouette then
+        local fr = Config.FRISK
+        local age = ((self.ticks or 0) + id * 37) % fr.every
+        if age < fr.show then
+          local a = ForageSparkle.actor(e.px, e.py + 2 - SpawnManager.markLift(e.renderer) - fr.gap, age,
+            e.elevation, id)
+          a.sortY, a.oamPriority = e.py + 1, 1 -- over its head, over roofs like the other marks
+          actors[#actors + 1] = a
+        end
+      end
+      -- Cute Charm: an admirer coming over / gazing at the player (lib/wild_reactions.lua)
+      local rm = e.react and e.react.mode
+      if rm == "admire" or rm == "adore" then
+        actors[#actors + 1] = SweetScentHearts.actor(e.px, e.py, SpawnManager.markLift(e.renderer),
+          e.react.t, nil, e.elevation, id)
       end
       if e.lured then
         -- right over its head as it is drawn now (SpawnManager.markLift)

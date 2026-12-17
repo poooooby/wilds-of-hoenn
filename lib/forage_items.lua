@@ -55,6 +55,8 @@ function ForageItems.allowed(entry, cfg)
   if entry.isHm or name:match("^HM%s*%d") then return false, "hm" end
   if entry.pocket == "KEY_ITEMS" then return false, "key item" end
   if NEVER_NAMES[name] then return false, "game breaking" end
+  -- Mail (Orange Mail, Harbor Mail ...): for trading letters with other players, of no use here
+  if name:match("MAIL$") then return false, "mail" end
   for _, blocked in ipairs(cfg.blocklist or {}) do
     if upper(blocked) == name then return false, "blocklisted" end
   end
@@ -189,8 +191,9 @@ function ForageItems.band(friendship, cfg)
 end
 
 --- The weight of each tier { w1, w2, w3, w4 } at this friendship: base x the
---- band's multiplier, 0 below the tier's gate.
-function ForageItems.tierWeights(friendship, cfg)
+--- band's multiplier, 0 below the tier's gate. `boost` (optional, an ability's
+--- Config.FORAGE.abilityBoost row) multiplies tiers 2-4 by its `rare`.
+function ForageItems.tierWeights(friendship, cfg, boost)
   cfg = cfg or {}
   local base = cfg.tierBase or DEFAULT_TIERS.tierBase
   local gate = cfg.tierGate or DEFAULT_TIERS.tierGate
@@ -199,6 +202,10 @@ function ForageItems.tierWeights(friendship, cfg)
   local out = {}
   for t = 1, 4 do
     out[t] = (f >= (gate[t] or 0)) and (base[t] or 0) * ((mult and mult[t]) or 0) or 0
+  end
+  local rare = boost and tonumber(boost.rare)
+  if rare and rare > 0 then
+    for t = 2, 4 do out[t] = out[t] * rare end
   end
   return out
 end
@@ -212,14 +219,38 @@ local function pick(entries, weights, total, r)
   return entries[#entries]
 end
 
+-- What an ability's `favor` looks for (Config.FORAGE.abilityBoost): Honey Gather, the berry
+-- abilities (Harvest, Cud Chew, Ripen, Gluttony), Ball Fetch.
+ForageItems.FAVOR = {
+  honey = function(e) return tostring(e.id) == "HONEY" or upper(e.name) == "HONEY" end,
+  berry = function(e) return e.pocket == "BERRY_POUCH" end,
+  ball = function(e) return e.pocket == "POKE_BALLS" end,
+}
+
+local rollIn
+
 --- Rolls a find for a Pokemon with `friendship`: a tier first, then an item in
 --- it. `accept(entry)` (optional, e.g. "fits in the bag") rules entries out for
 --- this roll; a tier left empty is dropped and the others share its odds. Returns
 --- `entry, tier`, or nil when nothing at all can be found. `rng()` returns [0,1).
-function ForageItems.roll(pool, friendship, rng, accept, cfg)
+--- `boost`: an ability's Config.FORAGE.abilityBoost row (rarer tiers), or nil. A row with
+--- a `favor` first tries, `favorChance` of the time, only the items that favour accepts
+--- (ForageItems.FAVOR; tiers and gates as usual); none of them -> the usual roll.
+function ForageItems.roll(pool, friendship, rng, accept, cfg, boost)
   if not pool or not pool.tiers then return nil end
   rng = rng or math.random
-  local tw = ForageItems.tierWeights(friendship, cfg)
+  local fav = boost and boost.favor and ForageItems.FAVOR[boost.favor]
+  if fav and rng() < (tonumber(boost.favorChance) or 0) then
+    local e, t = rollIn(pool, friendship, rng, function(x)
+      return fav(x) and (not accept or accept(x))
+    end, cfg, boost)
+    if e then return e, t end
+  end
+  return rollIn(pool, friendship, rng, accept, cfg, boost)
+end
+
+function rollIn(pool, friendship, rng, accept, cfg, boost)
+  local tw = ForageItems.tierWeights(friendship, cfg, boost)
   -- per tier, the entries this roll may use
   local usable, total = {}, 0
   for t = 1, 4 do

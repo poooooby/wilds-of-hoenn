@@ -32,8 +32,11 @@ local function healthy(mon)
     and (tonumber(mon.hp) or tonumber(mon.currentHp) or 1) > 0
 end
 
-function Companion.new(mod)
-  return setmetatable({ mod = mod, state = nil, loaded = false }, Companion)
+--- `opts.followLead()` (optional): false = a new lead does NOT become the companion (the
+--- Lead Follows option off); absent = it does.
+function Companion.new(mod, opts)
+  return setmetatable({ mod = mod, state = nil, loaded = false,
+    followLead = opts and opts.followLead or nil }, Companion)
 end
 
 function Companion:_load()
@@ -83,6 +86,10 @@ function Companion:_followLead(party)
     self.state = { role = "follow", personality = p, species = tonumber(lead.species), lead = p }
   elseif s.lead == nil or s.personality == p then
     s.lead = p -- first sight of a lead, or the companion itself moved to the front: its job stands
+  elseif self.followLead and self.followLead() == false then
+    -- Lead Follows off: the partner stays; the new lead is only noted (turned back on, the
+    -- NEXT lead change swaps, not this one)
+    s.lead = p
   else
     self.state = { role = "follow", personality = p, species = tonumber(lead.species), lead = p }
   end

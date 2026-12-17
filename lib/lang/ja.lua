@@ -15,6 +15,7 @@ return {
   ["option|Safe Towns"] = "あんぜんな まち",
   ["option|Sprite Style"] = "スプライト",
   ["option|Follower"] = "つれあるき",
+  ["option|Lead Follows"] = "あいぼうこうたい",
   ["option|Battler: Pad"] = "バトラー：パッド",
   ["option|Battler: Key"] = "バトラー：キー",
   ["option|Smooth Follow"] = "なめらか いどう",
@@ -65,8 +66,10 @@ return {
     "PMDCollab は ふしぎのダンジョンふうの スプライトで あるきも たちすがたも すべて うごきます(PMD の え が ない ポケモンは HGSS / PokeMMO に なります)。",
   ["Builds the Mystery Dungeon sprites and portraits from your imported Explorers of Sky ROM again, from scratch, with the progress bar in the top right corner. Only needed if some of them look wrong or are missing. It turns itself back OFF when it is done."] =
     "インポートした Explorers of Skyの ROMから ふしぎのダンジョンの スプライトと ポートレートを はじめから つくりなおします。みぎうえに しんちょくの バーが でます。おかしく みえたり たりなかったり するときだけ ひつようです。おわると じぶんで オフに もどります。",
-  ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again). Changing your party order still changes who your partner is."] =
-    "パートナーの ポケモンが うしろを ついて あるきます。 オフ： モンスターボールの なかに います(たたかう さがす の やくわりと なでる あそぶ はなす は でてくるまで まちます)。 てもちの じゅんばんを かえると パートナーも かわります。",
+  ["Your partner Pokemon walks behind you. Off: it stays in its Poke Ball (its Battle and Forage jobs and Pet / Play / Talk wait until it is out again)."] =
+    "パートナーの ポケモンが うしろを ついて あるきます。 オフ： モンスターボールの なかに います(たたかう さがす の やくわりと なでる あそぶ はなす は でてくるまで まちます)。",
+  ["Moving a Pokemon to the front of your party makes it your partner. Off: your partner stays until you pick another one in the party menu."] =
+    "てもちの せんとうに した ポケモンが パートナーに なります。 オフ： てもちの メニューで えらぶまで パートナーは かわりません。",
   ["A controller shoulder button that switches your partner between Battle and Follow while you walk around -- you call it out like a trainer in battle ('Go! Mudkip!', 'Come back, Mudkip!'). In FireRed / LeafGreen that button then no longer opens Help in the overworld; the other shoulder still does."] =
     "コントローラーの L か R ボタンで あるきながら パートナーを たたかう と ついてくる に きりかえます。 バトルの トレーナーの ように よびかけます(「いけっ！ ミズゴロウ！」「もどれ ミズゴロウ！」)。 ファイアレッド / リーフグリーンでは その ボタンで フィールドの ヘルプは ひらかなく なります。 もう かたほうの ボタンは そのままです。",
   ["The keyboard key that switches your partner between Battle and Follow while you walk around. E and Q are the game's R and L buttons (in FireRed / LeafGreen that one then no longer opens Help in the overworld); R is a free key."] =
@@ -118,6 +121,7 @@ return {
   ["%s is already doing that."] = "%sは もう そうしている。",
   ["Nothing happened."] = "なにも おきなかった。",
   ["Found %s!"] = "%sを みつけた！",
+  ["Feels better!"] = "げんきに なった！",
   ["Two POKéMON are out! There's no clear shot!"] = "ポケモンが ２ひき いる！ ねらいが さだまらない！",
   ["A wild %s group appeared!"] = "やせいの %sの むれが あらわれた！",
   ["%s's group cheers it on!"] = "%sの むれが はげましている！",

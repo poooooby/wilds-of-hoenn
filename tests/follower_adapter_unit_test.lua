@@ -1766,6 +1766,77 @@ do
   fakeEngine.playSeNamed, fakeEngine.playerPixel = realSe, realPixel
 end
 
+-- ------- its ability while it stands with you (lib/partner_flavour.lua)
+do
+  local Config = V.require("config")
+  local real = { ab = fakeEngine.abilityName, cell = fakeEngine.playerCell, party = fakeEngine.partyMons,
+    cry = fakeEngine.playCry, wid = fakeEngine.weatherId, sky = fakeEngine.skyAllowed, hour = fakeEngine.localHour,
+    pix = fakeEngine.playerPixel, busy = fakeEngine.fieldBusy, clr = fakeEngine.clearStatus }
+  local ability = "TRUANT"
+  local mon = { species = 999, personality = 5 }
+  fakeEngine.abilityName = function() return ability end
+  fakeEngine.partyMons = function() return { mon } end
+  local pc = { x = 4, y = 3, moving = false }
+  fakeEngine.playerCell = function() return pc end
+  fakeEngine.playerPixel = function() return 64, 48 end
+  fakeEngine.fieldBusy = function() return false end
+  optionStore.sprite_style = "pokemmo"
+  npc = { sprite = nil, moving = false, cellX = 4, cellY = 4, px = 64, py = 64, facing = "down", elevation = 3 }
+  local fl = FollowerAdapter.new(mod, { resolve = function() return mon, "follow" end })
+  for _ = 1, Config.PARTNER_FLAVOUR.nap.after - 5 do fl:tick() end
+  eq(fl.sceneNow, nil, "Truant partner: awake at first")
+  for _ = 1, 10 do fl:tick() end
+  check(fl.sceneNow and fl.sceneNow.zzz, "...nods off standing still")
+  local actors = {}
+  fl:collectActors(actors)
+  local z = false
+  for _, a in ipairs(actors) do if a.kind == "ow_zzz" then z = true end end
+  check(z, "...with z's over its head")
+  pc.moving = true
+  fl:tick()
+  eq(fl.sceneNow, nil, "...awake the moment the player moves on")
+  eq(fl.renderer.act, nil, "...its act let go")
+  pc.moving = false
+  -- talking with it: no nap
+  fl.interaction = { state = "menu" }
+  for _ = 1, Config.PARTNER_FLAVOUR.nap.after + 10 do fl:tick() end
+  eq(fl.sceneNow, nil, "talking with it: it stays awake")
+  fl.interaction = nil
+  -- Swift Swim in the rain: hops (act.dy) after its first wait; not in sunshine
+  ability = "SWIFT_SWIM"
+  mon.personality = 6 -- (another Pokemon: its ability is read again)
+  fakeEngine.weatherId = function() return 3 end
+  local hopped = false
+  for _ = 1, Config.PARTNER_FLAVOUR.weather.first + 30 do
+    fl:tick()
+    if fl.renderer.act and (fl.renderer.act.dy or 0) < -1 then hopped = true end
+  end
+  check(hopped, "Swift Swim partner in the rain: a happy hop")
+  fakeEngine.weatherId = function() return 2 end
+  fakeEngine.skyAllowed = function() return false end
+  fl._weatherAt = nil
+  fl:tick()
+  eq(fl.sceneNow, nil, "...indoors in sunshine (no rain): nothing")
+  -- Natural Cure: a step every tick; the cure on its step, its cry and "Feels better!"
+  ability = "NATURAL_CURE"
+  mon.personality = 7
+  mon.status = "PSN"
+  local cries = {}
+  fakeEngine.playCry = function(sp) cries[#cries + 1] = sp return true end
+  fakeEngine.clearStatus = function(m) local had = m.status ~= nil m.status = nil return had end
+  fl.rng = function() return 0 end
+  for i = 1, Config.PARTNER_FLAVOUR.cure.steps + 2 do
+    npc.cellX = 4 + (i % 2)
+    fl:tick()
+  end
+  eq(mon.status, nil, "Natural Cure partner: shakes off its poison as you walk")
+  eq(#cries, 1, "...with its cry")
+  eq(fl.notice and fl.notice.text, "Feels better!", "...and \"Feels better!\" over it")
+  for k, v in pairs({ abilityName = real.ab, playerCell = real.cell, partyMons = real.party, playCry = real.cry,
+      weatherId = real.wid, skyAllowed = real.sky, localHour = real.hour, playerPixel = real.pix,
+      fieldBusy = real.busy, clearStatus = real.clr }) do fakeEngine[k] = v end
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

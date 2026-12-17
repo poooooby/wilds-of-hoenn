@@ -178,7 +178,7 @@ return function(mod)
   local battleTrigger = BattleTrigger.new(mod, spawnManager, mod.log)
   -- a wild Pokemon chasing the player catches up (lib/wild_reactions.lua): the battle
   spawnManager.onContact = function(e) battleTrigger:onChaserContact(e) end
-  local companion = Companion.new(mod)
+  local companion = Companion.new(mod, { followLead = function() return Config.followLeadOn(mod) end })
   local partyRoles = PartyRoles.new(companion)
   local followerAdapter = FollowerAdapter.new(mod, companion)
   -- the official PMD art (rebuilt from the player's Explorers of Sky ROM, lib/pmd_rip.lua):
@@ -331,7 +331,7 @@ return function(mod)
     occupied = function(x, y) return spawnManager:blocksCell(x, y) end,
     -- the find is rolled before it sets out (so a trip never comes back empty)
     -- and only bagged once it has dug it up
-    rollItem = function(friendship) return forageSource:roll(friendship) end,
+    rollItem = function(friendship, boost) return forageSource:roll(friendship, boost) end,
     commitItem = function(rolled) return forageSource:commit(rolled) end,
     elevation = EnginePatch.playerElevation,
     playCry = EnginePatch.playCry, -- the cry that tells the player it is foraging
@@ -477,6 +477,9 @@ return function(mod)
       -- more solid -- a soft glow came out as a dark shape around the Pokemon
       local cards = EnginePatch.cardActors and EnginePatch.cardActors() or false
       HdField.cards, SignatureFx.noGlow = cards, cards
+      -- the partner's ability, for what it notices among the wild ones (Frisk: held items)
+      spawnManager.partnerAbility = (not followerAdapter:isRecalled() and followerAdapter.renderer)
+        and followerAdapter:abilityOfMon() or nil
       ActorRenderer.newFrame() -- (a fresh sprite-loading window: one shard decode)
       PmdRip.tick()
       if pmdNotice then pmdNotice:tick() end

@@ -747,6 +747,7 @@ do
   local function koWith(opts)
     reset()
     local wild = wildEntity(1, 13, 10)
+    if opts.seen ~= nil then wild.heldRolled, wild.heldItem = true, opts.seen or nil end
     local bagged, sounds = {}, 0
     local b = newBattler({
       heldItem = function(sp) return opts.item end,
@@ -759,7 +760,7 @@ do
     local mon = newMon()
     local glint, labels, dropAtWin = false, {}, false
     for _ = 1, 2500 do
-      b:step(env(mon))
+      b:step(env(mon, { ability = opts.ability }))
       if b.mode == "win" and b.drop then dropAtWin = true end
       local actors = {}
       b:collectActors(actors)
@@ -780,6 +781,14 @@ do
   eq(#koWith({ item = nil }).bagged, 0, "a Pokemon holding nothing drops nothing")
   eq(#koWith({ item = 139, fits = false }).bagged, 0, "an item that will not fit in the bag is not dropped")
   eq(#koWith({ item = 139, roll = 26 }).bagged, 0, "most knockouts drop nothing (dropChance %)")
+  -- the item it was seen holding (rolled as it appeared: what Frisk shows) is the one it drops
+  eq(koWith({ item = 139, seen = 140 }).bagged[1], 140, "a spawn's own held item drops, not a fresh roll")
+  eq(#koWith({ item = 139, seen = false }).bagged, 0, "a spawn seen holding nothing drops nothing")
+  -- the Battler's ability: Super Luck / Compound Eyes 50 %, Pickpocket / Magician always
+  eq(#koWith({ item = 139, roll = 40, ability = "SUPER_LUCK" }).bagged, 1, "Super Luck: a roll of 40 still drops")
+  eq(#koWith({ item = 139, roll = 60, ability = "COMPOUND_EYES" }).bagged, 0, "Compound Eyes: ...60 does not")
+  eq(#koWith({ item = 139, roll = 100, ability = "PICKPOCKET" }).bagged, 1, "Pickpocket: every knockout")
+  eq(#koWith({ item = 139, roll = 100, ability = "MAGICIAN" }).bagged, 1, "Magician: every knockout")
 end
 
 -- ------- a knockout marks it defeated; the job taken away mid-way is running from battle

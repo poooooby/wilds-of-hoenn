@@ -646,6 +646,95 @@ do
   eq(WR.begin(g, "chase", 6, 5, ctx), "strong", "not a safe town: it charges as ever")
 end
 
+-- ------- the lead's ability (Config.REACT.ability)
+do
+  eq(WR.abilityPct("chase", 60, "INTIMIDATE"), 30, "Intimidate: a charge half as likely")
+  eq(WR.abilityPct("flee", 60, "PRESSURE"), 90, "Pressure: fleeing x1.5")
+  eq(WR.abilityPct("flee", 80, "UNNERVE"), 100, "...capped at 100 %")
+  eq(WR.abilityPct("chase", 60, "OVERGROW"), 60, "another ability: unchanged")
+  eq(WR.abilityPct("chase", 60, nil), 60, "no ability known: unchanged")
+  local r, a = WR.abilityReach(3, 3, "territorial", "STENCH")
+  eq(r, 2, "Stench: noticed a tile closer") eq(a, 2, "...charged from no farther")
+  eq((WR.abilityReach(1, 1, "skittish", "WHITE_SMOKE")), 1, "never below 1 tile")
+  eq((WR.abilityReach(2, 2, "skittish", "KEEN_EYE")), 1, "Keen Eye: a skittish one bolts a tile later")
+  eq((WR.abilityReach(2, 2, "territorial", "KEEN_EYE")), 2, "...other tempers as ever")
+  eq((WR.abilityReach(nil, nil, "calm", "STENCH")), nil, "no reach (a walker past a calm one): none")
+  -- in a scan: an aggressive one with an Intimidate lead charges at the halved odds
+  local saved = { running = running, biking = biking }
+  running, biking = false, false
+  local function charges(ability, roll)
+    local g = entity(10, 10, 10)
+    g.profile = { temper = "aggressive" }
+    local c = ctxFor({ x = 12, y = 10, moving = true }, 10)
+    c.lead.ability = ability
+    c.rng = function(lo, hi) if lo == 1 and hi == 100 then return roll end return math.random(lo, hi) end
+    WR.scan({ g }, c)
+    return g.react ~= nil
+  end
+  check(charges(nil, 45), "no ability: a roll of 45 charges (60 %)")
+  check(not charges("INTIMIDATE", 45), "Intimidate lead: the same roll does not (30 %)")
+  -- Stench: a skittish one 2 steps off lets a walker pass
+  local function startles(ability)
+    local z = entity(10, 10, 10)
+    z.profile = { temper = "skittish" }
+    local c = ctxFor({ x = 12, y = 10, moving = true }, 10)
+    c.lead.ability = ability
+    WR.scan({ z }, c)
+    return z.react ~= nil
+  end
+  check(startles(nil), "a skittish one 2 steps off startles")
+  check(not startles("STENCH"), "...not with a Stench lead")
+  running, biking = saved.running, saved.biking
+end
+
+-- ------- Cute Charm: an admirer of the other gender comes over, gazes, goes home -- no battle
+do
+  local saved = { running = running, biking = biking }
+  running, biking = false, false
+  local function charmCtx(player, wildGender, roll)
+    local c = ctxFor(player, 10)
+    c.lead.ability, c.lead.gender = "CUTE_CHARM", "M"
+    c.genderOf = function() return wildGender end
+    c.rng = function(lo, hi) if lo == 1 and hi == 100 then return roll or 1 end return math.random(lo, hi) end
+    return c
+  end
+  local before = #contacts
+  local fan = entity(10, 10, 10)
+  fan.profile = { temper = "skittish" }
+  local c = charmCtx({ x = 13, y = 10, moving = true }, "F")
+  WR.scan({ fan }, c)
+  eq(fan.react and fan.react.mode, "admire", "a female near a male Cute Charm lead comes over (not fleeing)")
+  c.player = { x = 13, y = 10, moving = false }
+  local sawAdore, hearts = false, 0
+  for _ = 1, 600 do
+    if not fan.react then break end
+    WR.tick(fan, c)
+    c.now = c.now + 1
+    if fan.react and fan.react.mode == "adore" then
+      sawAdore = true
+      hearts = hearts + 1
+      eq(math.abs(fan.cellX - 13) + math.abs(fan.cellY - 10) <= 1, true, "adoring: right beside the player")
+    end
+  end
+  check(sawAdore, "...it reached the player and gazed at them")
+  check(hearts >= cfg.admire.adoreTicks - 2, "...for adoreTicks (" .. hearts .. ")")
+  eq(#contacts, before, "...and never started a battle")
+  eq(fan.react, nil, "...then went home, calm again")
+  eq(fan.cellX, 10, "...back where it was")
+  local same = entity(10, 10, 10)
+  same.profile = { temper = "skittish" }
+  WR.scan({ same }, charmCtx({ x = 12, y = 10, moving = true }, "M"))
+  check(not (same.react and same.react.mode == "admire"), "the same gender: no admirer (its usual reaction)")
+  local none = entity(10, 10, 10)
+  WR.scan({ none }, charmCtx({ x = 12, y = 10, moving = true }, "U"))
+  eq(none.react, nil, "genderless: nothing")
+  local missed = entity(10, 10, 10)
+  WR.scan({ missed }, charmCtx({ x = 12, y = 10, moving = true }, "F", 99))
+  eq(missed.react, nil, "a missed roll: nothing ...")
+  check((missed.admireUntil or 0) > 0, "...and no new roll for a while")
+  running, biking = saved.running, saved.biking
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

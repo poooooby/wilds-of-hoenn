@@ -48,6 +48,7 @@ local SignatureFx = V.require("signature_fx")
 local PartnerFx = V.require("partner_fx")
 local FollowerSwap = V.require("follower_swap")
 local BallDrop = V.require("ball_drop")
+local PartnerFlavour = V.require("partner_flavour")
 
 local FollowerAdapter = {}
 FollowerAdapter.__index = FollowerAdapter
@@ -68,6 +69,8 @@ function FollowerAdapter.new(mod, companion)
     leadSpecies = nil, style = nil, renderer = nil,
     stepParity = false, wasMoving = false,
     isFloater = false, flapClock = 0, wasRecalled = false,
+    -- its ability while it stands with you (Dancer, Truant, Swift Swim in the rain ...)
+    flavour = PartnerFlavour.new(),
   }, FollowerAdapter)
 end
 
@@ -185,6 +188,8 @@ function FollowerAdapter:isEmerging() return self.emerge ~= nil end
 function FollowerAdapter:mapChanged()
   self.away = false
   self.homeRun = nil
+  if self.flavour then self.flavour:reset() end
+  self._weatherAt = nil
   self:resetDisplay()
   for _, b in pairs(self.behaviors or {}) do
     if b.mapChanged then b:mapChanged() elseif b.reset then b:reset() end
@@ -255,6 +260,8 @@ function FollowerAdapter:_tickBehavior(npc)
       mon = self.mon, renderer = self.renderer,
       -- 0-255: a Forager finds sooner and rarer the fonder it is
       friendship = self.mon and EnginePatch.friendshipOf and EnginePatch.friendshipOf(self.mon) or 0,
+      -- its ability's name ("PICKUP" ...): Pickup forages better (Config.FORAGE.abilityBoost)
+      ability = self:abilityOfMon(),
       -- routes and caves only (EnginePatch.forageAllowed); nil without the engine pieces
       forageOk = forageOk,
     })
@@ -298,6 +305,77 @@ function FollowerAdapter:_tickHomeRun()
   return { dx = h.x, dy = h.y, facing = facing, moving = true, walkMul = cfg.walkMul }
 end
 
+-- The weather the partner's ability cares about (PartnerFlavour.weatherKind), read twice a
+-- second: the engine's weather, plain sunshine counting only out of doors by day.
+function FollowerAdapter:_weatherKind()
+  local now = self.fxClock or 0
+  if self._weatherAt and now - self._weatherAt < 30 and now >= self._weatherAt then return self._weather end
+  self._weatherAt = now
+  local id = EnginePatch.weatherId and EnginePatch.weatherId()
+  local sunlit = false
+  if tonumber(id) == 2 then
+    local out = EnginePatch.skyAllowed and EnginePatch.skyAllowed() or false
+    local hour = out and EnginePatch.localHour and tonumber(EnginePatch.localHour()) or nil
+    sunlit = hour ~= nil and hour >= 6 and hour < 18
+  end
+  self._weather = PartnerFlavour.weatherKind(id, sunlit)
+  return self._weather
+end
+
+local NO_ANIM = function() return false end
+
+--- One tick of the partner's ability while it stands with the player (no scene, no job
+--- under way): its state, mirrored onto the renderer like a scene's, or nil.
+function FollowerAdapter:_tickFlavour(npc, emerging)
+  local f = self.flavour
+  local r = self.renderer
+  if not (f and r) then return nil end
+  local ability = self:abilityOfMon()
+  if not ability then f:reset() return nil end
+  local pc = EnginePatch.playerCell()
+  local still = not (npc.moving or false) and not (pc and pc.moving)
+  -- talking with it, a scene, its job, in its ball, a cutscene / message: nothing shows
+  local busy = emerging or self.withYouAge ~= nil or self.action ~= nil or self.swap ~= nil
+    or self.homeRun ~= nil or self.away or self.surfRecall or self.off or self:isRecalled()
+    or (EnginePatch.fieldBusy and EnginePatch.fieldBusy()) or false
+  if not self._hasAnim then
+    self._hasAnim = function(anim)
+      local rr = self.renderer
+      return rr ~= nil and rr.isPmd == true and rr.info ~= nil and rr.info[anim] ~= nil
+    end
+  end
+  local state = f:step({ ability = ability, still = still, busy = busy,
+    weather = PartnerFlavour.WEATHER[ability] and self:_weatherKind() or nil,
+    has = r.isPmd and self._hasAnim or NO_ANIM, rng = self.rng })
+  if not state then
+    self.zzzAge = nil
+    return nil
+  end
+  self.actState = state
+  local act = self._flavourAct or {}
+  self._flavourAct = act
+  act.dx, act.dy, act.facing, act.sink, act.flash = 0, state.dy or 0, state.facing, nil, nil
+  r.act = act
+  return state
+end
+
+--- Natural Cure / Healer: each step it takes out of its ball may shake off its status
+--- condition (PartnerFlavour:stepTaken) -- cured, its cry and "Feels better!" over it.
+function FollowerAdapter:_tickCure(npc)
+  local cx, cy = npc.cellX, npc.cellY
+  local moved = npc == self._cureNpc and (cx ~= self._cureX or cy ~= self._cureY)
+  self._cureNpc, self._cureX, self._cureY = npc, cx, cy
+  if not moved or not self.flavour or not self.mon then return end
+  if self.off or self.surfRecall or self:isRecalled() then return end
+  local ability = self:abilityOfMon()
+  if not (ability and PartnerFlavour.CURER[ability]) then return end
+  local hasStatus = lazy("mon_mood").statusOf(self.mon) ~= nil
+  if self.flavour:stepTaken(ability, hasStatus, self.rng) and EnginePatch.clearStatus(self.mon) then
+    if self.disp and self.disp.species then EnginePatch.playCry(self.disp.species) end
+    self:notify(tr("Feels better!"))
+  end
+end
+
 --- Drop a running scene at once (the interaction was aborted).
 function FollowerAdapter:cancelAction()
   self.action, self.actState = nil, nil
@@ -323,6 +401,22 @@ end
 
 --- Is the follower inside its "ball" right now (shrunk into the player while
 --- they surf)? True while the recall is more than half closed.
+--- The companion's ability name ("PICKUP" ...; EnginePatch.abilityName), read once per
+--- Pokemon (its species + personality: an evolution or another mon reads it again).
+function FollowerAdapter:abilityOfMon()
+  local mon = self.mon
+  if not (mon and EnginePatch.abilityName) then return nil end
+  -- (compared field by field: no string built a tick)
+  local c = self._abilityFor
+  if not c then c = {} self._abilityFor = c end
+  local slot = mon.abilityId or mon.ability or mon.abilityNum
+  if c.mon ~= mon or c.species ~= mon.species or c.personality ~= mon.personality or c.slot ~= slot then
+    c.mon, c.species, c.personality, c.slot = mon, mon.species, mon.personality, slot
+    c.name = EnginePatch.abilityName(mon)
+  end
+  return c.name
+end
+
 function FollowerAdapter:isRecalled()
   local r = self.renderer
   return r ~= nil and (r.recall or 1) < 0.5
@@ -343,8 +437,8 @@ function FollowerAdapter:_drawnOnWater(npc)
   local scene = self.sceneNow
   if scene and ((scene.dx or 0) ~= 0 or (scene.dy or 0) ~= 0) and npc.px and npc.py then
     local r = self.renderer
-    cx = math.floor((npc.px + ((r and r.pushX) or 0) + scene.dx + CELL / 2) / CELL)
-    cy = math.floor((npc.py + ((r and r.pushY) or 0) + scene.dy + CELL / 2) / CELL)
+    cx = math.floor((npc.px + ((r and r.pushX) or 0) + (scene.dx or 0) + CELL / 2) / CELL)
+    cy = math.floor((npc.py + ((r and r.pushY) or 0) + (scene.dy or 0) + CELL / 2) / CELL)
   end
   return EnginePatch.isWater(cx, cy) == true
 end
@@ -821,6 +915,9 @@ function FollowerAdapter:tick()
   local emerging = self:_tickEmerge(npc)
   local scene = nil
   if not emerging then scene = self:_tickAction() or self:_tickBehavior(npc) end
+  -- standing with you, nothing else going on: its ability shows (lib/partner_flavour.lua)
+  if not scene then scene = self:_tickFlavour(npc, emerging) end
+  self:_tickCure(npc)
   self.sceneNow = scene
 
   -- PMDCollab: the renderer animates itself from a tick clock (Walk while
@@ -840,6 +937,8 @@ function FollowerAdapter:tick()
       moving = scene.moving == true
       if scene.bounce then
         r.idleHold, r.idleSpeed = 0, scene.idleSpeed or 1
+      elseif scene.idleSpeed then
+        r.idleSpeed = scene.idleSpeed -- (livelier, after the usual rest)
       end
     end
     -- running: the Walk at double pace, as fast as its steps -- the one-tick "not moving"
@@ -847,7 +946,8 @@ function FollowerAdapter:tick()
     local walking = moving or r.anim == "walk"
     local runMul = (walking and EnginePatch.playerIsRunning()) and (Config.PMD_FOLLOWER_RUN_ANIM or 1) or 1
     if scene then r.walkMul = scene.walkMul or 1 else r.walkMul = runMul end
-    if scene and scene.anim and scene.anim ~= "idle" then
+    if scene and scene.anim and (scene.anim ~= "idle" or scene.animSpeed == 0) then
+      -- (Idle at speed 0: held still -- a nap with no sleeping pose)
       r:advanceAs(scene.anim, scene.animSpeed)
     else
       r:advance(moving)
@@ -1156,6 +1256,15 @@ function FollowerAdapter:collectActors(actors)
     -- (headLiftNow: the head as it is drawn now)
     actors[#actors + 1] = MoodFx.actor(self.moodKind, self.moodAge or 0, x, top - Config.MARK_GAP, feetY + 1,
       math.min(1, (self.moodAge or 0) / 10))
+  end
+  -- napping (Truant / Comatose): z's over its head
+  local zzz = self.sceneNow and self.sceneNow.zzz
+  if zzz and sr and (sr.recall or 1) >= 0.5 and npc.px and npc.py then
+    self.zzzAge = (self.zzzAge or 0) + 1
+    local head = lazy("eco_sleep").headOf(sr, type(zzz) == "string" and zzz or nil)
+    self._zzz = lazy("wild_emote").zzzActor(self.zzzAge, npc.px + (sr.pushX or 0) + (sr.squeezeDx or 0),
+      npc.py + (sr.pushY or 0) + (sr.duckDy or 0), head * (1 - (sr.duck or 0)), 9990, nil, nil, nil, self._zzz)
+    actors[#actors + 1] = self._zzz
   end
   if self.sweatAge and sr and (sr.recall or 1) >= 0.5 and sr.headLift then
     local height = (sr.headLiftNow and sr:headLiftNow() or sr:headLift()) or CELL

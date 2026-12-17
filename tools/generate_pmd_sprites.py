@@ -246,7 +246,9 @@ NO_WATER_ANIMS = {"fly", "mount", "hop", "sleep", "dance", "rotate", "rearup", "
 # of the water (lib/eco_water.lua, lib/water_life.lua), and Wild Ecology's other hops.
 # Only for the Local Scenes that use them (lib/local_scenes.lua, Petalburg Woods): Vigoroth
 # dancing on a tree top, Silcoon / Cascoon spinning on a silk line.
-SCENE_SPECIES = {"dance": {288}, "rotate": {266, 268}}
+# (288 Vigoroth: Local Scenes' canopy dancer; 741 Oricorio: a Dancer partner dances -- only a
+# REAL Dance sheet, its Pom-Pom form's Dance is a <CopyOf> Shoot)
+SCENE_SPECIES = {"dance": {288, 741}, "rotate": {266, 268}}
 ALL_ANIMS = ANIMS + OPTIONAL_ANIMS
 WALK_FROM_IDLE_MAX_TICKS = 10  # see the Idle-stands-in-for-Walk case in main()
 
@@ -1257,6 +1259,8 @@ def main() -> int:
                         meta = None  # a <CopyOf> another animation: not this pose
                 elif anim in SCENE_SPECIES:
                     meta = anims.get(source) if dex in SCENE_SPECIES[anim] else None
+                    if meta and anim == "dance" and meta.get("source") != source:
+                        meta = None  # a <CopyOf> another animation: no dance
                 else:
                     meta = anims.get(source)
                 if meta is None and anim == "attack":

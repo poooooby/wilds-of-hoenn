@@ -2375,6 +2375,42 @@ function EnginePatch.speciesTypes(species)
   return tonumber(t[1]) or 0, tonumber(t[2]) or 0
 end
 
+--- A party Pokemon's ability as the battle engine names it ("PICKUP", "HONEY_GATHER"), or
+--- nil. As WoobleDex (National Dex Gen 3) decides it: an Ability Patch (its hidden ability,
+--- `extra.national_dex_gen3.hiddenAbility`) is the stored id; else the species' pair
+--- (Pokemon.abilities, which WoobleDex rewrites) at `abilityNum` (an Ability Capsule), else
+--- personality % 2, an empty second slot -> the first; no pair -> the stored id. The name is
+--- battle/adapter.lua's ABILITY_BY_ID (WoobleDex adds its ids 78+ there): the display name
+--- (Pokemon.abilityName) is cut to 12 letters and translated, so never keyed on.
+function EnginePatch.abilityName(mon)
+  if type(mon) ~= "table" or mon.isEgg or mon.egg then return nil end
+  local Pokemon = loadModule(EnginePatch.READONLY.speciesTypes.mod)
+  local Adapter = loadModule("src.core.game3.battle.adapter")
+  local names = Adapter and Adapter.ABILITY_BY_ID
+  if type(names) ~= "table" then return nil end
+  local stored = tonumber(mon.abilityId) or tonumber(mon.ability)
+  local extra = type(mon.extra) == "table" and mon.extra.national_dex_gen3
+  local id
+  if type(extra) == "table" and extra.hiddenAbility == true and stored then
+    id = stored
+  elseif Pokemon and Pokemon.abilities then
+    local species = mon.species
+    if Pokemon.speciesOf then
+      local ok, sp = pcall(Pokemon.speciesOf, mon)
+      if ok and sp then species = sp end
+    end
+    local ok, pair = pcall(Pokemon.abilities, species)
+    if ok and type(pair) == "table" then
+      local slot = tonumber(mon.abilityNum) or ((tonumber(mon.personality) or 0) % 2)
+      id = tonumber(pair[slot + 1]) or 0
+      if id == 0 then id = tonumber(pair[1]) or 0 end
+    end
+  end
+  if not id or id == 0 then id = stored end
+  local name = id and names[id]
+  return type(name) == "string" and name or nil
+end
+
 --- A type's NAME ("WATER", "FAIRY") from its id (battle/types.lua Types.ID: Fairy is 18,
 --- registered there by National Dex Gen 3 when it is installed) or from a name (upper-
 --- cased as is). Unknown ids and MYSTERY (the ??? type) read as "NORMAL". The reverse map
@@ -2661,13 +2697,52 @@ end
 --- species' common item, 5% its rare one, Compound Eyes 20 / 60 / 20); FireRed / LeafGreen
 --- roll it the way battle/init.lua does when it builds a wild battle (50% common, 5% rare,
 --- from speciesMeta). nil = holds nothing (or anything unreadable).
+local heldPin = nil -- EnginePatch.pinWildHeldItem: { rules, orig, wrap }
+
+local function encounterRules()
+  local Encounters = EnginePatch.encounters()
+  local okR, rules = pcall(function() return Encounters and Encounters.rules and Encounters.rules() end)
+  return okR and type(rules) == "table" and rules or nil
+end
+
+--- Pins the item the next wild battle's foe holds (Ruby / Sapphire / Emerald: battle/init.lua
+--- :599 rolls the wild foe's item through the encounter rules' `wildHeldItem` while it builds
+--- the battle, on top of the encounter's own `item`). The NEXT call of that roll answers
+--- `item` (0 = none) once and puts the rules back; this mod's own rolls (wildHeldItem below)
+--- never use the pin. So a spawn's held item, rolled when it appeared (lib/spawn_manager.lua
+--- `heldItem`, what Frisk shows), is the one the battle gives it. FireRed / LeafGreen take the
+--- encounter's `item` as given and have no such roll (nothing pinned, false). Returns true when
+--- pinned; `unpinWildHeldItem` (battle started / given up) takes a pin no roll used back.
+function EnginePatch.pinWildHeldItem(item)
+  EnginePatch.unpinWildHeldItem()
+  local rules = encounterRules()
+  if not (rules and type(rules.wildHeldItem) == "function") then return false end
+  local pin = { rules = rules, orig = rules.wildHeldItem }
+  pin.wrap = function(...)
+    if heldPin == pin then
+      EnginePatch.unpinWildHeldItem()
+      return tonumber(item) or 0
+    end
+    return pin.orig(...)
+  end
+  rules.wildHeldItem = pin.wrap
+  heldPin = pin
+  return true
+end
+
+function EnginePatch.unpinWildHeldItem()
+  local pin = heldPin
+  heldPin = nil
+  if pin and pin.rules.wildHeldItem == pin.wrap then pin.rules.wildHeldItem = pin.orig end
+end
+
 function EnginePatch.wildHeldItem(species)
   species = tonumber(species)
   if not species then return nil end
-  local Encounters = EnginePatch.encounters()
-  local okR, rules = pcall(function() return Encounters and Encounters.rules and Encounters.rules() end)
-  if okR and type(rules) == "table" and type(rules.wildHeldItem) == "function" then
-    local ok, item = pcall(rules.wildHeldItem, species)
+  local rules = encounterRules()
+  local roll = rules and ((heldPin and heldPin.rules == rules and heldPin.orig) or rules.wildHeldItem)
+  if type(roll) == "function" then
+    local ok, item = pcall(roll, species)
     item = ok and tonumber(item) or nil
     return (item and item ~= 0) and item or nil
   end
@@ -2708,7 +2783,13 @@ end
 
 --- Every item the Forager may consider (see lib/forage_items.lua): the game's
 --- own items by number, plus every item another mod registered with an index
---- from 900 up -- those are the extra evolution items National Dex Gen 3 adds.
+--- from 900 up (WoobleDex: evolution items, held items, balls, TMs, key items ...),
+--- each as its registry record says: `fieldUse == "evo"` = an evolution item (`extra`,
+--- the evolution-style find); a record with a Bag use of its own (`effect`: Mints, Ability
+--- Patch, EXP Candies, Tera Shards, form items) = a progression item, never found (`use`
+--- "level"); else its own pocket (KEY_ITEMS never found, POKE_BALLS / TM_CASE their rules)
+--- and price. Until 2026-12-17 every such item counted as an evolution item (a Mega Ring
+--- or an Ability Patch could be dug up).
 function EnginePatch.itemCatalog(mod)
   local ItemsData = loadModule(EnginePatch.READONLY.itemInfo.mod)
   local out = {}
@@ -2737,9 +2818,14 @@ function EnginePatch.itemCatalog(mod)
         local index = type(value) == "table" and tonumber(value.index) or nil
         if index and index >= 900 and not seen[id] then
           seen[id] = true
+          local pocket = type(value.pocket) == "string" and value.pocket or "ITEMS"
+          if (tonumber(value.importance) or 0) > 0 then pocket = "KEY_ITEMS" end
+          local evo = value.fieldUse == "evo"
           out[#out + 1] = {
-            id = value.id or id, name = value.name or tostring(id), pocket = "ITEMS",
-            price = tonumber(value.price) or 0, use = "evo", extra = true,
+            id = value.id or id, name = value.name or tostring(id), pocket = pocket,
+            price = tonumber(value.price) or 0,
+            use = evo and "evo" or (value.effect ~= nil and "level") or "none",
+            extra = evo or nil, isEvo = evo, isTm = pocket == "TM_CASE",
           }
         end
       end

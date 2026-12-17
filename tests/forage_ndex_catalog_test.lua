@@ -67,7 +67,25 @@ for _, game in ipairs({ "emerald", "firered" }) do
       if e.extra then extras = extras + 1 end
     end
   end
-  check(extras >= 30, game .. ": the Forager can find National Dex Gen 3's items (" .. extras .. " of them)")
+  check(extras >= 25, game .. ": the Forager can find National Dex Gen 3's evolution items (" .. extras .. " of them)")
+  -- every other registered item by its own record (EnginePatch.itemCatalog): key items, Bag-use
+  -- progression items and the dear battle gimmicks never; held items, balls, TMs by their rules
+  for _, id in ipairs({ "MEGA_RING", "Z_RING", "ABILITY_CAPSULE", "BOTTLE_CAP", "GOLD_BOTTLE_CAP",
+      "LONELY_MINT", "EXP_CANDY_XS", "EXP_CANDY_M", "VENUSAURITE" }) do
+    eq(byId[id], nil, game .. ": " .. id .. " is never found")
+  end
+  -- Mail (for trading letters) never: none of the pool's names ends in MAIL
+  local mail = {}
+  for t = 1, 4 do
+    for _, e in ipairs(pool.tiers[t].entries) do
+      if tostring(e.name or ""):upper():match("MAIL$") then mail[#mail + 1] = tostring(e.name) end
+    end
+  end
+  eq(#mail, 0, game .. ": no Mail is ever found (" .. table.concat(mail, ", ") .. ")")
+  eq(byId.HONEY, 1, game .. ": Honey (300) is a common find")
+  eq(byId.CHOICE_BAND, 3, game .. ": Choice Band (3000) a rare one, like the cart's dear held items")
+  eq(byId.HEAL_BALL, 1, game .. ": Heal Ball: a ball by the ball rules")
+  eq(byId.TM51, 2, game .. ": a new TM (3000) is an uncommon find like the cart's")
   eq(byId.DUSK_STONE, 3, game .. ": Dusk Stone (2100) is a rare find")
   eq(byId.PEAT_BLOCK, 3, game .. ": Peat Block (1000) too")
   eq(byId.ICE_STONE, 4, game .. ": Ice Stone (3000) is very rare")
@@ -75,8 +93,8 @@ for _, game in ipairs({ "emerald", "firered" }) do
 
   -- friendship gates them: never below 130, and the very rare ones never below 200
   local ForageItems = assert(loadfile("mods/wilds_of_hoenn/lib/forage_items.lua"))()
-  local any = function() return true end
-  eq(ForageItems.roll(pool, 129, function() return 0.5 end, any), nil, game .. ": below friendship 130 none of them can be found")
+  local any = function(e) return e.extra == true end -- (the evolution items alone)
+  eq(ForageItems.roll(pool, 129, function() return 0.5 end, any), nil, game .. ": below friendship 130 no evolution item can be found")
   local e, tier = ForageItems.roll(pool, 130, function() return 0.5 end, any)
   check(e and tier == 3, game .. ": at 130 a rare one can")
   local sawTop = false

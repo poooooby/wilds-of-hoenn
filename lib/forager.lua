@@ -45,7 +45,8 @@ local CELL = 16
 ---   cellFree(x, y) -> bool        a creature can stand there (dry, walkable, empty)
 ---   occupied(x, y) -> bool        optional: something of ours is there (a wild Pokemon)
 ---   rng() -> [0,1)                optional
----   rollItem(friendship) -> roll  the find, NOT yet bagged ({ name, tier, ... }), or nil
+---   rollItem(friendship, boost) -> roll  the find, NOT yet bagged ({ name, tier, ... }),
+---                                 or nil; boost = its ability's row (Config.FORAGE.abilityBoost)
 ---   commitItem(roll) -> got       bag it; returns what was bagged ({ name, tier }) or nil
 ---   playCry(species)              optional: its cry when it finds something
 ---   playFound()                   optional sound
@@ -96,13 +97,22 @@ function Forager:isBusy()
   return self.mode ~= "near" or self.dx ~= 0 or self.dy ~= 0
 end
 
+--- The boost its ability gives (Config.FORAGE.abilityBoost by `env.ability`, e.g.
+--- "PICKUP"), or nil.
+function Forager:boostOf(ability)
+  local rows = self.cfg.abilityBoost
+  return rows and ability and rows[ability] or nil
+end
+
 --- Walking ticks until the next find for a Pokemon with `friendship`: always
---- intervalMin..intervalMax (1-3 minutes), leaning short the fonder it is.
-function Forager:goal(friendship)
+--- intervalMin..intervalMax (1-3 minutes), leaning short the fonder it is; times
+--- its ability's `interval` (Pickup finds sooner).
+function Forager:goal(friendship, boost)
   local cfg = self.cfg
   local e = lerp(cfg.skewLow or 0.5, cfg.skewHigh or 3, closeness(friendship))
   local lo, hi = cfg.intervalMin or 3600, cfg.intervalMax or 10800
-  return math.floor(lo + (hi - lo) * (self.goalRoll or 0) ^ e)
+  local k = boost and tonumber(boost.interval) or 1
+  return math.floor((lo + (hi - lo) * (self.goalRoll or 0) ^ e) * k)
 end
 
 -- ------------------------------------------------------------ helpers
@@ -228,10 +238,11 @@ function Forager:_mode_near(env, active)
   self.wx, self.wy = env.fpx, env.fpy
   self.dx, self.dy, self.facing = 0, 0, nil
   if active and self.retry <= 0 then
-    local goal = self:goal(env.friendship)
+    local boost = self:boostOf(env.ability)
+    local goal = self:goal(env.friendship, boost)
     if self.forageTimer >= goal then
       local path = self:_findSpot(env)
-      local rolled = path and self.deps.rollItem and self.deps.rollItem(env.friendship) or nil
+      local rolled = path and self.deps.rollItem and self.deps.rollItem(env.friendship, boost) or nil
       if not (path and rolled) then
         self.retry = cfg.retryTicks or 60 -- nowhere to go / nothing fits the bag yet: no trip
       else

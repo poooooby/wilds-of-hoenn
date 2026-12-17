@@ -549,16 +549,26 @@ function OverworldBattle:_startFinisher(ev, e)
   end
 end
 
--- The knockout may shake loose the wild Pokemon's held item: `dropChance` % of knockouts,
--- then the game's own held-item roll for its species (most hold nothing). Only an item
--- that fits in the bag drops; it is bagged when the Battler picks it up (end of the win).
+-- The knockout may shake loose the wild Pokemon's held item: `dropChance` % of knockouts
+-- (the Battler's ability can raise it: `dropByAbility`, Super Luck / Compound Eyes 50,
+-- Pickpocket / Magician 100), of the item it was seen holding (`e.heldItem`, rolled the
+-- game's way as it appeared -- what Frisk shows; a spawn without one: the game's roll now).
+-- Only an item that fits in the bag drops; it is bagged when the Battler picks it up.
 function OverworldBattle:_rollDrop(e)
   self.drop = nil
   local d = self.deps
-  if not (d.heldItem and d.bagAdd) then return end
+  if not d.bagAdd then return end
   local rng = d.rng or math.random
-  if rng(1, 100) > (self.cfg.dropChance or 0) then return end
-  local ok, item = pcall(d.heldItem, e.species)
+  local ability = self.env and self.env.ability
+  local chance = (ability and self.cfg.dropByAbility and self.cfg.dropByAbility[ability])
+    or self.cfg.dropChance or 0
+  if rng(1, 100) > chance then return end
+  local ok, item
+  if e.heldRolled then
+    ok, item = true, e.heldItem
+  elseif d.heldItem then
+    ok, item = pcall(d.heldItem, e.species)
+  end
   if not (ok and item) then return end
   if d.bagCanAdd and not d.bagCanAdd(item) then return end
   -- it lands a little toward the Battler, in front of the fallen Pokemon (on its own tile

@@ -172,12 +172,34 @@ end
 --- from its temper (e.profile) and strength. A stronger one with no temper of note only gets
 --- angry much closer (`aggroAt` tiles). Returns the class, or nil when it does not react.
 --- `ctx` = { now, rng, lead = {level, bst}, bst(species), canFly(e) }.
+--- The lead's ability (Config.REACT.ability) applied to a decided reaction's %: Intimidate,
+--- Pressure, Unnerve halve a charge and make fleeing x1.5 likelier. Pure (tested).
+function WildReactions.abilityPct(what, pct, ability, cfg)
+  cfg = cfg or Config.REACT
+  local row = ability and cfg.ability and cfg.ability[ability]
+  local k = row and row[what]
+  if not (k and pct) then return pct end
+  return math.min(100, pct * k)
+end
+
+--- The tiles a Pokemon of `temper` notices the player from, after the lead's ability (Stench,
+--- White Smoke, Quick Feet, Infiltrator -1; Keen Eye -1 for skittish ones): reach, aggroAt.
+function WildReactions.abilityReach(reach, aggroAt, temper, ability, cfg)
+  cfg = cfg or Config.REACT
+  local row = reach and ability and cfg.ability and cfg.ability[ability]
+  local d = row and row.reach
+  if not d or (row.skittishOnly and temper ~= "skittish") then return reach, aggroAt end
+  reach = math.max(1, reach + d)
+  return reach, aggroAt and math.min(aggroAt, reach) or aggroAt
+end
+
 function WildReactions.start(e, px, py, ctx, dist, aggroAt)
   local cfg, rng = Config.REACT, ctx.rng or math.random
   local cls, ratio = WildReactions.classify(e.level, ctx.bst and ctx.bst(e.species), ctx.lead and ctx.lead.level,
     ctx.lead and ctx.lead.bst, cfg)
   local what, pct = WildReactions.decide(e.profile and e.profile.temper, cls, ratio, cfg)
   if not what then return nil end -- an even match (or a placid one) is not bothered
+  pct = WildReactions.abilityPct(what, pct, ctx.lead and ctx.lead.ability, cfg)
   if what == "chase" and dist and dist > (aggroAt or cfg.aggroRadius) then return nil end -- not close enough yet
   -- the closer the match, the likelier it shrugs the player off; one roll, then a rest
   if rng(1, 100) > pct then
@@ -201,6 +223,17 @@ end
 
 function WildReactions.begin(e, what, px, py, ctx)
   local cfg = Config.REACT
+  if what == "admire" then
+    -- Cute Charm: it comes over to the player (never a battle by itself), then home
+    local ad = cfg.admire
+    e.facing = faceToward(e.cellX, e.cellY, px, py) or e.facing
+    local leash = ad.leash or 5
+    e.react = { mode = "admire", kind = "admire", t = 0, emoteAge = 0, leash = leash,
+                limit = math.floor(leash * cfg.chase.secondsPerTile * 60 * 2), noPath = 0,
+                home = { x = e.cellX, y = e.cellY } }
+    e.chaseHome = e.react.home
+    return "admire"
+  end
   local cls = what == "flee" and "weak" or "strong"
   -- Safe Towns (`ctx.safe`: a town or city with the option on): nothing comes at the player
   -- there -- no charge, it just goes on as it was (a skittish one still runs off); nor does a
@@ -531,6 +564,40 @@ function WildReactions.tick(e, ctx)
     return
   end
 
+  if r.mode == "admire" or r.mode == "adore" then
+    local ad = cfg.admire
+    local function goHome()
+      -- (straight home, no "?": it was not let down; all the way to where it came from)
+      r.mode, r.t, r.emote, r.steps, r.blocked = "return", 20, nil, 99, 0
+    end
+    if not p or not WildReactions.reachesPlayer(e, ctx) then return goHome() end
+    local gx, gy = p.x, p.y
+    if p.moving and p.targetX then gx, gy = p.targetX, p.targetY end
+    local near = manhattan(e.cellX, e.cellY, gx, gy) <= 1 or manhattan(e.cellX, e.cellY, p.x, p.y) <= 1
+    if r.mode == "adore" then
+      e.facing = faceToward(e.cellX, e.cellY, p.x, p.y) or e.facing
+      r.adore = (r.adore or 0) + 1
+      if r.adore >= (ad.adoreTicks or 180) then return goHome() end
+      -- the player walked off: it trails after them a little longer
+      if manhattan(e.cellX, e.cellY, p.x, p.y) > 2 then r.mode = "admire" end
+      return
+    end
+    if cheb(e.cellX, e.cellY, gx, gy) > r.leash or r.t > r.limit then return goHome() end
+    if near then
+      e.facing = faceToward(e.cellX, e.cellY, p.x, p.y) or e.facing
+      r.mode = "adore"
+      return
+    end
+    local dir = plannedDir(e, r, gx, gy, ctx, r.leash)
+    if dir and Behavior.tryStep(e, ctx.game, dir, ad.frames or Behavior.STEP_FRAMES, { anyGround = anyGround(e) }) then
+      r.noPath = 0
+    else
+      r.noPath = r.noPath + 1
+      if r.noPath > cfg.chase.noPathTicks then return goHome() end
+    end
+    return
+  end
+
   if r.mode == "return" then
     -- back toward where it set off from, at walking pace: all the way onto its own
     -- terrain first, then up to `steps` more
@@ -577,14 +644,42 @@ function WildReactions.scan(entities, ctx)
   local how = WildReactions.playerHow()
   local cfg = Config.REACT
   local started = 0
+  local lead = ctx.lead
+  local ability = lead and lead.ability
+  local admire = cfg.admire
+  local charm = admire and ability == admire.ability and lead.gender
   for _, e in ipairs(entities) do
     local d = WildReactions.eligible(e, ctx.now) and manhattan(e.cellX, e.cellY, p.x, p.y)
     if d then
-      local reach, aggroAt = WildReactions.reach(e.profile and e.profile.temper, how, cfg)
-      if reach and d <= reach and WildReactions.start(e, p.x, p.y, ctx, d, aggroAt) then started = started + 1 end
+      local temper = e.profile and e.profile.temper
+      if charm and d <= admire.radius and WildReactions.admires(e, charm, ctx) then
+        started = started + 1
+      else
+        local reach, aggroAt = WildReactions.reach(temper, how, cfg)
+        reach, aggroAt = WildReactions.abilityReach(reach, aggroAt, temper, ability, cfg)
+        if reach and d <= reach and WildReactions.start(e, p.x, p.y, ctx, d, aggroAt) then started = started + 1 end
+      end
     end
   end
   return started
+end
+
+--- Cute Charm (the lead's ability, its gender `leadGender`): does `e` -- of the other gender,
+--- one roll per approach (a miss rests Config.REACT.admire.missCooldown) -- come over? Starts
+--- it ("admire") and answers true. Not a flyer, not one that cannot reach the player.
+function WildReactions.admires(e, leadGender, ctx)
+  local ad = Config.REACT.admire
+  if (e.admireUntil or 0) > (ctx.now or 0) then return false end
+  if e.isFlyer or not WildReactions.reachesPlayer(e, ctx) then return false end
+  if leadGender ~= "M" and leadGender ~= "F" then return false end
+  local g = ctx.genderOf and ctx.genderOf(e)
+  if g ~= "M" and g ~= "F" or g == leadGender then return false end
+  local rng = ctx.rng or math.random
+  e.admireUntil = (ctx.now or 0) + (ad.missCooldown or 600)
+  if rng(1, 100) > (ad.chance or 0) then return false end
+  e.admireUntil = (ctx.now or 0) + (ad.cooldown or 1800)
+  local p = ctx.player
+  return WildReactions.begin(e, "admire", p.x, p.y, ctx) ~= nil
 end
 
 return WildReactions
