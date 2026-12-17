@@ -222,5 +222,32 @@ do
   HdField.frame = 0
 end
 
+-- 3D cards (SuperVoxel69): the library does not grow our sheets in its capture -> plain sizes
+fieldOn = true
+check(HdField.active(mod) == true, "3D cards: (the library drawing the field before)")
+HdField.cards = true
+check(HdField.active(mod) == false, "3D cards: counted as not drawing the field (no tags, plain points)")
+-- ...but our renderers apply its Species Sizes factor themselves, capped to the card (96 x 72)
+local TABLE = V.require("HGSS_scale")
+local saved = { TABLE[249], TABLE[25], TABLE[19] }
+TABLE[249], TABLE[25], TABLE[19] = 1.5, 1.2, 0.8
+local lugia, pika, rat = HGSS:format("249"), HGSS:format("025"), HGSS:format("019")
+check(HdField.scaleOfPath(mod, lugia) == 1, "3D cards: no growth before its art size is known")
+HdField.noteCardArt(lugia, 60, 50)
+check(near(HdField.scaleOfPath(mod, lugia), 72 / 50), "3D cards: grown, capped by the card's height (72 / 50)")
+HdField.noteCardArt(lugia, 80, 40)
+check(near(HdField.scaleOfPath(mod, lugia), 96 / 80), "3D cards: ...or its width (96 / 80)")
+HdField.noteCardArt(pika, 20, 20)
+check(near(HdField.scaleOfPath(mod, pika), 1.2), "3D cards: a small one gets its whole factor")
+HdField.noteCardArt(lugia, 120, 90)
+check(HdField.scaleOfPath(mod, lugia) == 1, "3D cards: art already past the card is never shrunk to fit")
+check(near(HdField.scaleOfPath(mod, rat), 0.8), "3D cards: a factor below 1 applies as is")
+fieldOn = false
+check(HdField.scaleOfPath(mod, pika) == 1, "3D cards: the library's Field HD off -> no sizes, as in 2D")
+fieldOn = true
+HdField.cards = false
+check(near(HdField.scaleOfPath(mod, lugia), 1.5), "2D: the library's own factor, no card cap")
+TABLE[249], TABLE[25], TABLE[19] = saved[1], saved[2], saved[3]
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("hd_field_unit_test: all passed")

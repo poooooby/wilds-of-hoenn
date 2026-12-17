@@ -566,7 +566,16 @@ end
 --- Sizes factor, lib/hd_field.lua); 1 without that mod.
 function PmdRenderer:hdScale()
   local path = pathOf(self, "walk")
+  if HdField.cards then self:noteCardArt() end
   return path and HdField.scaleOfPath(self.mod, path) or 1
+end
+
+--- In a 3D card (HdField.cards): notes its plain art size (its Walk cell's content at its
+--- true-size scale), which caps how far its Species Sizes factor grows it there.
+function PmdRenderer:noteCardArt()
+  local path = pathOf(self, "walk")
+  if not path or HdField.cardArtKnown(path) then return end
+  HdField.noteCardArt(path, PmdRenderer.contentSize(self.info, 1))
 end
 
 --- Visible height in px of the sprite as drawn (for things floating above it).
@@ -904,6 +913,9 @@ function PmdRenderer:draw(x, y, camX, camY, facing, _walkPhase, _stepFlip)
   -- a flying Pokemon high up is drawn bigger (lib/sky_draw.lua), grown about its ground point
   local grow = act and tonumber(act.scale)
   if grow and grow > 0 then scale = scale * grow end
+  -- a 3D card (SuperVoxel69): its Species Sizes factor, which gen3-hd-sprites does not apply
+  -- there, grown about its ground point here, capped to the card (lib/hd_field.lua cardFactor)
+  if HdField.cards then scale = scale * self:hdScale() end
   local dx, dy
   if crop then
     dx, dy = PmdRenderer.placement(entry, scale, Config.PMD_SWIM_Y or 18, x - camX, y - camY, bandCrop)

@@ -823,6 +823,24 @@ function ActorRenderer:reflectionGeometry(x, y, facing, walkPhase, out)
   return g
 end
 
+--- In a 3D card (HdField.cards): notes this sheet's plain art size -- its widest facing and
+--- its tallest pose above the feet -- which caps how far its Species Sizes factor grows it there
+--- (HdField.cardFactor). Read from the cached art scans; nothing until they are in.
+function ActorRenderer:noteCardArt()
+  local path = self:imagePath()
+  if not path or HdField.cardArtKnown(path) then return end
+  local fc = self.frameCount or 18
+  local boxes = ActorRenderer.artBoxesOf(self.mod, path, fc)
+  local top = ActorRenderer.artTopOf(self.mod, path, fc)
+  local fh = self:frameHeight()
+  if not (boxes and top and fh) then return end
+  local w = 0
+  for _, b in pairs(boxes) do
+    if type(b) == "table" and tonumber(b.w) and b.w > w then w = b.w end
+  end
+  HdField.noteCardArt(path, w, fh - top - ActorRenderer.feetPadFor(self.mod, path, fc))
+end
+
 function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
   -- a follower action scene (lib/follower_actions.lua) overrides the facing
   -- and slides the sprite by a cosmetic pixel offset
@@ -895,6 +913,12 @@ function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
   -- a flying Pokemon high up is drawn bigger (lib/sky_draw.lua), grown about its feet
   local grow = act and tonumber(act.scale)
   if grow and grow > 0 then mul = mul * grow end
+  -- a 3D card (SuperVoxel69): its Species Sizes factor, which gen3-hd-sprites does not apply
+  -- there, grown about its feet here, capped to the card (lib/hd_field.lua cardFactor)
+  if HdField.cards then
+    self:noteCardArt()
+    mul = mul * HdField.scaleOfPath(self.mod, path)
+  end
   local sink = act and tonumber(act.sink) or 0
   -- ...and squashed toward its feet, a little wider
   local duck = tonumber(self.duck) or 0

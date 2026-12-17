@@ -383,6 +383,10 @@ return function(mod)
   local flyMount = FlyMount.new(mod)
   mod.exports.flyMount = flyMount
 
+  -- SuperVoxel69's 3D cards sized to our Pokemon, not its 32 x 56 px default (lib/voxel_cards.lua)
+  local voxelCards = V.require("voxel_cards").new(mod)
+  mod.exports.voxelCards = voxelCards
+
   local reflList = {} -- the drawBehind hook's reflection list, emptied and refilled each frame
   local installed = EnginePatch.install({
     collectActors = function(actors, camX, camY)
@@ -392,6 +396,7 @@ return function(mod)
       localScenes:collectActors(actors, camX, camY)
       followerAdapter:collectActors(actors)
       flyMount:collectActors(actors)
+      voxelCards:collect(actors, followerAdapter.cards)
     end,
     -- Fly: note the Pokemon chosen (Field.flyTo), and hide the engine's bird while ours flies
     flyStarted = function(mon) flyMount:onFlyStarted(mon) end,
@@ -467,6 +472,11 @@ return function(mod)
     followerTick = function(game)
       EnginePatch.retryUnlocks() -- (a lock of ours the engine would not let go of yet)
       HdField.beginFrame()
+      -- SuperVoxel69's 3D cards (lib/voxel_cards.lua): its capture draws our sheets at their own
+      -- size (gen3-hd-sprites does not grow them there), and turns any pixel half see-through or
+      -- more solid -- a soft glow came out as a dark shape around the Pokemon
+      local cards = EnginePatch.cardActors and EnginePatch.cardActors() or false
+      HdField.cards, SignatureFx.noGlow = cards, cards
       ActorRenderer.newFrame() -- (a fresh sprite-loading window: one shard decode)
       PmdRip.tick()
       if pmdNotice then pmdNotice:tick() end

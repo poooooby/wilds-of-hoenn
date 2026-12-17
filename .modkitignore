@@ -98,6 +98,7 @@ tests/sprite_prefetch_unit_test.lua
 tests/sprite_source_unit_test.lua
 tests/sweat_drop_unit_test.lua
 tests/sweet_scent_hearts_unit_test.lua
+tests/voxel_cards_unit_test.lua
 tests/water_life_unit_test.lua
 tests/wild_double_unit_test.lua
 tests/wild_emote_unit_test.lua
@@ -203,6 +204,10 @@ dist/vivid-worlds-v2.2.3-hgss-pmd.zip
 dist/vivid-worlds-v2.2.3.zip
 dist/vivid-worlds-v2.2.4-hgss-pmd.zip
 dist/vivid-worlds-v2.2.4.zip
+dist/vivid-worlds-v2.2.5-hgss-pmd.zip
+dist/vivid-worlds-v2.2.5.zip
+dist/vivid-worlds-v2.2.6-hgss-pmd.zip
+dist/vivid-worlds-v2.2.6.zip
 dist/wilds-of-hoenn-v1.10.0-hgss-pmd.zip
 dist/wilds-of-hoenn-v1.10.0-hgss.zip
 dist/wilds-of-hoenn-v1.10.1-hgss-pmd.zip

@@ -584,9 +584,14 @@ local function glowBlit(g, image, pq, gx, gy, sx, sy)
   g.draw(image, pq, gx, gy, 0, sx, sy)
 end
 
+-- `SignatureFx.noGlow`: SuperVoxel69's 3D cards (set each tick by main.lua) -- its card shader
+-- makes a pixel half see-through or more solid, in the darkened colour the capture stored: the
+-- soft halo became a dark slate shape round the Pokemon. The particles still draw.
+SignatureFx.noGlow = false
+
 local function drawBehind(r, spec, image, quad, x, y, sx, sy, camX, camY, alpha)
   local gl = spec.glow
-  if gl and image and quad then
+  if gl and image and quad and not SignatureFx.noGlow then
     local sh = shader()
     if sh then
       local qx, qy, qw, qh = quad:getViewport()

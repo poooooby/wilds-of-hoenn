@@ -8,6 +8,14 @@
   longer cut off in a straight line or hidden behind you: in 3D your partner stands on its own
   tile, whole, and the 3D view decides what is in front. It also no longer ducks or squeezes
   there (that was for the flat view's roofs and trees).
+- With SuperVoxel69's 3D view on, big Pokémon (your partner and wild ones) are no longer cut off
+  at the sides or lose their heads: their 3D cards are sized to the Pokémon.
+- With SuperVoxel69's 3D view on, the soft glow some Pokémon carry (Lugia, Mewtwo, Mew, Latias,
+  Rayquaza and other Legendaries) no longer turns into a dark shape around them: the 3D view
+  leaves the glow out, and their other effects (flames, sparks) line up with the sprite again.
+- With SuperVoxel69's 3D view and WoobleView on, Species Sizes carry over into 3D: each Pokémon
+  is drawn at its WoobleView size, as far as SuperVoxel69's 3D cards have room (the biggest grow
+  less).
 
 ## 2.2.6 (2026-12-16)
 

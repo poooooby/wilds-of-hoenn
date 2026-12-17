@@ -260,7 +260,38 @@ end
 
 --- Is the library there and drawing the field at full resolution right now? (Answered
 --- once per frame.)
-function HdField.active(mod)
+-- `HdField.cards`: a render pipeline draws the world as 3D cards (SuperVoxel69, set each tick by
+-- main.lua): the library does not grow our sheets in its capture, so it counts as not drawing
+-- the field (tags, drawnPoint plain) and our renderers apply the Species Sizes factor themselves
+-- (HdField.scaleOfPath below), capped so the art still fits SuperVoxel69's card: 96 px wide, 72
+-- above the feet (lib/voxel_cards.lua). Growth only: a sprite is never shrunk to fit.
+HdField.cards = false
+HdField.CARD_W, HdField.CARD_H = 96, 72
+local cardArt = {} -- path -> { w, h }: its art's plain size (noted by the renderers)
+
+--- A renderer notes the plain size of its sheet's art (px, widest facing x tallest above the
+--- feet), which caps its growth in a 3D card.
+function HdField.noteCardArt(path, w, h)
+  if type(path) ~= "string" or not (tonumber(w) and tonumber(h)) or w <= 0 or h <= 0 then return end
+  local a = cardArt[path]
+  if a then a[1], a[2] = w, h else cardArt[path] = { w, h } end
+end
+
+function HdField.cardArtKnown(path)
+  return path ~= nil and cardArt[path] ~= nil
+end
+
+--- The size a sheet is drawn at in a 3D card: its Species Sizes factor, a growth capped by the
+--- card (no growth until its art size is noted). Pure over the noted sizes.
+function HdField.cardFactor(path)
+  local f = math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path)))
+  if f <= 1 then return f end
+  local a = cardArt[path]
+  if not a then return 1 end
+  return math.max(1, math.min(f, HdField.CARD_W / a[1], HdField.CARD_H / a[2]))
+end
+
+local function activeCached(mod)
   local frame = HdField.frame
   if frame == 0 or not mod then return activeNow(mod) end
   local hit = activeCache[mod]
@@ -270,9 +301,16 @@ function HdField.active(mod)
   return on
 end
 
+function HdField.active(mod)
+  if HdField.cards then return false end
+  return activeCached(mod)
+end
+
 --- How big the sheet at `path` is actually drawn (1 without the library): what a
 --- caller spacing sprites out by their width has to use instead of the sheet's.
 function HdField.scaleOfPath(mod, path)
+  -- 3D cards: our renderers draw it at this size themselves (with the library installed and on)
+  if HdField.cards then return activeCached(mod) and HdField.cardFactor(path) or 1 end
   if not HdField.active(mod) then return 1 end
   return math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path)))
 end
