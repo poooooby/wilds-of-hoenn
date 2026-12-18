@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Phenomena** option (on by default), from Black and White: once you have your first Badge,
+  grass shakes, a dust cloud rises in a cave, water ripples (while you can Surf) or a flying
+  Pokémon's shadow passes over a bridge or an open route now and then as you walk. Step on it
+  for a rare Pokémon from any generation (Gen 1-3 without WoobleDex) or an item: Gems (else
+  Hard Stone, Stardust, Star Piece or a Nugget) and evolution stones in dust clouds, Feathers
+  in shadows (with WoobleDex), Heart Scales, Pearls, Shoal Salt and other sea treasures in
+  rippling water. Repel does not stop them; any battle first, a new area or the option off
+  makes one vanish.
+
 ## 2.3.0 (2026-12-17)
 
 ### Added

@@ -84,6 +84,7 @@ return function(mod)
   local WildDouble = V.require("wild_double")
   local WaterLife = V.require("water_life")
   local LocalScenes = V.require("local_scenes")
+  local Phenomena = V.require("phenomena")
 
   -- the Language option (lib/i18n.lua): set before the options are defined, so their
   -- labels are already in it; a change re-labels them at once
@@ -178,6 +179,65 @@ return function(mod)
   local battleTrigger = BattleTrigger.new(mod, spawnManager, mod.log)
   -- a wild Pokemon chasing the player catches up (lib/wild_reactions.lua): the battle
   spawnManager.onContact = function(e) battleTrigger:onChaserContact(e) end
+  -- shaking grass, dust clouds, rippling water, flying shadows (lib/phenomena.lua): a rare
+  -- Pokemon is met through the normal wild battle, an item goes in the Bag
+  local phenomena = Phenomena.new({
+    enabled = function() return Config.phenomenaOn(mod) end,
+    badge = EnginePatch.hasBadge,
+    mapType = EnginePatch.mapType,
+    mapId = function() return spawnManager.mapId end,
+    blocked = function()
+      return EnginePatch.safariActive()
+        or (spawnManager.mapId ~= nil and EnginePatch.isSweetScentFacility(spawnManager.mapId))
+    end,
+    fieldBusy = EnginePatch.fieldBusy,
+    gameFree = function()
+      return EnginePatch.gameFree() and not EnginePatch.uiBusy() and not EnginePatch.isMessageOpen()
+    end,
+    contactBusy = function() return battleTrigger:isPending() or battleTrigger.contact ~= nil end,
+    playerCell = EnginePatch.playerCell,
+    surfing = function()
+      local s = EnginePatch.playerSurfState()
+      return s ~= nil and s.surfing == true
+    end,
+    surfUsable = function() return EnginePatch.hmUsable("SURF") end,
+    cellFree = EnginePatch.cellFree,
+    waterFree = EnginePatch.waterFree,
+    isGrass = EnginePatch.isGrass,
+    terrainAt = EnginePatch.terrainAt,
+    isWarp = EnginePatch.isWarpCell,
+    bridgeAt = EnginePatch.isBridge,
+    skyOpen = function() return EnginePatch.skyAllowed(spawnManager.mapId) end,
+    occupied = function(x, y) return spawnManager:blocksCell(x, y) end,
+    wildAt = function(x, y) return spawnManager:entityAt(x, y) ~= nil end,
+    tableFor = EnginePatch.tableFor,
+    known = EnginePatch.speciesForNational,
+    flies = SkyFlyers.flies,
+    catalog = function() return EnginePatch.itemCatalog(mod) end,
+    bagCanAdd = EnginePatch.bagCanAdd,
+    bagAdd = EnginePatch.bagAdd,
+    itemName = function(id) return type(id) == "number" and EnginePatch.itemName(id) or nil end,
+    showMessage = function(text) EnginePatch.showMessage(text) end,
+    playFound = EnginePatch.playSuccess,
+    startPokemon = function(spot, species, level)
+      local e = spawnManager:placePhenomenon(spot.kind == "water" and "water" or "land",
+        spot.x, spot.y, species, level)
+      if not e then return false end
+      if not battleTrigger:meet(e, spot.x, spot.y) then
+        spawnManager:despawn(e.id)
+        return false
+      end
+      return true
+    end,
+    startRipple = EnginePatch.startRipple,
+    ripplesAt = EnginePatch.ripplesAt,
+    grassRustle = EnginePatch.grassRustle,
+    grassCover = EnginePatch.grassCover,
+    viewSize = EnginePatch.viewSize,
+    elevation = EnginePatch.playerElevation,
+    log = function(...) mod.log:info(...) end,
+  })
+  mod.exports.phenomena = phenomena
   local companion = Companion.new(mod, { followLead = function() return Config.followLeadOn(mod) end })
   local partyRoles = PartyRoles.new(companion)
   local followerAdapter = FollowerAdapter.new(mod, companion)
@@ -394,6 +454,7 @@ return function(mod)
       skyFlyers:collectActors(actors, camX, camY)
       waterLife:collectActors(actors, camX, camY)
       localScenes:collectActors(actors, camX, camY)
+      phenomena:collectActors(actors, camX, camY)
       followerAdapter:collectActors(actors)
       flyMount:collectActors(actors)
       voxelCards:collect(actors, followerAdapter.cards)
@@ -490,6 +551,7 @@ return function(mod)
       skyFlyers:tick()
       waterLife:tick()
       localScenes:tick()
+      phenomena:tick()
       followerInteraction:tick(game)
       holderReady:tick()
       battleTrigger:tick()
@@ -511,6 +573,7 @@ return function(mod)
       skyFlyers:onMapEntered(ev and ev.mapId)
       waterLife:onMapEntered(ev and ev.mapId)
       localScenes:onMapEntered(ev and ev.mapId)
+      phenomena:onMapEntered()
       spawnManager:onMapEntered(ev and ev.mapId, mod.world and mod.world.game)
       spritePrefetch:onMapEntered(ev and ev.mapId)
       followerAdapter:mapChanged()
@@ -542,6 +605,8 @@ return function(mod)
   -- A finished step is the contact signal (see lib/battle_trigger.lua): walking
   -- through a wild Pokemon with the direction held must still battle it.
   mod.events:on("world.stepped", function(ev)
+    -- (a phenomenon first: stepping on one may place its Pokemon on this very cell)
+    pcall(function() phenomena:onStep(ev and ev.x, ev and ev.y) end)
     pcall(function()
       battleTrigger:onPlayerStepped(ev and ev.x, ev and ev.y)
     end)
@@ -552,6 +617,7 @@ return function(mod)
   mod.events:on("battle.started", function(_ev)
     pcall(function()
       battleTrigger:onBattleStarted() -- (it really opened: lib/battle_trigger.lua _onBattleEnded)
+      phenomena:onBattleStarted() -- (any battle first: the phenomenon is gone, as in Black / White)
       if battleTrigger.pendingLured then
         battleTrigger.pendingLured = false
         EnginePatch.setFoeStage("evasion", Config.SWEET_SCENT.evasion)
@@ -614,6 +680,9 @@ return function(mod)
 
   mod.hooks:wrap("encounter.roll", function(next, tableForMap, ctx)
     if not Config.classicEncEnabled(mod) then return nil end
+    -- the step onto a phenomenon is that phenomenon's (no classic encounter on top of it)
+    local okP, blocks = pcall(phenomena.blocksRoll, phenomena)
+    if okP and blocks then return nil end
     return next()
   end)
 
@@ -659,6 +728,8 @@ return function(mod)
     elseif ev.key == "water_life" then
       local current = mod.world and mod.world:current()
       pcall(function() waterLife:onOptionChanged(current and current.mapId) end)
+    elseif ev.key == "phenomena" then
+      if ev.value == false then pcall(function() phenomena:clear() end) end
     elseif ev.key == "local_scenes" then
       local current = mod.world and mod.world:current()
       pcall(function() localScenes:onOptionChanged(current and current.mapId) end)

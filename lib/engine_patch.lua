@@ -1800,6 +1800,41 @@ end
 --- Is (cx, cy) a hot spring tile (Lavaridge Town's spa: MB_HOT_SPRINGS)? The engine's own
 --- test (collision.lua Collision.isHotSprings on the tile's behaviour); false when a piece is
 --- missing.
+--- Has the player got Badge `n` (1-8)? The game's own badge flag (scripting/flags.lua
+--- badgeInfo "FLAG_BADGE0n_GET", per game: FRLG 0x820+, RSE 0x867+) read from the live flag
+--- store. nil when it cannot tell (callers treat that as no Badge: Phenomena never appear).
+function EnginePatch.hasBadge(n)
+  local Flags = loadModule("src.core.game3.scripting.flags")
+  local Space = loadModule("src.core.game3.scripting.space")
+  if not (Flags and Flags.badgeInfo and Flags.getFlag and Space and Space.store) then return nil end
+  local ok, has = pcall(function()
+    local info = Flags.badgeInfo(("FLAG_BADGE0%d_GET"):format(n))
+    if not (info and info.flag) then return nil end
+    return Flags.getFlag(Space.store, nil, info.flag) == true
+  end)
+  if not ok then return nil end
+  return has
+end
+
+--- The metatile behaviour name of a cell ("BRIDGE_OVER_OCEAN", "TALL_GRASS" ... without
+--- "MB_"; mb.lua nameOf), or nil.
+function EnginePatch.behaviorName(cx, cy)
+  local Collision = EnginePatch.collision()
+  local MB = loadModule("src.core.game3.mb")
+  if not (Collision and Collision.behavior and MB and MB.nameOf) then return nil end
+  local ok, name = pcall(function() return MB.nameOf(Collision.behavior(cx, cy)) end)
+  return ok and type(name) == "string" and name or nil
+end
+
+--- Is the cell a bridge (the Gen 3 bridge behaviours: over the ocean / a pond, Fortree's
+--- rope bridges, the bike bridges)?
+function EnginePatch.isBridge(cx, cy)
+  local name = EnginePatch.behaviorName(cx, cy)
+  if not name then return false end
+  name = name:gsub("^MB_", "")
+  return name:find("BRIDGE", 1, true) ~= nil and name ~= "UNUSED_BRIDGE"
+end
+
 function EnginePatch.isHotSprings(cx, cy)
   local Collision = EnginePatch.collision()
   if not (Collision and Collision.behavior and Collision.isHotSprings) then return false end

@@ -173,6 +173,7 @@ function BattleTrigger:tick()
   if self:isPending() or not e or e.state ~= Config.STATE.AVAILABLE then
     self.contact = nil -- gone meanwhile (or already battling)
     self:_hold(false)
+    if e and e.state == Config.STATE.AVAILABLE then self:_dropPhenomenon(c.id) end
     return
   end
   -- our own hold would count as the field being busy: let go of it while checking
@@ -225,6 +226,26 @@ function BattleTrigger:onChaserContact(entity)
   if p and self:_fieldBusy(p.x, p.y) then return end
   -- like a step's contact: the battle once the game is free (BattleTrigger:tick)
   self:_noteContact(entity, p and p.x, p and p.y)
+end
+
+--- A phenomenon's Pokemon (lib/phenomena.lua via SpawnManager:placePhenomenon), placed on
+--- the cell the player just stepped onto: met like a step's contact (the battle once the game
+--- is free). False when another battle is on its way already.
+function BattleTrigger:meet(entity, x, y)
+  if self:isPending() or self.contact or not entity then return false end
+  self:_noteContact(entity, x, y)
+  return true
+end
+
+-- a phenomenon's Pokemon whose battle did not happen: it goes (it was never seen, and
+-- standing on its cell must not battle it later)
+function BattleTrigger:_dropPhenomenon(id)
+  local e = id and self.spawnManager.entities[id]
+  if e and e.phenomenon then
+    self.spawnManager:despawn(id)
+    return true
+  end
+  return false
 end
 
 function BattleTrigger:onPlayerBumped(entity)
@@ -334,7 +355,7 @@ function BattleTrigger:onPlayerBumped(entity)
     end
     self:_unpend()
     local e = self.spawnManager.entities[entity.id]
-    if e then e.state = Config.STATE.AVAILABLE end
+    if e and not self:_dropPhenomenon(entity.id) then e.state = Config.STATE.AVAILABLE end
     -- standing on it: not again every tick (checkContact) -- stepping off and back on tries
     local p = EnginePatch.playerCell and EnginePatch.playerCell()
     if p then self.graceX, self.graceY = p.x, p.y end
@@ -355,7 +376,9 @@ function BattleTrigger:_giveUp()
   if EnginePatch.endWildDouble then EnginePatch.endWildDouble() end -- (a double that never opened)
   if EnginePatch.endWildHerd then EnginePatch.endWildHerd() end -- (a herd battle neither)
   local e = id and self.spawnManager.entities[id]
-  if e and e.state == Config.STATE.ENCOUNTER_STARTING then e.state = Config.STATE.AVAILABLE end
+  if e and not self:_dropPhenomenon(id) and e.state == Config.STATE.ENCOUNTER_STARTING then
+    e.state = Config.STATE.AVAILABLE
+  end
   local p = EnginePatch.playerCell and EnginePatch.playerCell()
   if p then self.graceX, self.graceY = p.x, p.y end
 end
@@ -375,7 +398,9 @@ function BattleTrigger:_onBattleEnded(entityId, result)
     self:_unpend()
     self:_hold(false)
     local e = self.spawnManager.entities[entityId]
-    if e and e.state == Config.STATE.ENCOUNTER_STARTING then e.state = Config.STATE.AVAILABLE end
+    if e and not self:_dropPhenomenon(entityId) and e.state == Config.STATE.ENCOUNTER_STARTING then
+      e.state = Config.STATE.AVAILABLE
+    end
     local p = EnginePatch.playerCell and EnginePatch.playerCell()
     if p then self.graceX, self.graceY = p.x, p.y end
     return

@@ -20,6 +20,7 @@ Config.DEFAULTS = {
   wild_reacts = true,
   safe_towns = true,
   water_life = true,
+  phenomena = true,
   local_scenes = true,
   type_aura = false,
   fly_mount = false,
@@ -408,6 +409,82 @@ Config.REACT = {
 -- `lungePx` toward them once over `partTicks` (PMD: its Attack animation) -- then runs
 -- Config.REACT.flee's steps away and disappears.
 Config.RUN_AWAY = { partTicks = 30, lungePx = 6 }
+
+-- Phenomena (the Phenomena option, lib/phenomena.lua): Black / White's shaking grass, dust
+-- clouds, rippling water and flying Pokemon's shadows. Every `every` steps a `chance` %
+-- roll (Black / White's own numbers are not known; these are ours) puts one on a free
+-- reachable cell `minDist`..`radius` tiles from the player (Chebyshev, in view) -- one at a
+-- time, never within `cooldown` ticks of the last, only after the first Badge, on routes /
+-- caves / sea routes (`mapTypes`). Stepping on it: a rare Pokemon (lib/phenomenon_species.lua,
+-- at the map's highest level + `levelBonus`) or an item. Repel does not stop it; a battle
+-- first or a new map makes it vanish.
+--   weights   -- which kind, by the cells on offer (a shadow off a bridge: `open`)
+--   tiers     -- species weights by tier
+--   content   -- each kind's odds: `pokemon` % against item `groups` ({share, list,
+--                fallback}); an item is found by its name (upper case, letters and digits
+--                only; then any aliases) in the game's catalog, cart items + WoobleDex's.
+--                A group with nothing found takes its `fallback`, else its share goes to
+--                the rest. Dust clouds and shadows are Black / White's 40/50/10 and 20/80;
+--                rippling water also turns up Hoenn's sea treasures (30 %).
+--   look      -- lib/phenomenon_fx.lua (ticks / px)
+local GEMS = {}
+for _, t in ipairs({ "NORMAL", "FIRE", "WATER", "ELECTRIC", "GRASS", "ICE", "FIGHTING", "POISON", "GROUND",
+                     "FLYING", "PSYCHIC", "BUG", "ROCK", "GHOST", "DRAGON", "DARK", "STEEL", "FAIRY" }) do
+  GEMS[#GEMS + 1] = { t .. "GEM", 1 }
+end
+Config.PHENOMENA = {
+  every = 20, chance = 10, cooldown = 600,
+  radius = 5, minDist = 2, search = 12,
+  mapTypes = { [3] = true, [4] = true, [6] = true }, -- route, underground, ocean route
+  weights = { grass = 10, dust = 10, water = 8, bridge = 6, open = 3 },
+  tiers = { c = 6, u = 3, r = 1 },
+  levelBonus = { 2, 5 }, minLevel = 2, maxLevel = 100,
+  content = {
+    grass = { pokemon = 100 },
+    dust = {
+      pokemon = 40,
+      groups = {
+        -- a Gem (WoobleDex) -- without it, the cart's cave treasures
+        { share = 50, list = GEMS,
+          fallback = { { "HARDSTONE", 4 }, { "STARDUST", 4 }, { "STARPIECE", 2 }, { "NUGGET", 1 } } },
+        -- an evolution stone (Dawn / Dusk / Shiny / Ice / Oval Stone: WoobleDex)
+        { share = 10, list = {
+          { "FIRESTONE", 1 }, { "WATERSTONE", 1 }, { "THUNDERSTONE", 1 }, { "LEAFSTONE", 1 },
+          { "MOONSTONE", 1 }, { "SUNSTONE", 1 }, { "EVERSTONE", 1 }, { "DAWNSTONE", 1 },
+          { "DUSKSTONE", 1 }, { "SHINYSTONE", 1 }, { "ICESTONE", 1 }, { "OVALSTONE", 1 } } },
+      },
+    },
+    water = {
+      pokemon = 70,
+      groups = {
+        { share = 30, list = {
+          { "HEARTSCALE", 30 }, { "PEARL", 25 }, { "SHOALSALT", 12 }, { "SHOALSHELL", 12 },
+          { "BIGPEARL", 8 }, { "STARDUST", 5 }, { "STARPIECE", 4 }, { "REDSHARD", 2 },
+          { "BLUESHARD", 2 }, { "YELLOWSHARD", 2 }, { "GREENSHARD", 2 }, { "DEEPSEATOOTH", 1 },
+          { "DEEPSEASCALE", 1 } } },
+      },
+    },
+    shadow = {
+      pokemon = 20,
+      groups = {
+        -- a stat Feather (WoobleDex; the Pretty Wing's 10 % is a Feather too) -- without
+        -- WoobleDex the shadow is always a Pokemon
+        { share = 80, list = {
+          { "HEALTHFEATHER", 1, "HEALTHWING" }, { "MUSCLEFEATHER", 1, "MUSCLEWING" },
+          { "RESISTFEATHER", 1, "RESISTWING" }, { "GENIUSFEATHER", 1, "GENIUSWING" },
+          { "CLEVERFEATHER", 1, "CLEVERWING" }, { "SWIFTFEATHER", 1, "SWIFTWING" } } },
+      },
+    },
+  },
+  look = {
+    grassRest = 18, grassJitter = 3,            -- the rustle, then still; a 1 px shake every n ticks
+    leaves = 4, leafLife = 26, leafFall = 0.08, -- leaves thrown out at each rustle
+    dustEvery = 12, dustLife = 40, dustParts = 5, -- a puff every n ticks, each living dustLife
+    dustR = { 1.5, 4.5 }, dustAlpha = 0.85,     -- each ball's radius as it grows; opacity
+    ringEvery = 26, ringLife = 52, ringR = { 3, 13 }, rippleEvery = 40,
+    shadowAlpha = 0.32, shadowTurn = 0.012, flapTicks = 40,
+  },
+}
 
 -- Life in the water (the Water Life option, lib/water_life.lua): ambient, never met or
 -- fought, drawn from the map's own fishing and Surf tables. 60 Hz ticks / px.
@@ -1089,6 +1166,12 @@ end
 --- switched off.
 function Config.waterLife(mod)
   return optGet(mod, "water_life") ~= false
+end
+
+--- The Phenomena option: shaking grass, dust clouds, rippling water and flying shadows
+--- (lib/phenomena.lua). On unless switched off.
+function Config.phenomenaOn(mod)
+  return optGet(mod, "phenomena") ~= false
 end
 
 --- The Local Scenes option: little moments tied to a place (lib/local_scenes.lua). On

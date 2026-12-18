@@ -226,4 +226,11 @@ return {
     "ひとやすみだ|%s！", "%s オーケー！|もどれ！", "こっちへ|%s！", "おつかれ|%s！",
     "じゅうぶんだ|%s！", "いいぞ！|もどれ %s！",
   },
+
+  -- Phenomena (lib/phenomena.lua)
+  ["option|Phenomena"] = "げんしょう",
+  ["Now and then as you walk, grass shakes, a dust cloud rises in a cave, water ripples or a flying Pokemon's shadow passes over. Step on it for a rare Pokemon from any generation, or an item: Gems and evolution stones in dust clouds, Feathers in shadows, sea treasures in rippling water. Appears after your first Badge; Repel does not stop it."] =
+    "あるいていると ときどき くさむらが ゆれたり どうくつで すなけむりが あがったり みずが ゆれたり そらを とぶ ポケモンの かげが よぎる。 そこへ ふみこむと どの せだいかの めずらしい ポケモンか どうぐが みつかる。 すなけむりには ジュエルや しんかのいし かげには はね みずには うみの たからもの。 さいしょの バッジを もらってから でる。 むしよけスプレーでは ふせげない。",
+  ["You found one %s!"] = "%sを ひとつ みつけた！",
+  ["There was one %s, but your BAG is full."] = "%sが あった！ でも バッグが いっぱいだ。",
 }

@@ -226,4 +226,11 @@ return {
     "Descansa,|%s!", "Certo, %s!|Volta!", "Aqui comigo,|%s!", "Mandou bem,|%s!",
     "Pode parar,|%s!", "Isso aí!|Volta, %s!",
   },
+
+  -- Phenomena (lib/phenomena.lua)
+  ["option|Phenomena"] = "Fenômenos",
+  ["Now and then as you walk, grass shakes, a dust cloud rises in a cave, water ripples or a flying Pokemon's shadow passes over. Step on it for a rare Pokemon from any generation, or an item: Gems and evolution stones in dust clouds, Feathers in shadows, sea treasures in rippling water. Appears after your first Badge; Repel does not stop it."] =
+    "De vez em quando, ao andar, a grama balança, uma nuvem de poeira sobe numa caverna, a água ondula ou passa a sombra de um Pokémon voador. Pise nela para achar um Pokémon raro de qualquer geração ou um item: Gemas e pedras de evolução nas nuvens de poeira, Penas nas sombras e tesouros do mar na água. Aparece após a primeira Insígnia; o Repelente não impede.",
+  ["You found one %s!"] = "Você encontrou %s!",
+  ["There was one %s, but your BAG is full."] = "Havia %s, mas a MOCHILA está cheia.",
 }

@@ -513,6 +513,63 @@ do
   end
 end
 
+-- Phenomena (lib/phenomena.lua): Badge 1's flag per game, the bridge behaviours shadows sit
+-- on, and every cart item its tables name (by the game's own item constants: the display
+-- names come from the ROM; WoobleDex's Gems / Feathers / new stones are not cart items).
+do
+  local GV = require("src.core.GameVersion")
+  local Constants = require("src.core.game3.constants")
+  local base
+  for _, rel in ipairs({ "lib/", "mods/wilds_of_hoenn/lib/" }) do
+    local f = io.open(rel .. "phenomena.lua", "rb")
+    if f then f:close() base = rel break end
+  end
+  local V = {}
+  local cache = { engine_patch = EnginePatch }
+  V.require = function(name)
+    if name == "i18n" then error("not here") end
+    if cache[name] == nil then cache[name] = assert(loadfile(base .. name .. ".lua"))(V) end
+    return cache[name]
+  end
+  local Phen = V.require("phenomena")
+  local content = V.require("config").PHENOMENA.content
+  local wooble = { DAWNSTONE = true, DUSKSTONE = true, SHINYSTONE = true, ICESTONE = true, OVALSTONE = true }
+  for _, game in ipairs({ "firered", "emerald" }) do
+    pcall(GV.set, game)
+    local Flags = require("src.core.game3.scripting.flags")
+    local okB, info = pcall(Flags.badgeInfo, "FLAG_BADGE01_GET")
+    local want = game == "firered" and 0x820 or 0x867
+    check(okB and info and info.flag == want, game .. ": Badge 1's flag (EnginePatch.hasBadge)")
+    local names = {}
+    local okC, items = pcall(function() return Constants.of(game).items end)
+    local byId = okC and items and items.byId and items.byId.ITEM_ or {}
+    for _, full in pairs(byId) do names[Phen.norm((full:gsub("^ITEM_", "")))] = true end
+    local missing = {}
+    for _, kind in pairs(content) do
+      for _, g in ipairs(kind.groups or {}) do
+        for _, list in ipairs({ g.list, g.fallback or {} }) do
+          for _, e in ipairs(list) do
+            local n = e[1]
+            if not n:find("GEM$") and not n:find("FEATHER$") and not wooble[n] and not names[n] then
+              missing[#missing + 1] = n
+            end
+          end
+        end
+      end
+    end
+    check(#missing == 0, game .. ": every cart item the phenomena name exists ("
+      .. (#missing == 0 and "all" or table.concat(missing, ", ")) .. ")")
+  end
+  local MB = require("src.core.game3.mb")
+  for _, n in ipairs({ "BRIDGE_OVER_OCEAN", "BRIDGE_OVER_POND_LOW", "BRIDGE_OVER_POND_MED", "BRIDGE_OVER_POND_HIGH",
+                       "FORTREE_BRIDGE", "BIKE_BRIDGE_OVER_BARRIER" }) do
+    local id = MB.id(n)
+    check(id ~= nil and MB.nameOf(id):find("BRIDGE", 1, true) ~= nil, "metatile behaviour " .. n .. " (EnginePatch.isBridge)")
+  end
+  check(type(EnginePatch.hasBadge) == "function" and type(EnginePatch.isBridge) == "function",
+    "EnginePatch.hasBadge / isBridge")
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

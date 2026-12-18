@@ -1210,6 +1210,21 @@ end
 
 --- An encounter for engine species id `species` at `level` with a fresh
 --- personality; `opts.shiny` makes it genuinely shiny (same nature and gender).
+--- A phenomenon's Pokemon (lib/phenomena.lua): placed on the cell the player just stepped
+--- onto, never drawn (`e.phenomenon`: collectActors / reflections skip it), standing still
+--- and left alone by everything (engaged, noFight, no take-off) until BattleTrigger:meet
+--- battles it -- so it gets the visible spawns' shiny roll (+ a shiny chain's bonus), held
+--- item, spawn filters and battle-end despawn. Returns the entity, or nil.
+function SpawnManager:placePhenomenon(terrain, x, y, species, level)
+  if not (self.mapId and tonumber(species) and tonumber(level)) then return nil end
+  local enc = SpawnFilters.apply(self.mapId, terrain, self:encounterFor(species, level), false)
+  local ok, e = self:_place(terrain, { x = x, y = y }, enc, false, true)
+  if not (ok and e) then return nil end
+  e.phenomenon, e.noFight, e.engaged = true, true, true
+  e.behavior, e.isFlyer, e.groundStay = "idle", false, nil
+  return e
+end
+
 function SpawnManager:encounterFor(species, level, opts)
   opts = opts or {}
   local enc = { species = tonumber(species), level = tonumber(level) or 10,
@@ -1753,7 +1768,7 @@ function SpawnManager:reflections(list, camX, camY)
   for _, id in ipairs(self.order) do
     local e = self.entities[id]
     local r = e and e.state ~= Config.STATE.DESPAWNED and not travelling(e)
-      and inView(e, camX, camY, vw, vh) and e.renderer
+      and not e.phenomenon and inView(e, camX, camY, vw, vh) and e.renderer
     if r and r.reflectionGeometry then
       local rec = e._refl
       if not rec then
@@ -1796,7 +1811,7 @@ function SpawnManager:collectActors(actors, camX, camY)
           e.cellX * 16, e.cellY * 16, e.py, e.elevation, id)
         if a then actors[#actors + 1] = a end
       end
-    elseif e and e.state ~= Config.STATE.DESPAWNED and inView(e, camX, camY, vw, vh) then
+    elseif e and e.state ~= Config.STATE.DESPAWNED and not e.phenomenon and inView(e, camX, camY, vw, vh) then
       if e.wakes then -- no `or {}`: that built an empty table per visible entity per frame
         for k, w in ipairs(e.wakes) do
           local a = SpawnFx.wakeActor(w.age, Config.SWIM.wake, w.x, w.y, e.elevation, id, k)

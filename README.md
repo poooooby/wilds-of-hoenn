@@ -86,6 +86,16 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
   then wander home (walk into it to battle as usual).
 - 🌊 **Water life:** swimmers dive and resurface, fish leap, Wailmer spout, and Finizen porpoise
   out at sea.
+- ✨ **Phenomena:** as in Black and White, once you have your first Badge, grass now and then
+  shakes, a dust cloud rises in a cave, the water ripples while you can Surf, or a flying
+  Pokémon's shadow passes over a bridge or an open route. Step on it before anything else
+  happens: shaking grass hides a rare Pokémon, a dust cloud a rare Pokémon, a Gem or an
+  evolution stone, a shadow a rare bird or a Feather, and rippling water a rare Pokémon or a
+  sea treasure such as a Heart Scale or a Pearl. The Pokémon come from every generation with
+  WoobleDex installed (Audino, Emolga, Drilbur, Basculin, Ducklett, Riolu, Gible, Mimikyu,
+  Dondozo ...), or from the first three without it. Gems, Feathers and the newer stones need
+  WoobleDex too. Repel does not keep them away; a battle, a new area or turning the option
+  off makes one vanish.
 - 🕊️ **Birds in the sky:** birds fly overhead, perch on roofs and dive for fish. They are not just
   scenery: now and then a bird high up comes down into the field to be met, an aggressive one
   perched in town may swoop down and pick a fight (with **Safe Towns** off), and a sea bird that stays up on the water,
@@ -119,6 +129,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Spawn Amount** | LOW / NORMAL / HIGH | NORMAL | How many are out at once. |
 | **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
 | **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |
+| **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). |
 | **Local Scenes** | ON / OFF | ON | Scenes in a few special places. |
 | **Pokecology** | ON / OFF | ON | Species behaviour and reactions to you. Off: they just wander. |
 | **Safe Towns** | ON / OFF | ON | Nothing comes at you in towns and cities: no bird swoops down, no wild Pokémon charges. |
