@@ -18,7 +18,7 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
 
 <div align="center">
 
-<img src="imgs/wohlife.gif" alt="Wild Pokémon living in the overworld" width="720">
+<img src="imgs/vividworldsintro.gif" alt="Wild Pokémon living in the overworld" width="720">
 
 <table>
 <tr>
