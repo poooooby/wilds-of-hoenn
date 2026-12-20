@@ -143,9 +143,9 @@ docs/MANUAL_TEST.md
 
 # README banner and showcase images
 imgs/vividworlds.png
+imgs/vividworldsintro.gif
 imgs/wohbattle.gif
 imgs/wohforage.gif
-imgs/wohlife.gif
 imgs/wohplay.gif
 
 # local Claude Code settings and skills (gitignored)
