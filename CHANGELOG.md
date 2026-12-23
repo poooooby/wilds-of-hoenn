@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.1 (2026-12-22)
 
 ### Added
 
@@ -11,6 +11,11 @@
   their own resolution, so Species Sizes no longer makes small ones blocky, big ones grow to
   their full size, wild Pokémon in tall grass stand up instead of lying flat, and each
   gets SuperVoxel69's shadow. Older SuperVoxel69 versions work as before.
+
+### Changed
+
+- With SuperVoxel69 0.1.10 and newer, signature effects (Charizard's tail flame, Pikachu's
+  sparks and the like) are not shown in its 3D world, so each Pokémon keeps one steady look.
 
 ## 2.4.0 (2026-12-19)
 
