@@ -431,6 +431,15 @@ do
   eq(ActorRenderer.followerPush("right", 14, 30, nil, cfg), 0, "...none for one that fits the tile")
   local real = V.require("config").HGSS_FOLLOWER
   check(real and real.down == 0 and real.upOverlap == 10, "the shipped spacing: 0 down, up to 10 px over the player's legs")
+
+  -- standing up as a panel (Papermon): up / down kept back by its height at the panel's scale
+  local pcfg = { depth = 1.5, max = 32 }
+  eq(ActorRenderer.panelPush("up", 20, 27, nil, 0.84, pcfg), (27 * 0.84 - 16) * 1.5, "panel, walking up: by its height there")
+  eq(ActorRenderer.panelPush("down", 20, 27, nil, 0.84, pcfg), (27 * 0.84 - 16) * 1.5, "...walking down the same (behind it, its head over the player)")
+  eq(ActorRenderer.panelPush("up", 20, 14, nil, 1, pcfg), 0, "...a small one stays one tile behind")
+  eq(ActorRenderer.panelPush("down", 60, 90, nil, 1.2, pcfg), 32, "...a giant one at most `max`")
+  eq(ActorRenderer.panelPush("left", 48, 30, 30, 2, pcfg), ActorRenderer.followerPush("left", 48, 30, 30),
+    "...sideways the flat rule")
 end
 
 -- ------- the per-frame loading budget (drawImage): new sheets stop once a frame spent it

@@ -25,6 +25,8 @@ local WaterLife = V.require("water_life")
 local WildReactions = V.require("wild_reactions")
 local WildEmote = V.require("wild_emote")
 local ShinySparkle = V.require("shiny_sparkle")
+local HdField = V.require("hd_field")
+local PanelMarks = V.require("panel_marks")
 local EcoProfile = V.require("eco_profile")
 local Eco = V.require("eco")
 local EcoWater = V.require("eco_water")
@@ -1850,6 +1852,7 @@ function SpawnManager:collectActors(actors, camX, camY)
           e.cellX * 16, e.cellY * 16, e.py, e.elevation, id)
         if a then actors[#actors + 1] = a end
       end
+      local markStart = #actors + 1 -- (the marks over it start here: PanelMarks below)
       -- its "!" / anger mark; a group member shows its leader's a moment after it
       local emote, emoteAge = e.react and e.react.emote, e.react and e.react.emoteAge
       if not emote and e.rider and e.group and e.vary then
@@ -1912,6 +1915,16 @@ function SpawnManager:collectActors(actors, camX, camY)
         -- right over its head as it is drawn now (SpawnManager.markLift)
         actors[#actors + 1] = SweetScentHearts.actor(e.px, e.py, SpawnManager.markLift(e.renderer),
           e.lured.age, e.lured.ticks, e.elevation, id)
+      end
+      -- a pipeline standing actors up as panels (Papermon): each mark over it stands on its feet
+      if #actors >= markStart and HdField.panels() and e.renderer then
+        local r = e.renderer
+        local lift = (r.headLift and r:headLift()) or 20
+        local k = r.panelFactor and r:panelFactor() or 1
+        for i = markStart, #actors do
+          local a = actors[i]
+          PanelMarks.mark(a, e.px + 8, e.py + 16, lift, k, a.kind == "ow_shiny_sparkle")
+        end
       end
     end
   end

@@ -1837,6 +1837,44 @@ do
       fieldBusy = real.busy, clearStatus = real.clr }) do fakeEngine[k] = v end
 end
 
+-- ------- a pipeline standing the partner up as a panel (Papermon): the panel moves back
+do
+  eq(FollowerAdapter.awayFacing(192, 288, 192, 272), "up", "partner south of the player: behind it is south (as facing up)")
+  eq(FollowerAdapter.awayFacing(192, 256, 192, 272), "down", "...north: as facing down")
+  eq(FollowerAdapter.awayFacing(176, 272, 192, 272), "right", "...west: as facing right")
+  eq(FollowerAdapter.awayFacing(208, 270, 192, 272), "left", "...east (the longer axis wins)")
+  eq(FollowerAdapter.awayFacing(192, 272, 192, 272), nil, "...on the player's own spot: no side")
+  eq(FollowerAdapter.awayFacing(nil, 272, 192, 272), nil, "...unknown: none")
+
+  local HdField = V.require("hd_field")
+  local drawn
+  local r = { pushX = 0, pushY = 10,
+    draw = function(_, x, y, camX, camY) drawn = { x, y, camX, camY } end,
+    drawSize = function(_, facing) return 40, 30, 0.8, facing end }
+  local fake = { renderer = r }
+  local a = { kind = "follower", i = -1, x = 192, y = 288, sortY = 288, elevation = 3, facing = "up",
+    walkPhase = 0, renderer = r }
+  eq(FollowerAdapter.panelActor(fake, a), nil, "no panels: the engine's own actor")
+  HdField.cards = true
+  HdField.notePanelAsk()
+  local p = FollowerAdapter.panelActor(fake, a)
+  check(p and p ~= a, "panels: a stand-in")
+  eq(p and p.x, 192, "...x as the engine's")
+  eq(p and p.y, 298, "...moved back by its push")
+  eq(p and p.sortY, 298, "...sorted where it stands")
+  local w, h, k = p.renderer:drawSize("up")
+  check(w == 40 and h == 30 and k == 0.8, "...its draw box asked of the real renderer")
+  p.renderer:draw(p.x, p.y, 1, 2, "up", 0, false)
+  check(drawn and drawn[1] == 192 and drawn[2] == 288 and drawn[3] == 1 and drawn[4] == 2,
+    "...drawn as if on its tile (the renderer adds the push itself: centred in the box)")
+  r.pushY = 0
+  eq(FollowerAdapter.panelActor(fake, a), nil, "no push: the engine's own actor")
+  r.pushY = 10
+  eq(FollowerAdapter.panelActor(fake, { renderer = {}, x = 0, y = 0 }), nil, "another renderer's actor: left alone")
+  HdField.cards = false
+  HdField.resetPanels()
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

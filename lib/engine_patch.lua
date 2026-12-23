@@ -468,6 +468,23 @@ function EnginePatch.install(hooks, log)
     end
   end
 
+  -- Follower.lua:83 Follower.actor(): the partner's field actor, read by the flat view and by
+  -- a 3D pipeline that draws the actors itself (Papermon stands it up as a panel at its x, y).
+  -- hooks.followerActor(actor) may hand back another to draw in its place (lib/
+  -- follower_adapter.lua panelActor: moved back by its spacing there). Not a probed target:
+  -- without it the engine's actor is used as is.
+  local FollowerMod = loadModule(EnginePatch.TARGETS.followerUpdate.mod)
+  originals.followerActor = FollowerMod and FollowerMod.actor
+  if type(originals.followerActor) == "function" and hooks.followerActor then
+    FollowerMod.actor = function(...)
+      local a = originals.followerActor(...)
+      if type(a) ~= "table" then return a end
+      local b = safeCall(log, "followerActor", hooks.followerActor, a)
+      if type(b) == "table" then return b end
+      return a
+    end
+  end
+
   -- field_effects.lua:2271 FieldEffects.drawFront(camX, camY, playerPy) paints the Fly
   -- cutscene's black bird (a local draw_bird, over every actor). While our own mount
   -- stands in for it (hooks.flyMountActive), each fly_out / fly_in bird is marked
@@ -560,6 +577,9 @@ function EnginePatch.uninstall()
   local Follower = loadModule(EnginePatch.TARGETS.followerUpdate.mod)
   if Follower and originals.followerUpdate then
     Follower.update = originals.followerUpdate
+  end
+  if Follower and originals.followerActor then
+    Follower.actor = originals.followerActor
   end
 
   local Message = loadModule(EnginePatch.TARGETS.messageDraw.mod)

@@ -849,6 +849,12 @@ Config.PMD_FOLLOWER_TURN_SPEED = 1
 -- player's feet (it may cover their legs, never their head). Sideways: its overhang past
 -- the tile, plus `side`.
 Config.HGSS_FOLLOWER = { down = 0, upOverlap = 10, side = 0 }
+-- The same spacing where a 3D pipeline stands each actor up as its own panel (Papermon:
+-- lib/hd_field.lua panels): its camera shows a tile of depth short, so one tile behind
+-- reads as right on the player's heels -- walking up, the partner stands over them. Kept
+-- back along its trail by `depth` x (its height as drawn - one tile), at most `max` px;
+-- sideways the flat rule above.
+Config.PANEL_FOLLOWER = { depth = 1.5, max = 32 }
 -- A tall follower in front of a house ducks under its eave (lib/eave_duck.lua): down by up
 -- to `nudge` px first, then squashed toward its feet for the rest, never below `minScale`
 -- of its height (anything still over is cut by the eave as before); a little wider while

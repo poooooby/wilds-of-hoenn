@@ -42,7 +42,10 @@ local handled = { n = 0, last = nil }
 fake["src.ui.game3.party_menu"] = { update = function() end, open = false, ACTIONS = {},
   handleInput = function(input) handled.n = handled.n + 1 handled.last = input end }
 local followerNpc = nil
+local engineFollowerActor = { kind = "follower", x = 1, y = 2 }
+local originalFollowerActor = function() return engineFollowerActor end
 fake["src.world.game3.Follower"] = {
+  actor = originalFollowerActor,
   update = function(_game) end,
   current = function() return nil end,
   at = function(_, x, y) if followerNpc and followerNpc.cellX == x and followerNpc.cellY == y then return followerNpc end end,
@@ -309,8 +312,17 @@ local installed = EnginePatch.install({
   partyMenuInput = function(menu, input) calls.inputArg = input return calls.takeInput end,
   fromMenu = function(label, _ctx) calls.fromMenuLabel = label return fromMenuAnswer end,
   sweetScent = function(payload) calls.sweetScent = payload return calls.takeSweetScent end,
+  followerActor = function(a) calls.followerActorArg = a return calls.followerActorAnswer end,
 }, { warn = function() end, info = function() end })
 check(installed, "install succeeds against the fake engine")
+
+-- Follower.actor: the hook may hand another actor back (a panel pipeline: moved back)
+eq(fake["src.world.game3.Follower"].actor(), engineFollowerActor, "Follower.actor: the engine's own when the hook declines")
+eq(calls.followerActorArg, engineFollowerActor, "...the hook was shown it")
+local standIn = { kind = "follower", x = 1, y = 12 }
+calls.followerActorAnswer = standIn
+eq(fake["src.world.game3.Follower"].actor(), standIn, "...the hook's stand-in when it hands one back")
+calls.followerActorAnswer = nil
 
 fake["src.core.game3.field_effects"].collectActors({})
 eq(calls.collectActors, 1, "collectActors hook ran after the wrap")
@@ -600,6 +612,7 @@ fake["src.core.game3.field_effects"].collectActors({})
 eq(calls.collectActors, 2, "second install() did not double-wrap collectActors")
 
 EnginePatch.uninstall()
+check(fake["src.world.game3.Follower"].actor == originalFollowerActor, "uninstall puts Follower.actor back")
 eq(fake["src.core.game3.objects"].blocks, originalBlocks, "uninstall restores the original blocks function")
 eq(fake["src.ui.game3.message"].draw, originalMessageDraw, "uninstall restores the original Message.draw")
 eq(fake["src.core.game3.field"].interact, originalInteract, "uninstall restores the original Field.interact")

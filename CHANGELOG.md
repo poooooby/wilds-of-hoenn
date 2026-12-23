@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Papermon: your partner keeps a little more room behind you, so a bigger one no longer stands
+  over you when you walk up or crowds your back when you walk down.
+- Papermon: the shiny sparkle, "!" and "?" bubbles, labels, hearts and the other marks show over
+  the Pokémon again instead of at its feet.
+
 ## 2.4.1 (2026-12-22)
 
 ### Added

@@ -54,6 +54,7 @@ return function(mod)
 
   local Config = V.require("config")
   local HdField = V.require("hd_field")
+  local PanelMarks = V.require("panel_marks")
   local SignatureFx = V.require("signature_fx")
   local FlyMount = V.require("fly_mount")
   local EnginePatch = V.require("engine_patch")
@@ -458,8 +459,11 @@ return function(mod)
       followerAdapter:collectActors(actors)
       flyMount:collectActors(actors)
       voxelCards:collect(actors, followerAdapter.cards)
+      PanelMarks.convert(actors) -- (a panel pipeline: marks over heads stand on their owners' feet)
     end,
     -- Fly: note the Pokemon chosen (Field.flyTo), and hide the engine's bird while ours flies
+    -- a pipeline standing the partner up as a panel (Papermon): the panel moved back instead
+    followerActor = function(a) return followerAdapter:panelActor(a) end,
     flyStarted = function(mon) flyMount:onFlyStarted(mon) end,
     flyMountActive = function() return flyMount:active() end,
     -- See lib/battle_trigger.lua's header: exceptLocalId == nil is the

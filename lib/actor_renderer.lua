@@ -703,6 +703,21 @@ function ActorRenderer.followerPush(facing, artW, artH, front, cfg)
   return math.max(0, reach - CELL / 2) + (cfg.side or 0)
 end
 
+--- followerPush where a pipeline stands actors up as panels (Config.PANEL_FOLLOWER): there the
+--- push moves the partner's panel itself (lib/follower_adapter.lua panelActor), and up / down
+--- it is kept back by its height, `k` = the scale the panel is drawn at. Pure (tested).
+function ActorRenderer.panelPush(facing, artW, artH, front, k, cfg)
+  if facing ~= "up" and facing ~= "down" then return ActorRenderer.followerPush(facing, artW, artH, front) end
+  cfg = cfg or Config.PANEL_FOLLOWER or {}
+  local over = (artH or 0) * (k or 1) - CELL
+  return math.max(0, math.min(cfg.max or 24, over * (cfg.depth or 0)))
+end
+
+--- The scale a panel pipeline stands this renderer's art up at (lib/hd_field.lua panelFactor).
+function ActorRenderer:panelFactor()
+  return HdField.panelFactor(self.mod, self:imagePath())
+end
+
 --- The rows a frame of `path` is drawn lower so its art stands on the ground: the water /
 --- levitating packs' fixed pad, else a land sheet's measured empty rows.
 function ActorRenderer.feetPadFor(mod, path, frameCount)

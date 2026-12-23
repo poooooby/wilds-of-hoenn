@@ -583,6 +583,11 @@ function PmdRenderer:drawSize(facing)
   return ActorRenderer.boxOf(self, pathOf(self, "walk"), facing)
 end
 
+--- The scale a panel pipeline stands this art up at (lib/hd_field.lua panelFactor).
+function PmdRenderer:panelFactor()
+  return HdField.panelFactor(self.mod, pathOf(self, "walk"))
+end
+
 --- Visible height in px of the sprite as drawn (for things floating above it).
 function PmdRenderer:visualHeight()
   local _, h = PmdRenderer.contentSize(self.info, self:hdScale())

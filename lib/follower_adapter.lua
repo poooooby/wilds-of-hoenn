@@ -49,6 +49,8 @@ local PartnerFx = V.require("partner_fx")
 local FollowerSwap = V.require("follower_swap")
 local BallDrop = V.require("ball_drop")
 local PartnerFlavour = V.require("partner_flavour")
+local HdField = V.require("hd_field")
+local PanelMarks = V.require("panel_marks")
 
 local FollowerAdapter = {}
 FollowerAdapter.__index = FollowerAdapter
@@ -959,9 +961,8 @@ function FollowerAdapter:tick()
     -- (measured: side views are seldom centred). Eased so a turn glides.
     local PmdRenderer = lazy("pmd_renderer")
     local cw = PmdRenderer.contentSize(r.info, r:hdScale())
-    local push = self.cards and 0
-      or ActorRenderer.followerPush(npc.facing, cw, r:headLift(), r:frontReach(npc.facing))
-    local tx, ty = ActorRenderer.behindOffset(npc.facing, push)
+    local push, along = self:_spacing(r, npc, function(f) return cw, r:headLift(), r:frontReach(f) end)
+    local tx, ty = ActorRenderer.behindOffset(along, push)
     if not Config.smoothFollow(self.mod) then
       -- Smooth Follow off: spaced out the same, but no glide -- it snaps to its place
       -- behind the player on a turn, step for step like the original games
@@ -1061,14 +1062,15 @@ function FollowerAdapter:tick()
   -- drawn in front, and is kept back by its height; sideways by its width. (By the
   -- frame's width in every direction before: a big frame trailed far above the player
   -- walking down and crowded over them walking up.) Unreadable art -> the frame width.
-  local pushback = 0
-  if self.renderer.style == SpriteSource.STYLE_POKEMMO and not self.cards then
+  local pushback, along = 0, npc.facing
+  if self.renderer.style == SpriteSource.STYLE_POKEMMO and (not self.cards or HdField.panels()) then
     -- (at rest its stand frame's reach: a walk frame can lunge further; "at rest" =
     -- still for a few ticks, not the one-tick pause between two steps)
     if moving then self.stillTicks = 0 else self.stillTicks = (self.stillTicks or 0) + 1 end
-    local aw, ah, front = self.renderer:artSize(npc.facing, self.stillTicks > 8)
+    local still = self.stillTicks > 8
+    local aw = self.renderer:artSize(npc.facing, still)
     if aw then
-      pushback = ActorRenderer.followerPush(npc.facing, aw, ah, front)
+      pushback, along = self:_spacing(self.renderer, npc, function(f) return self.renderer:artSize(f, still) end)
     else
       local fw = self.renderer:visualWidth()
       if fw and fw > CELL then
@@ -1084,7 +1086,7 @@ function FollowerAdapter:tick()
   -- paced by the larger of the new push and the offset it is leaving (a push of 0
   -- facing down must still glide the old offset home). Cosmetic only, as above.
   local r = self.renderer
-  local tx, ty = ActorRenderer.behindOffset(npc.facing, pushback)
+  local tx, ty = ActorRenderer.behindOffset(along, pushback)
   local travel = math.max(pushback, math.abs(r.pushX or 0), math.abs(r.pushY or 0))
   if travel == 0 then
     r.pushX, r.pushY = nil, nil
@@ -1096,6 +1098,69 @@ function FollowerAdapter:tick()
     r.pushY = ActorRenderer.approach(r.pushY, ty, maxStep)
   end
   self:_tickRecall(npc, r)
+end
+
+--- How far (px) the partner is kept back behind the player along `facing`, for art `w` x `h`
+--- reaching `front` ahead of its centre: the flat rule (ActorRenderer.followerPush); none in a
+--- 3D pipeline's cards (SuperVoxel69 keys a card by its tile: a push only cut the art off);
+--- where the pipeline stands it up as a panel of its own (Papermon) the panel itself moves
+--- (panelActor), up / down by its height there (ActorRenderer.panelPush).
+--- `measure(facing)` -> w, h, front; returns the push and the facing it is behind. In a
+--- panel it is kept back straight away from the player (FollowerAdapter.awayFacing), not by
+--- its own facing: that turns a step late, and the depth push would shove it into the player.
+function FollowerAdapter:_spacing(r, npc, measure)
+  local facing = npc.facing
+  if not self.cards then return ActorRenderer.followerPush(facing, measure(facing)), facing end
+  if not HdField.panels() then return 0, facing end
+  local ppx, ppy = EnginePatch.playerPixel()
+  facing = FollowerAdapter.awayFacing(npc.px, npc.py, ppx, ppy)
+  if not facing then return 0, npc.facing end
+  local w, h, front = measure(facing)
+  -- (by its full height, as every mark over it goes: one facing's frame can be shorter)
+  h = math.max(tonumber(h) or 0, (r.headLift and r:headLift()) or 0)
+  local k = r.panelFactor and r:panelFactor() or 1
+  return ActorRenderer.panelPush(facing, w, h, front, k), facing
+end
+
+--- The facing whose "behind" points from the player at (`px`, `py`) to a follower at (`fx`,
+--- `fy`) (ActorRenderer.behindOffset): its side of the player on the longer axis, nil when
+--- they stand on one spot. Pure (tested).
+function FollowerAdapter.awayFacing(fx, fy, px, py)
+  if not (fx and fy and px and py) then return nil end
+  local dx, dy = fx - px, fy - py
+  if math.abs(dx) < 0.5 and math.abs(dy) < 0.5 then return nil end
+  if math.abs(dx) > math.abs(dy) then return dx > 0 and "left" or "right" end
+  return dy > 0 and "up" or "down"
+end
+
+--- The engine's follower actor (engine_patch's followerActor hook) where a pipeline stands it
+--- up as a panel of its own (Papermon, lib/hd_field.lua panels): there its renderer's push
+--- cannot move it (the panel is cut to a box on its tile), so the panel moves by the push
+--- instead and the renderer draws as if pushed nowhere. nil = the engine's own actor.
+function FollowerAdapter:panelActor(a)
+  local r = self.renderer
+  if not (r and a.renderer == r and HdField.panels()) then return nil end
+  local dx, dy = r.pushX or 0, r.pushY or 0
+  if dx == 0 and dy == 0 then return nil end
+  local p = self._panel
+  if not p then
+    -- (one stand-in, reused: Papermon asks for its draw box and draws, nothing else)
+    local proxy = {}
+    p = { renderer = proxy }
+    proxy.drawSize = function(_, facing)
+      local real = p.real
+      if real and real.drawSize then return real:drawSize(facing) end
+    end
+    proxy.draw = function(_, x, y, ...)
+      local real = p.real
+      if real then return real:draw(x - p.dx, y - p.dy, ...) end
+    end
+    self._panel = p
+  end
+  p.real, p.dx, p.dy = r, dx, dy
+  p.kind, p.i, p.sortY, p.elevation = a.kind, a.i, (a.sortY or a.y) + dy, a.elevation
+  p.facing, p.walkPhase, p.x, p.y = a.facing, a.walkPhase, a.x + dx, a.y + dy
+  return p
 end
 
 --- Called from the same `collectActors` hook as lib/spawn_manager.lua's
@@ -1171,6 +1236,7 @@ function FollowerAdapter:collectActors(actors)
   end
   local role = self.behaviors and self.behaviors[self.role]
   if role and role.collectActors and not self.away then role:collectActors(actors) end
+  local markStart = #actors + 1 -- (the marks over it start here: PanelMarks below)
   local popup = self.actState and self.actState.popup
   local notice = self.notice
   if notice and notice.onPlayer then
@@ -1180,7 +1246,10 @@ function FollowerAdapter:collectActors(actors)
       local a = PopupText.actor(notice.text, ppx, ppy, EnginePatch.playerElevation(),
         PLAYER_HEAD - CELL + POPUP_GAP, 2, notice.age)
       -- over the map's top layer too (a tree / roof next to the player never hides it)
-      if a then a.oamPriority = 1 actors[#actors + 1] = a end
+      if a then
+        a.oamPriority = 1
+        actors[#actors + 1] = PanelMarks.mark(a, ppx + CELL / 2, ppy + CELL, PLAYER_HEAD, 1, false, PanelMarks.MAX)
+      end
     end
   elseif not popup and notice and self.renderer and (self.renderer.recall or 1) >= 0.5 then
     popup = notice
@@ -1286,6 +1355,22 @@ function FollowerAdapter:collectActors(actors)
     local span = side * -math.max(8, math.floor(math.min(half, 24) * 0.7))
     local drops = SweatDrop.drops(self.sweatAge, intensity, cfg.sweatMax, span)
     actors[#actors + 1] = SweatDrop.actor(drops, x, feetY - squashed + 3, feetY + 1, 1, fade)
+  end
+  -- a pipeline standing actors up as panels (Papermon): each mark over it stands on its feet
+  -- (its panel's: the tile + its spacing, panelActor)
+  if #actors >= markStart and sr and npc.px and npc.py and HdField.panels() then
+    local lift = (sr.headLift and sr:headLift()) or CELL
+    local k = sr.panelFactor and sr:panelFactor() or 1
+    local fx, fy = npc.px + CELL / 2 + (sr.pushX or 0), npc.py + CELL + (sr.pushY or 0)
+    local frame = HdField.frame
+    for i = markStart, #actors do
+      local a = actors[i]
+      if type(a) == "table" and a._pm ~= frame then
+        local kind = a.kind
+        PanelMarks.mark(a, fx, fy, lift, k, kind == "ow_shiny_sparkle" or kind == "ow_partner_fx",
+          kind == "follower_popup" and PanelMarks.MAX or nil)
+      end
+    end
   end
   -- the grass goes on the tiles under the sprite's real feet: it is spaced away
   -- from its own tile (and a scene may slide it), and a big one is wider than a tile
