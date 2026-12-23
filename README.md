@@ -177,7 +177,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 - [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
-  its 3D world.
+  its 3D world at their full size and detail (version 0.1.10 or newer).
 
 ## 📌 Good to Know
 

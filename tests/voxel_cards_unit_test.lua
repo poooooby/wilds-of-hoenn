@@ -108,6 +108,53 @@ local ok = pcall(Actors.place)
 check(ok, "a failing fill is swallowed")
 cards.fill = nil
 
+-- THE CARD HOOK (SuperVoxel69 0.1.10+ exports.actors): an older one has none
+check(VoxelCards.api == nil, "no exports.actors: no hook")
+local cardsGot, capturing = {}, true
+sv.exports.actors = {
+  api = 2,
+  capturing = function() return capturing end,
+  card = function(s)
+    cardsGot[#cardsGot + 1] = { image = s.image, x = s.x, y = s.y, ox = s.ox, oy = s.oy, scale = s.scale, flip = s.flip }
+    return true
+  end,
+}
+local hooked = VoxelCards.new(mod)
+local player = { kind = "player", x = 300, y = 300 }
+local mon = { renderer = {} }
+local partner = { renderer = {} }
+actors = {
+  player,
+  { kind = "wild_mon", x = 200, y = 120, facing = "down", renderer = mon.renderer },
+  { kind = "follower", x = 300, y = 300, facing = "down", renderer = partner.renderer }, -- ON the player
+}
+hooked:collect(actors, true)
+check(VoxelCards.api == sv.exports.actors, "found: the hook is on")
+check(VoxelCards.ready(mon.renderer), "a wild one on its own foot point may hand a card over")
+check(not VoxelCards.ready(partner.renderer), "the partner on the player's foot point may not (it would hide the player)")
+capturing = false
+check(not VoxelCards.ready(mon.renderer), "...only while SuperVoxel69 captures")
+capturing = true
+check(VoxelCards.hand("img", nil, 208, 136, 12, 30, 0.75, true), "handed over")
+local got = cardsGot[#cardsGot]
+check(got.image == "img" and got.x == 208 and got.y == 136 and got.ox == 12 and got.oy == 30
+  and got.scale == 0.75 and got.flip == true, "...with its frame, feet, frame point, scale and flip")
+check(not VoxelCards.hand("img", nil, 208, 136, 12, 0, 1, false), "a frame point at or below its top edge: not handed")
+-- next frame: the partner stepped off the player
+actors[3].x = 316
+hooked:collect(actors, true)
+check(VoxelCards.ready(partner.renderer), "the partner on its own foot point may now")
+-- a stale permission (last frame's) never counts
+local stamp = VoxelCards.stamp
+hooked:collect({ player }, true)
+check(VoxelCards.stamp == stamp + 1 and not VoxelCards.ready(mon.renderer), "not collected this frame: no card")
+-- a card SuperVoxel69 refuses (or errors on): drawn the usual way
+sv.exports.actors.card = function() error("boom") end
+check(not VoxelCards.hand("img", nil, 0, 0, 8, 8, 1, false), "an erroring hook: not handed")
+-- 3D off: no hook
+hooked:collect(actors, false)
+check(VoxelCards.api == nil and not VoxelCards.ready(mon.renderer), "3D off: no card")
+
 if failures > 0 then
   io.stderr:write(("voxel_cards_unit_test: %d failure(s)\n"):format(failures))
   os.exit(1)

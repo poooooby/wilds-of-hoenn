@@ -841,6 +841,61 @@ function ActorRenderer:noteCardArt()
   HdField.noteCardArt(path, w, fh - top - ActorRenderer.feetPadFor(self.mod, path, fc))
 end
 
+local voxelCardsMod = nil
+local function voxelCards()
+  if voxelCardsMod == nil then
+    local ok, m = pcall(V.require, "voxel_cards")
+    voxelCardsMod = ok and m or false
+  end
+  return voxelCardsMod or nil
+end
+
+--- A 3D pipeline that captures each actor into a box of its own (Papermon) asks for it:
+--- the art's box at its own size -- width centred on the tile, height above its feet (px) --
+--- and the scale to stand it up at (the Species Sizes factor; HdField panels), or nil while
+--- the art is unread (the pipeline keeps its default box).
+function ActorRenderer.boxOf(r, path, facing)
+  HdField.notePanelAsk() -- (first: the size below is then measured at the art's own size)
+  local VC = voxelCards()
+  local w, h = nil, nil
+  if VC then w, h = VC.sizeOf(r, facing) end
+  if not w then return nil end
+  return w, h, HdField.panelFactor(r.mod, path)
+end
+
+function ActorRenderer:drawSize(facing)
+  return ActorRenderer.boxOf(self, self:imagePath(), facing)
+end
+
+--- SuperVoxel69's card hook (lib/voxel_cards.lua): may renderer `r` hand its frame over as a
+--- card now? Only a whole frame at one scale, drawn as is: no fade / tint / silhouette, no
+--- squash (sink, eave duck, squeeze), tilt or part reveal, no recall shrink. (Signature
+--- particles are off while the hook is there: a card has nothing to carry them on, and a
+--- sprite going between card and capture would show them on and off.)
+function ActorRenderer.cardPlain(r, act)
+  if (tonumber(r.recall) or 1) < 1 or r.silhouette or r.shade then return false end
+  if (tonumber(r.duck) or 0) > 0 or (tonumber(r.squeeze) or 0) > 0 then return false end
+  if act and ((tonumber(act.sink) or 0) > 0 or (tonumber(act.flash) or 0) > 0
+      or (tonumber(act.tilt) or 0) ~= 0 or act.reveal ~= nil) then
+    return false
+  end
+  return ActorRenderer.alphaOf(r) >= 1
+end
+
+--- True when `r` may hand a card over right now (the hook is there, SuperVoxel69 is
+--- capturing, the foot point is its own).
+function ActorRenderer.cardReady(r)
+  if not HdField.cardHook then return false end
+  local VC = voxelCards()
+  return VC ~= nil and VC.ready(r)
+end
+
+--- Hands a frame over (VoxelCards.hand); false = draw it the usual way.
+function ActorRenderer.handCard(image, quad, x, y, ox, oy, scale, flip)
+  local VC = voxelCards()
+  return VC ~= nil and VC.hand(image, quad, x, y, ox, oy, scale, flip)
+end
+
 function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
   -- a follower action scene (lib/follower_actions.lua) overrides the facing
   -- and slides the sprite by a cosmetic pixel offset
@@ -913,11 +968,17 @@ function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
   -- a flying Pokemon high up is drawn bigger (lib/sky_draw.lua), grown about its feet
   local grow = act and tonumber(act.scale)
   if grow and grow > 0 then mul = mul * grow end
+  if self._sigKey ~= self.dex then
+    self._sigKey, self._sigSpec = self.dex, SignatureFx().specFor(self.dex) or false
+  end
   -- a 3D card (SuperVoxel69): its Species Sizes factor, which gen3-hd-sprites does not apply
-  -- there, grown about its feet here, capped to the card (lib/hd_field.lua cardFactor)
+  -- there, grown about its feet here: uncapped when handed over as a card of its own
+  -- (ActorRenderer.cardReady), else capped to the capture's card (lib/hd_field.lua cardFactor)
+  local card = false
   if HdField.cards then
     self:noteCardArt()
-    mul = mul * HdField.scaleOfPath(self.mod, path)
+    card = not reveal and ActorRenderer.cardReady(self) and ActorRenderer.cardPlain(self, act)
+    mul = mul * HdField.cardDrawFactor(self.mod, path, card)
   end
   local sink = act and tonumber(act.sink) or 0
   -- ...and squashed toward its feet, a little wider
@@ -937,6 +998,15 @@ function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
   -- fading in (a follower walking out of a doorway, lib/follower_adapter.lua)
   local alpha = ActorRenderer.alphaOf(self)
   if alpha <= 0 then return end
+  if card then
+    -- the frame as a card: the frame point drawn on the actor's feet, at scale `mul` (the
+    -- same spot and size as the flat draw below; mirrored about that point)
+    local cx = (x - camX) + (flipX < 0 and drawX - frameW or drawX) + pushX + frameW / 2
+    local bottom = (y - camY) + drawY + pushY + frameH
+    local ox = frameW / 2 - flipX * (cx - ((x - camX) + 8)) / mul
+    local oy = frameH - (bottom - ((y - camY) + 16)) / mul
+    if ActorRenderer.handCard(image, quad, x + 8, y + 16, ox, oy, mul, flipX < 0) then return end
+  end
   local shade = self.shade -- a colour it is drawn through (a ghost's dusk tint, lib/local_scenes.lua)
   if self.silhouette then
     -- Multiply-tint to black, keeping the sheet's own alpha -- no pixel
@@ -960,11 +1030,9 @@ function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
     sx, sy = flipX * mul * wide, mul * (1 - sink)
     ox, oy = boxLeft + frameW / 2 - frameW / 2 * sx, boxTop + frameH - frameH * sy
   end
-  -- its signature effect (lib/signature_fx.lua), not on a part-shown or tinted sprite
-  if self._sigKey ~= self.dex then
-    self._sigKey, self._sigSpec = self.dex, SignatureFx().specFor(self.dex) or false
-  end
-  local sig = self._sigSpec
+  -- its signature effect (lib/signature_fx.lua), not on a part-shown or tinted sprite; none
+  -- in SuperVoxel69's cards (HdField.cardHook: one look, whether a card or a capture)
+  local sig = not HdField.cardHook and self._sigSpec or nil
   -- tilted (a sea bird fighting its catch, lib/spawn_manager.lua fishFight): turned about its feet
   local tilt = act and tonumber(act.tilt) or 0
   if sig and (reveal or self.silhouette or shade or tilt ~= 0) then sig = nil end

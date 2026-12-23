@@ -8,10 +8,12 @@
 -- default: 32 px wide (pw 16 + 8 a side) and 56 px above the feet (ph 32 + HEADROOM 24),
 -- so a big Pokemon's wings were cut off straight and its head lost.
 --
--- It has no API for this, so: our collectActors hook notes each of our Pokemon's drawn
--- size by its foot point (`collect`), and a wrap of its `Actors.place` (called right after
--- its capture, before the card mesh is built) puts those sizes on the records at the same
--- foot point -- its own key (x * 4, z * 4). The slot still caps
+-- SuperVoxel69 0.1.10+ takes cards from other mods (`exports.actors.card`, below: the
+-- renderers hand their frame over at its own resolution -- no slot, no cap). For a sprite
+-- that cannot go over as a card, or an older SuperVoxel69: our collectActors hook notes each
+-- of our Pokemon's drawn size by its foot point (`collect`), and a wrap of its `Actors.place`
+-- (called right after its capture, before the card mesh is built) puts those sizes on the
+-- records at the same foot point -- its own key (x * 4, z * 4). The slot still caps
 -- a card at 96 wide and 72 above the feet. Everything is guarded: no SuperVoxel69, another
 -- layout of its internals, or an error -> nothing changes.
 local V = ...
@@ -66,7 +68,63 @@ function VoxelCards.sizeOf(r, facing)
 end
 
 function VoxelCards.new(mod)
-  return setmetatable({ mod = mod, w = {}, h = {}, wait = 0, actors = nil }, VoxelCards)
+  return setmetatable({ mod = mod, w = {}, h = {}, wait = 0, actors = nil, hookWait = 0, keys = {} }, VoxelCards)
+end
+
+-- CARD HAND-OVER (SuperVoxel69 0.1.10+, `exports.actors`): a renderer hands SuperVoxel69 its
+-- frame at the art's own resolution with a scale, instead of being captured into a 96 x 80
+-- slot at game-pixel size -- no cap, no shrink crush, never taken for the grass effect. A card
+-- record shows ONLY its card: whatever else is drawn at the same foot point is lost (the
+-- partner standing on the player after a map change would hide the player), so `collect`
+-- allows it only to our Pokemon whose foot point no other actor shares that frame (`stamp`).
+-- What a card cannot carry (fades, squashes, tints, a swimmer's foam band, particles) is
+-- drawn the old way and captured.
+VoxelCards.api = nil   -- the `exports.actors` table while a renderer may hand cards over
+VoxelCards.stamp = 0   -- bumped by each collect; a renderer's `_svCard` equal to it = allowed
+
+--- SuperVoxel69's card hook (`exports.actors` with card / capturing), or nil.
+function VoxelCards:hook()
+  if self.hooked then return self.hooked end
+  if self.hookWait > 0 then
+    self.hookWait = self.hookWait - 1
+    return nil
+  end
+  local mod = self.mod
+  local found = nil
+  if mod and type(mod.find) == "function" then
+    local ok, f = pcall(mod.find, mod, VoxelCards.MOD_ID)
+    found = ok and f or nil
+  end
+  local api = type(found) == "table" and type(found.exports) == "table" and found.exports.actors
+  if type(api) == "table" and type(api.card) == "function" and type(api.capturing) == "function"
+      and (tonumber(api.api) or 0) >= 1 then
+    self.hooked = api
+    return api
+  end
+  self.hookWait = VoxelCards.RETRY
+  return nil
+end
+
+--- True when renderer `r` may hand its frame over as a card right now.
+function VoxelCards.ready(r)
+  local api = VoxelCards.api
+  if not api or r._svCard ~= VoxelCards.stamp then return false end
+  local ok, on = pcall(api.capturing)
+  return ok and on == true
+end
+
+local spec = {}
+--- Hands a frame over: `image` / `quad`, the actor's feet (`x`, `y`: world px, the actor's
+--- x + 8, y + 16), the frame point drawn there (`ox`, `oy`, frame px), `scale` (world px per
+--- art px), `flip`. False = not taken: draw it the usual way.
+function VoxelCards.hand(image, quad, x, y, ox, oy, scale, flip)
+  local api = VoxelCards.api
+  if not api or not (scale and scale > 0) or not (oy and oy > 0) then return false end
+  spec.image, spec.quad, spec.x, spec.y = image, quad, x, y
+  spec.ox, spec.oy, spec.scale, spec.flip = ox, oy, scale, flip and true or false
+  local ok, taken = pcall(api.card, spec)
+  spec.image, spec.quad = nil, nil
+  return ok and taken == true
 end
 
 --- The SuperVoxel69 Actors module, or nil (not installed / not loaded / another layout).
@@ -141,7 +199,11 @@ function VoxelCards:collect(actors, on)
   local ws, hs = self.w, self.h
   for k in pairs(ws) do ws[k] = nil end
   for k in pairs(hs) do hs[k] = nil end
-  if not on or type(actors) ~= "table" or not self:install() then return end
+  VoxelCards.stamp = VoxelCards.stamp + 1
+  VoxelCards.api = on and self:hook() or nil
+  if not on or type(actors) ~= "table" then return end
+  if VoxelCards.api then self:_allowCards(actors) end
+  if not self:install() then return end
   for i = 1, #actors do
     local a = actors[i]
     local kind = a.kind
@@ -151,6 +213,30 @@ function VoxelCards:collect(actors, on)
         local k = VoxelCards.key(a.x + 8, a.y + 16)
         ws[k], hs[k] = w, h
       end
+    end
+  end
+end
+
+--- Allows a card this frame to each of our Pokemon whose foot point is its own.
+function VoxelCards:_allowCards(actors)
+  local keys = self.keys
+  for k in pairs(keys) do keys[k] = nil end
+  for i = 1, #actors do
+    local a = actors[i]
+    local x, y = tonumber(a.x), tonumber(a.y)
+    if x and y then
+      local k = VoxelCards.key(x + 8, y + 16)
+      keys[k] = (keys[k] or 0) + 1
+    end
+  end
+  local stamp = VoxelCards.stamp
+  for i = 1, #actors do
+    local a = actors[i]
+    local kind = a.kind
+    local r = a.renderer
+    if (kind == "wild_mon" or kind == "follower") and type(r) == "table" and a.x and a.y
+        and keys[VoxelCards.key(a.x + 8, a.y + 16)] == 1 then
+      r._svCard = stamp
     end
   end
 end

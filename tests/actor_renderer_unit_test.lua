@@ -279,6 +279,72 @@ do
   love = savedLove
 end
 
+-- ------- SuperVoxel69's card hook: a plain frame goes over as a card, at the flat draw's spot
+do
+  local drawn, got = {}, {}
+  local savedLove = love
+  love = { graphics = {
+    newQuad = function(qx, qy, qw, qh) return { getViewport = function() return qx, qy, qw, qh end, qy = qy } end,
+    draw = function(_img, _q, dx, dy, _r, sx, sy) drawn[#drawn + 1] = { x = dx, y = dy, sx = sx, sy = sy } end,
+    setColor = function() end,
+  } }
+  local Hd = V.require("hd_field")
+  local VC = V.require("voxel_cards")
+  local fakeMod = { assets = { image = function() return { getDimensions = function() return 18, 18 * 18 end } end } }
+  local ar = ActorRenderer.new(fakeMod, 4321, false, "pokemmo", "land")
+  ar.pushX, ar.pushY = 0, 0
+  ar.imagePath = function() return "actor_renderer_test_sheet.png" end
+  Hd.cards = true
+  local function flat(facing, act)
+    ar.act = act
+    Hd.cardHook = false
+    ar:draw(100, 50, 20, 10, facing, POSE_STAND, false)
+    return drawn[#drawn]
+  end
+  local function asCard(facing, act)
+    ar.act = act
+    Hd.cardHook = true
+    VC.api = { capturing = function() return true end, card = function(s)
+      got[#got + 1] = { x = s.x, y = s.y, ox = s.ox, oy = s.oy, scale = s.scale, flip = s.flip }
+      return true
+    end }
+    ar._svCard = VC.stamp
+    local n = #drawn
+    ar:draw(100, 50, 20, 10, facing, POSE_STAND, false)
+    local card = got[#got]
+    got[#got] = nil
+    Hd.cardHook, VC.api = false, nil
+    return card, #drawn - n
+  end
+  local f = flat("down")
+  local c, draws = asCard("down")
+  check(c ~= nil and draws == 0, "card hook: a plain frame is handed over, nothing drawn")
+  eq(c.x, 108, "...its feet: the actor's x + 8")
+  eq(c.y, 66, "...and y + 16")
+  check(c.scale == 1 and c.flip == false, "...at its size, not mirrored")
+  -- frame point (ox, oy) on the feet = where the flat draw put that pixel
+  eq(f.x + c.ox, 108 - 20, "...the frame point under its feet is the flat draw's (x)")
+  eq(f.y + c.oy, 66 - 10, "...(y)")
+  f = flat("right", { dy = -6 })
+  c = asCard("right", { dy = -6 })
+  check(c.flip == true, "facing right: mirrored")
+  eq(f.x - c.ox, 108 - 20, "mirrored: the same pixel on the feet as the flat draw")
+  eq(f.y + c.oy, 66 - 10, "...lifted by a hop like the flat draw")
+  ar._sigKey, ar._sigSpec = ar.dex, { fx = { { kind = "spark" } } }
+  c, draws = asCard("down")
+  check(c ~= nil and draws == 0, "a species with signature particles goes over as a card too (no particles in SV69)")
+  ar._sigKey, ar._sigSpec = nil, nil
+  c, draws = asCard("down", { sink = 0.5 })
+  check(c == nil and draws == 1, "squashed (sinking): drawn the usual way, captured")
+  ar.recall = 0.5
+  c, draws = asCard("down")
+  check(c == nil and draws == 1, "shrinking into the player: drawn the usual way")
+  ar.recall = nil
+  ar.act = nil
+  Hd.cards = false
+  love = savedLove
+end
+
 -- ------- visualWidth: the width a sprite is DRAWN at (spacing a follower goes by this)
 do
   local Hd = V.require("hd_field")
@@ -462,6 +528,18 @@ do
     and ActorRenderer.cachedImage("lru/e.png"), "...but never one asked for this frame")
   ActorRenderer.forgetImages(function(p) return p:sub(1, 4) == "lru/" end)
   ActorRenderer.MAX_IMAGES = realMax
+end
+
+-- drawSize: the art box a 3D pipeline (Papermon) captures it into, as VoxelCards.sizeOf
+do
+  local fake = setmetatable({ visualWidth = function() return 64 end, headLift = function() return 60 end },
+    { __index = ActorRenderer })
+  local w, h, k = fake:drawSize("up")
+  check(w == 64 and h == 60, "drawSize: drawn width and tallest pose (" .. tostring(w) .. ", " .. tostring(h) .. ")")
+  eq(k, 1, "drawSize: panel scale 1 without the HD library (Species Sizes off)")
+  local unread = setmetatable({ visualWidth = function() return 64 end, headLift = function() return nil end },
+    { __index = ActorRenderer })
+  check(unread:drawSize("up") == nil, "drawSize: nil while the art is unread")
 end
 
 print("")

@@ -578,6 +578,11 @@ function PmdRenderer:noteCardArt()
   HdField.noteCardArt(path, PmdRenderer.contentSize(self.info, 1))
 end
 
+--- The art's box and scale for a 3D pipeline (Papermon): see ActorRenderer.boxOf.
+function PmdRenderer:drawSize(facing)
+  return ActorRenderer.boxOf(self, pathOf(self, "walk"), facing)
+end
+
 --- Visible height in px of the sprite as drawn (for things floating above it).
 function PmdRenderer:visualHeight()
   local _, h = PmdRenderer.contentSize(self.info, self:hdScale())
@@ -913,9 +918,20 @@ function PmdRenderer:draw(x, y, camX, camY, facing, _walkPhase, _stepFlip)
   -- a flying Pokemon high up is drawn bigger (lib/sky_draw.lua), grown about its ground point
   local grow = act and tonumber(act.scale)
   if grow and grow > 0 then scale = scale * grow end
+  if self._sigKey ~= self.dex then
+    self._sigKey, self._sigSpec = self.dex, SignatureFx.specFor(self.dex) or false
+  end
   -- a 3D card (SuperVoxel69): its Species Sizes factor, which gen3-hd-sprites does not apply
-  -- there, grown about its ground point here, capped to the card (lib/hd_field.lua cardFactor)
-  if HdField.cards then scale = scale * self:hdScale() end
+  -- there, grown about its ground point here: uncapped when handed over as a card of its own
+  -- (ActorRenderer.cardReady; not a swimmer's two pieces, a faked step's stretch or a part
+  -- reveal), else capped to the capture's card (lib/hd_field.lua cardFactor)
+  local card = false
+  if HdField.cards then
+    self:noteCardArt()
+    card = not crop and not part and not (anim == "walk" and #entry.durations == 1)
+      and ActorRenderer.cardReady(self) and ActorRenderer.cardPlain(self, act)
+    scale = scale * HdField.cardDrawFactor(self.mod, pathOf(self, "walk"), card)
+  end
   local dx, dy
   if crop then
     dx, dy = PmdRenderer.placement(entry, scale, Config.PMD_SWIM_Y or 18, x - camX, y - camY, bandCrop)
@@ -976,13 +992,16 @@ function PmdRenderer:draw(x, y, camX, camY, facing, _walkPhase, _stepFlip)
   -- fading in (a follower walking out of a doorway, lib/follower_adapter.lua)
   local alpha = ActorRenderer.alphaOf(self)
   if alpha <= 0 then return end
+  -- the frame as a card: the frame point drawn on the actor's feet, at `scale` (the same spot
+  -- and size as the flat draw below)
+  if card and ActorRenderer.handCard(image, quad, x + 8, y + 16,
+      ((x - camX) + 8 - dx) / scale, ((y - camY) + 16 - dy) / scale, scale, false) then
+    return
+  end
   local shade = self.shade -- a colour it is drawn through (a ghost's dusk tint, lib/local_scenes.lua)
   -- its signature effect (lib/signature_fx.lua): a glow and the particles behind it go
   -- under the sprite, with the very transform it is drawn with
-  if self._sigKey ~= self.dex then
-    self._sigKey, self._sigSpec = self.dex, SignatureFx.specFor(self.dex) or false
-  end
-  local sig = self._sigSpec
+  local sig = not HdField.cardHook and self._sigSpec or nil -- (none in SuperVoxel69's cards)
   -- tilted (a sea bird fighting its catch, lib/spawn_manager.lua fishFight): turned about its
   -- ground point -- its waterline when swimming -- by act.tilt radians
   local tilt = act and tonumber(act.tilt) or 0

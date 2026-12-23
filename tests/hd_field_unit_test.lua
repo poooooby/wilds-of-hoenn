@@ -245,6 +245,34 @@ check(near(HdField.scaleOfPath(mod, rat), 0.8), "3D cards: a factor below 1 appl
 fieldOn = false
 check(HdField.scaleOfPath(mod, pika) == 1, "3D cards: the library's Field HD off -> no sizes, as in 2D")
 fieldOn = true
+-- panels (Papermon asks renderer:drawSize): drawn at its own size, the factor goes to the panel
+check(not HdField.panels(), "panels: off until a pipeline asks for a box")
+HdField.notePanelAsk()
+check(HdField.panels(), "panels: on once asked")
+check(HdField.scaleOfPath(mod, rat) == 1 and HdField.scaleOfPath(mod, lugia) == 1,
+  "panels: every sheet drawn at its own size (no pixels lost to a shrink)")
+check(near(HdField.panelFactor(mod, rat), 0.8) and near(HdField.panelFactor(mod, lugia), 1.5),
+  "panels: the whole Species Sizes factor is the panel's scale (no card cap)")
+fieldOn = false
+check(HdField.panelFactor(mod, rat) == 1, "panels: the library's Field HD off -> scale 1")
+fieldOn = true
+HdField.frame = HdField.PANEL_TICKS + 1
+check(not HdField.panels(), "panels: off again once no pipeline asked for a while")
+check(near(HdField.scaleOfPath(mod, rat), 0.8), "...back to card sizing (SuperVoxel69)")
+HdField.frame = 0
+HdField.resetPanels()
+-- SuperVoxel69's card hook: a frame handed over as a card has no slot to fit -> uncapped
+HdField.noteCardArt(lugia, 60, 50)
+check(near(HdField.cardDrawFactor(mod, lugia, false), 72 / 50), "card hook: a captured sprite keeps the cap")
+check(near(HdField.cardDrawFactor(mod, lugia, true), 1.5), "card hook: a card gets its whole factor")
+check(near(HdField.cardDrawFactor(mod, rat, true), 0.8), "card hook: a shrink applies as is (no crush: its own pixels)")
+HdField.cardHook = true
+check(near(HdField.scaleOfPath(mod, lugia), 1.5), "card hook: measured at the card's size (marks over its head)")
+fieldOn = false
+check(HdField.cardDrawFactor(mod, lugia, true) == 1, "card hook: the library's Field HD off -> 1")
+fieldOn = true
+HdField.cardHook = false
+check(near(HdField.scaleOfPath(mod, lugia), 72 / 50), "no card hook: capped again")
 HdField.cards = false
 check(near(HdField.scaleOfPath(mod, lugia), 1.5), "2D: the library's own factor, no card cap")
 TABLE[249], TABLE[25], TABLE[19] = saved[1], saved[2], saved[3]

@@ -538,6 +538,7 @@ return function(mod)
       -- more solid -- a soft glow came out as a dark shape around the Pokemon
       local cards = EnginePatch.cardActors and EnginePatch.cardActors() or false
       HdField.cards, SignatureFx.noGlow = cards, cards
+      HdField.cardHook = cards and voxelCards:hook() ~= nil or false -- (its card hook: no slot cap)
       -- the partner's ability, for what it notices among the wild ones (Frisk: held items)
       spawnManager.partnerAbility = (not followerAdapter:isRecalled() and followerAdapter.renderer)
         and followerAdapter:abilityOfMon() or nil

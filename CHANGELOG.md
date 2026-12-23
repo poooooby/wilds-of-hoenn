@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Ready for Papermon's 3D field: once Papermon can draw other mods' characters (a change
+  offered to it), wild Pokémon appear there, big partners stand whole instead of having their
+  heads cut off, and Species Sizes keeps every pixel (no blocky shrinking).
+- SuperVoxel69 0.1.10 and newer: your partner and wild Pokémon are handed to its 3D world at
+  their own resolution, so Species Sizes no longer makes small ones blocky, big ones grow to
+  their full size, wild Pokémon in tall grass stand up instead of lying flat, and each
+  gets SuperVoxel69's shadow. Older SuperVoxel69 versions work as before.
+
 ## 2.4.0 (2026-12-19)
 
 ### Added

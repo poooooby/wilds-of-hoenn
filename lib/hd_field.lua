@@ -306,11 +306,54 @@ function HdField.active(mod)
   return activeCached(mod)
 end
 
+-- PANELS: a 3D pipeline that captures each actor into a box of its own size asks the renderer
+-- for it (renderer:drawSize -> w, h, scale; Papermon) and stands the box up scaled by `scale`
+-- in its world. There our art is drawn at its own size -- every pixel kept, nothing shrunk
+-- into the 1x capture (that dropped rows and columns) -- and the Species Sizes factor goes
+-- out as the scale. On while such a pipeline asked within PANEL_TICKS (a pipeline that never
+-- asks -- SuperVoxel69 -- keeps the card sizing above).
+HdField.PANEL_TICKS = 30
+local panelAsked = nil
+function HdField.notePanelAsk()
+  panelAsked = HdField.frame
+end
+function HdField.panels()
+  return HdField.cards and panelAsked ~= nil and HdField.frame - panelAsked <= HdField.PANEL_TICKS
+end
+function HdField.resetPanels()
+  panelAsked = nil
+end
+
+--- The scale a panel pipeline stands our art up at: its Species Sizes factor (library
+--- installed and on), else 1.
+function HdField.panelFactor(mod, path)
+  if not activeCached(mod) then return 1 end
+  return math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path)))
+end
+
+-- CARD HOOK: SuperVoxel69 takes our frames as cards of their own (lib/voxel_cards.lua hand,
+-- set each tick by main.lua): a card has no slot to fit, so the factor is not capped there
+-- (what is measured -- marks over heads, spacing -- goes by that); a sprite it cannot take
+-- (a fade, a squash, a swimmer ...) is still captured, drawn with the capped factor.
+HdField.cardHook = false
+
+--- The factor a renderer draws its sheet at in a 3D pipeline: `card` = handed over as a card.
+function HdField.cardDrawFactor(mod, path, card)
+  if HdField.panels() then return 1 end
+  if not activeCached(mod) then return 1 end
+  if card then return math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path))) end
+  return HdField.cardFactor(path)
+end
+
 --- How big the sheet at `path` is actually drawn (1 without the library): what a
 --- caller spacing sprites out by their width has to use instead of the sheet's.
 function HdField.scaleOfPath(mod, path)
-  -- 3D cards: our renderers draw it at this size themselves (with the library installed and on)
-  if HdField.cards then return activeCached(mod) and HdField.cardFactor(path) or 1 end
+  -- 3D cards: our renderers draw it at this size themselves (with the library installed and on);
+  -- panels: at its own size (the pipeline scales the panel)
+  if HdField.cards then
+    if HdField.panels() then return 1 end
+    return HdField.cardDrawFactor(mod, path, HdField.cardHook)
+  end
   if not HdField.active(mod) then return 1 end
   return math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path)))
 end

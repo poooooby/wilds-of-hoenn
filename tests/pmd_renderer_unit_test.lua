@@ -330,6 +330,59 @@ do
   love = savedLove
 end
 
+-- ------- SuperVoxel69's card hook: a plain frame goes over as a card, at the flat draw's spot
+do
+  local drawn, got = {}, {}
+  local savedLove = love
+  love = { graphics = {
+    newQuad = function(qx, qy) return { qx = qx, qy = qy } end,
+    draw = function(_i, _q, dx, dy, _r, sx, sy) drawn[#drawn + 1] = { x = dx, y = dy, sx = sx, sy = sy } end,
+    setColor = function() end,
+  } }
+  local Hd = V.require("hd_field")
+  local VC = V.require("voxel_cards")
+  local info = { gutter = 2,
+    walk = { cols = 4, cw = 30, ch = 26, durations = W, ax = 15.5, ay = 19.5 },
+    idle = { cols = 3, cw = 29, ch = 31, durations = { 40, 4, 2 }, ax = 15.5, ay = 25.5 } }
+  local fakeMod = { assets = { image = function() return { getDimensions = function() return 200, 200 end } end } }
+  local pr = PmdRenderer.new(fakeMod, 4321, false, info)
+  Hd.cards = true
+  local function asCard(act)
+    pr.act = act
+    Hd.cardHook = true
+    VC.api = { capturing = function() return true end, card = function(s)
+      got[#got + 1] = { x = s.x, y = s.y, ox = s.ox, oy = s.oy, scale = s.scale, flip = s.flip }
+      return true
+    end }
+    pr._svCard = VC.stamp
+    local n = #drawn
+    pr:draw(100, 50, 20, 10, "down", "stand", false)
+    local card = got[#got]
+    got[#got] = nil
+    Hd.cardHook, VC.api = false, nil
+    return card, #drawn - n
+  end
+  pr.act = { dx = 3, dy = -5 }
+  pr:draw(100, 50, 20, 10, "down", "stand", false)
+  local f = drawn[#drawn]
+  local c, draws = asCard({ dx = 3, dy = -5 })
+  check(c ~= nil and draws == 0, "card hook (PMD): a plain frame is handed over, nothing drawn")
+  check(c.x == 108 and c.y == 66 and c.flip == false, "...on the actor's feet, never mirrored (PMD has every facing)")
+  check(math.abs(f.x + c.ox * c.scale - 88) < 1e-9 and math.abs(f.y + c.oy * c.scale - 56) < 1e-9,
+    "...the frame point under its feet is the flat draw's")
+  eq(c.scale, f.sx, "...at the flat draw's scale")
+  c, draws = asCard({ sink = 0.5 })
+  check(c == nil and draws == 1, "card hook (PMD): squashed -> drawn the usual way")
+  info.walk.waterline, info.idle.waterline, info.idle.bowl = 20, 20, 3
+  pr.swimming = true
+  c, draws = asCard(nil)
+  check(c == nil and draws >= 1, "card hook (PMD): swimming (body + foam band, two pieces) -> drawn the usual way")
+  pr.swimming = false
+  pr.act = nil
+  Hd.cards = false
+  love = savedLove
+end
+
 -- ------- the grace period: one-tick gaps between steps do not flick to Idle
 do
   Config.PMD_WALK_LINGER = REAL_LINGER
