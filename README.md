@@ -178,6 +178,8 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
   its 3D world at their full size and detail (version 0.1.10 or newer).
+- [Papermon](https://github.com/Nexhas28/papermon): your partner and wild Pokémon stand in its 3D
+  FireRed world at their full size and detail (version 1.10.5 or newer).
 
 ## 📌 Good to Know
 
