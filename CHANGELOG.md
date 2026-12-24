@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Changed
+
+- Show Wild Mons is the master switch: OFF also turns off Flying Mons, Water Life and Local
+  Scenes, and their rows (with Spawn Amount, Pokecology, Safe Towns and Silhouette) are hidden
+  until it is back ON. Your partner and Phenomena are not affected.
+
 ### Fixed
+
+- Turning Show Wild Mons OFF in the middle of a map: the wild Pokémon came straight back.
 
 - With Show Wild Mons off, a flying Pokémon could still land, surface from a dive with its catch
   or swoop down at you, and at night it could fall asleep there and stay. They only fly by now.

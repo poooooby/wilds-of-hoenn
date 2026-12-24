@@ -27,10 +27,11 @@ return {
     label = "Show Wild Mons",
     type = "toggle",
     default = true,
-    description = "Spawn visible wild Pokemon in eligible grass/water encounter areas.",
+    description = "Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons, Water Life and Local Scenes.",
   },
   {
     key = "spawn_amount",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Spawn Amount",
     type = "choice",
     default = "normal",
@@ -43,6 +44,7 @@ return {
   },
   {
     key = "flyers",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Flying Mons",
     type = "toggle",
     default = true,
@@ -50,6 +52,7 @@ return {
   },
   {
     key = "water_life",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Water Life",
     type = "toggle",
     default = true,
@@ -64,6 +67,7 @@ return {
   },
   {
     key = "local_scenes",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Local Scenes",
     type = "toggle",
     default = true,
@@ -71,6 +75,7 @@ return {
   },
   {
     key = "wild_reacts",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Pokecology",
     type = "toggle",
     default = true,
@@ -78,6 +83,7 @@ return {
   },
   {
     key = "safe_towns",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Safe Towns",
     type = "toggle",
     default = true,
@@ -173,6 +179,7 @@ return {
   },
   {
     key = "wild_silhouettes",
+    visible_if = { key = "enabled", equals = true }, -- (Show Wild Mons is their master switch)
     label = "Silhouette",
     type = "choice",
     default = "off",

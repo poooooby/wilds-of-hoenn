@@ -201,6 +201,18 @@ do
 end
 
 print("")
+-- Show Wild Mons is the master switch: off, the sky / Water Life / Local Scenes are off too
+do
+  local opts = {}
+  local m = { options = { get = function(_, k) return opts[k] end } }
+  check(Config.flyersOn(m) and Config.waterLife(m) and Config.localScenes(m), "master switch: all on by default")
+  opts.enabled = false
+  check(not Config.flyersOn(m) and not Config.waterLife(m) and not Config.localScenes(m),
+    "master switch: Show Wild Mons off turns them off whatever their own options say")
+  opts.enabled, opts.water_life = true, false
+  check(Config.flyersOn(m) and not Config.waterLife(m) and Config.localScenes(m), "master switch: on, each keeps its own option")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

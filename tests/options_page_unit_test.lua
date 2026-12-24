@@ -105,6 +105,31 @@ do
   stored.sprite_style = saved
 end
 
+-- the open page follows a change at once: Show Wild Mons off hides the rows it switches off
+do
+  local s3 = {
+    { key = "enabled", type = "toggle", label = "Show Wild Mons", default = true },
+    { key = "flyers", type = "toggle", label = "Flying Mons", default = true,
+      visible_if = { key = "enabled", equals = true } },
+    { key = "show_follower", type = "toggle", label = "Follower", default = true },
+  }
+  local g3 = { mods = { optionSchemas = { wilds_of_hoenn = s3 } } }
+  local saved = stored.enabled
+  stored.enabled = nil
+  local r = OptionsPage.rows(mod, g3, function(_, key, value) stored[key] = value return true end)
+  eq(#r, 3, "Show Wild Mons on: its dependent row shows")
+  r[1].step({ game = g3 })
+  eq(#r, 2, "...turned off: the same list drops it at once")
+  eq(r[2].label, "FOLLOWER", "...the rows after it move up")
+  r[1].step({ game = g3 })
+  eq(#r, 3, "...on again: it is back")
+  eq(r[2].label, "FLYING MONS", "...in its place")
+  local n = #r
+  r[3].step({ game = g3 })
+  eq(#r, n, "a row nothing depends on changes nothing else")
+  stored.enabled = saved
+end
+
 -- no schema (no game): an empty page, no error
 eq(#OptionsPage.rows(mod, nil), 0, "no game: no rows")
 

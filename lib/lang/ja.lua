@@ -46,8 +46,8 @@ return {
   -- options: descriptions
   ["The language of Vivid Worlds' own text: these options, your partner's words, its menus and the labels over it. The game's own text is not changed. Japanese is written in kana, like the original Japanese games."] =
     "Vivid Worlds の テキストの げんご： この オプション パートナーの ことば メニュー そして うえに でる ラベル。 ゲームの テキストは かわりません。 にほんごは むかしの にほんの ゲームと おなじく かなで かかれます。",
-  ["Spawn visible wild Pokemon in eligible grass/water encounter areas."] =
-    "やせいの ポケモンが でる くさむらや みずの うえに その すがたを みせます。",
+  ["Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons, Water Life and Local Scenes."] =
+    "やせいの ポケモンが でる くさむらや みずの うえに その すがたを みせます。 オフに すると とぶ ポケモン みずの いきもの ばしょの けしきも とまります。",
   ["How many wild Pokemon are out at once, for grass and water each, growing with the size of the area. Low: about half (up to 4). Normal: up to 8. High: about one and a half times (up to 12)."] =
     "いちどに でている やせいの ポケモンの かず。 くさむらと みず それぞれ ばしょの ひろさで ふえます。 すくない： やく はんぶん(4ひきまで)。 ふつう： 8ひきまで。 おおい： やく 1.5ばい(12ひきまで)。",
   ["Flying Pokemon in the sky: birds of the area pass overhead, and now and then one high up comes down into the field to be met; in towns they perch on trees, roofs and signposts (an aggressive one may swoop at you), and real sea birds dive for food, sometimes staying up on the water with their catch, both met at once; wild Flying-type Pokemon swoop down to land (and take off again) instead of rising out of the grass. Off: none of it, wild Pokemon all arrive the usual way."] =

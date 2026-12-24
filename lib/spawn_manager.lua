@@ -1308,6 +1308,8 @@ function SpawnManager:_wantFor(count, row)
 end
 
 function SpawnManager:refill(terrain)
+  -- (Show Wild Mons off: none, even on a map whose cells are still loaded from before)
+  if not Config.enabled(self.mod) then return end
   local count = self.source:eligibleCount(terrain)
   if count == 0 then return end
   local want = self:_wantFor(count, (Config.spawnAmount(self.mod)))

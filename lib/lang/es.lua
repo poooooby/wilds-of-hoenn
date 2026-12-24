@@ -45,8 +45,8 @@ return {
   -- options: descriptions
   ["The language of Vivid Worlds' own text: these options, your partner's words, its menus and the labels over it. The game's own text is not changed. Japanese is written in kana, like the original Japanese games."] =
     "El idioma de los textos de Vivid Worlds: estas opciones, las palabras de tu compañero, sus menús y los rótulos sobre él. Los textos del juego no cambian. El japonés se escribe en kana, como en los juegos japoneses originales.",
-  ["Spawn visible wild Pokemon in eligible grass/water encounter areas."] =
-    "Muestra Pokémon salvajes visibles en las zonas de hierba y agua donde aparecen.",
+  ["Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons, Water Life and Local Scenes."] =
+    "Muestra Pokémon salvajes visibles en las zonas de hierba y agua donde aparecen. Desactivado también quita Voladores, Vida acuática y Escenas.",
   ["How many wild Pokemon are out at once, for grass and water each, growing with the size of the area. Low: about half (up to 4). Normal: up to 8. High: about one and a half times (up to 12)."] =
     "Cuántos Pokémon salvajes hay a la vez, en hierba y en agua, según el tamaño de la zona. Bajo: más o menos la mitad (hasta 4). Normal: hasta 8. Alto: una vez y media (hasta 12).",
   ["Flying Pokemon in the sky: birds of the area pass overhead, and now and then one high up comes down into the field to be met; in towns they perch on trees, roofs and signposts (an aggressive one may swoop at you), and real sea birds dive for food, sometimes staying up on the water with their catch, both met at once; wild Flying-type Pokemon swoop down to land (and take off again) instead of rising out of the grass. Off: none of it, wild Pokemon all arrive the usual way."] =

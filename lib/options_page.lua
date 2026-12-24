@@ -83,7 +83,7 @@ function OptionsPage.rowFor(mod, row, set)
 end
 
 --- Is a schema row shown now? Its `visible_if` ({key, equals | not_equals}), read as the Mod
---- Manager reads it; the page is built when it opens, so a change shows the next time.
+--- Manager reads it.
 function OptionsPage.visible(mod, row, schema)
   local cond = row.visible_if
   if cond == nil then return true end
@@ -98,17 +98,33 @@ function OptionsPage.visible(mod, row, schema)
   return false
 end
 
---- The page's rows for `game`.
+--- The page's rows for `game`. Changing an option another row's `visible_if` names (Show
+--- Wild Mons) refills this same list, so the open page shows / hides those rows at once.
 function OptionsPage.rows(mod, game, set)
   set = set or function(g, key, value) return EnginePatch.setModOption(g, mod.id, key, value) end
   local out = {}
   local schema = schemaOf(mod, game) or {}
+  local deps = {}
   for _, row in ipairs(schema) do
-    if type(row) == "table" and type(row.key) == "string" and OptionsPage.visible(mod, row, schema) then
-      local r = OptionsPage.rowFor(mod, row, set)
-      if r then out[#out + 1] = r end
+    local cond = type(row) == "table" and row.visible_if
+    if type(cond) == "table" and type(cond.key) == "string" then deps[cond.key] = true end
+  end
+  local fill
+  local function setAndRefill(g, key, value)
+    local r = set(g, key, value)
+    if deps[key] then fill() end
+    return r
+  end
+  fill = function()
+    for i = #out, 1, -1 do out[i] = nil end
+    for _, row in ipairs(schema) do
+      if type(row) == "table" and type(row.key) == "string" and OptionsPage.visible(mod, row, schema) then
+        local r = OptionsPage.rowFor(mod, row, setAndRefill)
+        if r then out[#out + 1] = r end
+      end
     end
   end
+  fill()
   return out
 end
 

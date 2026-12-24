@@ -726,6 +726,10 @@ return function(mod)
       elseif ev.value ~= true then
         spawnManager:onMapExited()
       end
+      -- Show Wild Mons is the master switch: the sky, Water Life and Local Scenes follow it
+      pcall(function() skyFlyers:onOptionChanged(mapId) end)
+      pcall(function() waterLife:onOptionChanged(mapId) end)
+      pcall(function() localScenes:onOptionChanged(mapId) end)
     elseif ev.key == "spawn_amount" then
       -- raised: refill tops up on the next tick; lowered: the extras go now
       pcall(function() spawnManager:trimToAmount() end)

@@ -125,7 +125,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | Option | Choices | Default | What it does |
 |---|---|---|---|
 | **Language** | EN / JA / PT / ES / DE | ENGLISH | Language of the mod's own text. |
-| **Show Wild Mons** | ON / OFF | ON | Visible wild Pokémon. |
+| **Show Wild Mons** | ON / OFF | ON | Visible wild Pokémon. OFF also turns off Flying Mons, Water Life and Local Scenes. |
 | **Spawn Amount** | LOW / NORMAL / HIGH | NORMAL | How many are out at once. |
 | **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
 | **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |

@@ -1175,7 +1175,7 @@ end
 --- The Water Life option: fish leaping, whales surfacing (lib/water_life.lua). On unless
 --- switched off.
 function Config.waterLife(mod)
-  return optGet(mod, "water_life") ~= false
+  return optGet(mod, "water_life") ~= false and Config.enabled(mod) -- (Show Wild Mons off: all off)
 end
 
 --- The Phenomena option: shaking grass, dust clouds, rippling water and flying shadows
@@ -1187,7 +1187,7 @@ end
 --- The Local Scenes option: little moments tied to a place (lib/local_scenes.lua). On
 --- unless switched off.
 function Config.localScenes(mod)
-  return optGet(mod, "local_scenes") ~= false
+  return optGet(mod, "local_scenes") ~= false and Config.enabled(mod) -- (Show Wild Mons off: all off)
 end
 
 function Config.classicEncEnabled(mod)
@@ -1205,7 +1205,7 @@ end
 --- working: "full" / "ambient" read as on, "off" as off.
 function Config.flyersOn(mod)
   local v = optGet(mod, "flyers")
-  return v ~= false and v ~= "off"
+  return v ~= false and v ~= "off" and Config.enabled(mod) -- (Show Wild Mons off: all off)
 end
 
 local VALID_SILHOUETTE ={ off = true, undiscovered = true, all = true }

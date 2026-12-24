@@ -431,6 +431,20 @@ local smOff = SpawnManager.new(mod)
 smOff:onMapEntered("ROUTE_1", {})
 eq(smOff:count(), 0, "Show Wild Mons off -> no spawns")
 optionStore.enabled = true
+-- turned off on a map that was filled: cleared, and the tick never fills it again
+do
+  local smMid = SpawnManager.new(mod)
+  smMid:onMapEntered("ROUTE_1", {})
+  check(smMid:count() > 0, "Show Wild Mons on: the map fills")
+  optionStore.enabled = false
+  smMid:onMapExited()
+  for _ = 1, 30 do smMid:tick({}) end
+  eq(smMid:count(), 0, "...turned off mid-map: gone and not refilled from the cells still loaded")
+  smMid:onMapEntered("ROUTE_1", {})
+  for _ = 1, 30 do smMid:tick({}) end
+  eq(smMid:count(), 0, "...nor on the next map")
+  optionStore.enabled = true
+end
 
 -- ------- a species the engine can't convert to a national dex is skipped,
 -- not spawned with a broken sprite lookup
