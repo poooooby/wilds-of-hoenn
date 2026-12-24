@@ -33,6 +33,7 @@ local SkyDraw = V.require("sky_draw")
 local EMPTY = {}
 local ActorRenderer = V.require("actor_renderer")
 local HdField = V.require("hd_field")
+local PanelMarks = V.require("panel_marks")
 
 local WaterLife = {}
 WaterLife.__index = WaterLife
@@ -998,6 +999,13 @@ function WaterLife:_dolphinActors(actors, c, cfg)
   end
 end
 
+--- How tall a panel a creature drawn in code needs (Papermon; lib/panel_marks.lua): its art as
+--- drawn x `scale` plus `extra` px it rises (a leap, a spray).
+function WaterLife.panelLift(r, scale, extra)
+  local h = (r and r.headLift and r:headLift()) or 24
+  return math.min(PanelMarks.MAX - PanelMarks.ROOM, h * (scale or 1) + (extra or 0))
+end
+
 --- Appends every creature's actors; remembers the camera for placing new ones.
 function WaterLife:collectActors(actors, camX, camY)
   if camX ~= nil and camY ~= nil then -- (kept in place: no table per frame)
@@ -1007,14 +1015,23 @@ function WaterLife:collectActors(actors, camX, camY)
   end
   local cfg = Config.WATER_LIFE
   local vw, vh = self.viewSize()
+  local panels = HdField.panels()
   for _, c in ipairs(self.creatures) do
+    local from = #actors + 1
     if c.kind == "swim" then
       SkyDraw.push(actors, c, camX or 0, camY or 0, vw, vh)
       if #c.bubbles > 0 then actors[#actors + 1] = bubbleActor(c) end
+      if panels then PanelMarks.markAll(actors, from, c.x + 8, c.y + 16, WaterLife.panelLift(c.renderer, 1, 0), 1, 64) end
       goto continue
     end
     if c.kind == "dolphin" or c.kind == "pod" then
       self:_dolphinActors(actors, c, cfg)
+      if panels then
+        -- (a pod's ring and splashes reach round its middle cell)
+        PanelMarks.markAll(actors, from, c.cx * 16 + 8, c.cy * 16 + 16,
+          WaterLife.panelLift(c.renderer or (c.members and c.members[1] and c.members[1].renderer), 1, 40), 1,
+          c.kind == "pod" and 112 or 80)
+      end
       goto continue
     end
     -- (its actor and act kept on it: refilled, not rebuilt, each frame)
@@ -1042,6 +1059,9 @@ function WaterLife:collectActors(actors, camX, camY)
         local d = WaterLife.spray(s.age, cfg.whale.sprayTicks, c.id)
         if #d > 0 then actors[#actors + 1] = dropletActor(d, x + 8, y + 16 - lift + 2, y + 2, c.id) end
       end
+    end
+    if panels and x then
+      PanelMarks.markAll(actors, from, x + 8, y + 16, WaterLife.panelLift(c.renderer, 1, 40), 1, 64)
     end
     ::continue::
   end

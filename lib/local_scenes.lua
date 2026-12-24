@@ -31,6 +31,8 @@ local FlightPath = V.require("flight_path")
 local PerchSpots = V.require("perch_spots")
 local RecallMath = V.require("recall_math")
 local WildEmote = V.require("wild_emote")
+local HdField = V.require("hd_field")
+local PanelMarks = V.require("panel_marks")
 -- (loaded by renderer_factory already; a require in a per-frame builder makes garbage a call)
 local PmdRenderer = V.require("pmd_renderer")
 
@@ -784,7 +786,9 @@ function LocalScenes:collectActors(actors, camX, camY)
     if not cam then cam = {} self.cam = cam end
     cam.x, cam.y = camX, camY
   end
+  local panels = HdField.panels()
   for _, c in ipairs(self.scenes) do
+    local from = #actors + 1
     if not c.hidden and (c.alpha or 1) > 0.01 then
       if c.kind == "burmy" or c.kind == "cocoon" then actors[#actors + 1] = threadActor(c) end
       actors[#actors + 1] = spriteActor(c)
@@ -794,6 +798,13 @@ function LocalScenes:collectActors(actors, camX, camY)
           sleeperHead(c.renderer) * (Config.LOCAL_SCENES.sleeper.scale or 1) + c.spot.lift, c.id, true,
           Config.LOCAL_SCENES.sleeper.zzzEvery, c.alpha, c._zzz)
         actors[#actors + 1] = c._zzz
+      end
+      if panels then
+        -- (a panel tall enough for the art raised by the scene: a hanging bug, a percher's lift)
+        local r, act = c.renderer, c.act
+        local up = math.max(0, -((act and act.dy) or 0)) + ((c.spot and c.spot.lift) or 0)
+        local h = ((r and r.headLift and r:headLift()) or 24) * ((act and act.scale) or 1)
+        PanelMarks.markAll(actors, from, c.x + 8, c.y + 16, math.min(PanelMarks.MAX - 16, h + up), 1, 96, 16)
       end
     end
   end

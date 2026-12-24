@@ -776,6 +776,28 @@ do
   sky:onMapExited()
 end
 
+-- panels (Papermon): its roofs and trees are solid models standing on the ground, so no perching
+do
+  local HdField = V.require("hd_field")
+  local sky = SkyFlyers.new(mod)
+  sky.perches = { pick = function() return nil end }
+  check(sky:_perches() == sky.perches, "the flat view: the town's perch spots")
+  HdField.cards = true
+  HdField.notePanelAsk()
+  eq(sky:_perches(), nil, "panels: none")
+  eq(sky:_spawnPercher(), false, "...so no bird perches")
+  sky.cam = { x = 0, y = 0 }
+  sky.pool = { { species = 1, weight = 1 } }
+  eq(sky:_spawnPasser(), false, "...and none passes high over the field (only swoopers)")
+  sky.birds = { { kind = "passer", onScreen = true, x = 0, y = 0, h = 1 } }
+  local acts = {}
+  sky:collectActors(acts, 0, 0)
+  eq(#acts, 0, "...one already out is not drawn")
+  eq(sky:passerOver(), nil, "...nor looked up at")
+  HdField.cards = false
+  HdField.resetPanels()
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

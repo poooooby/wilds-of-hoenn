@@ -179,7 +179,9 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
   its 3D world at their full size and detail (version 0.1.10 or newer).
 - [Papermon](https://github.com/Nexhas28/papermon): your partner and wild Pokémon stand in its 3D
-  FireRed world at their full size and detail (version 1.10.5 or newer).
+  FireRed world at their full size and detail, and swooping birds, leaping fish, Lavender's ghosts
+  and overworld fights show up there too (version 1.10.5 or newer). Birds passing high overhead
+  and perching birds are left out of its 3D world.
 
 ## 📌 Good to Know
 

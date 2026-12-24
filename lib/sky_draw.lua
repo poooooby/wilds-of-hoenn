@@ -16,6 +16,8 @@
 local V = ...
 local Config = V.require("config")
 local FlightPath = V.require("flight_path")
+local HdField = V.require("hd_field")
+local PanelMarks = V.require("panel_marks")
 
 local SkyDraw = {}
 
@@ -185,8 +187,44 @@ local function stateOf(bird)
       g.setColor(pr, pg, pb, pa)
     end,
   }
+  -- a pipeline standing actors up as panels (Papermon): the bird drawn sharp on the ground point
+  -- under it, `st.panelUp` px up (SkyDraw.push); the panel box takes its height
+  st.panel = {
+    kind = "sky_mon", elevation = 3, walkPhase = "stand",
+    draw = function(_, cX, cY)
+      local r = st.r
+      local act, alpha, sil = r.act, r.alpha, r.silhouette
+      local a = st.act
+      a.scale, a.dx, a.dy, a.sink, a.facing = nil, st.swayX, st.swayY - st.panelUp, bird.sink, bird.facing
+      r.act, r.alpha = a, st.panelA
+      if bird.silhouette ~= nil then r.silhouette = bird.silhouette end
+      r:draw(bird.x, bird.y, cX, cY, bird.facing or "down", bird.pose)
+      r.act, r.alpha, r.silhouette = act, alpha, sil
+    end,
+  }
   bird._skyDraw = st
   return st
+end
+
+-- the panel way (SkyDraw.push while HdField.panels()): one sharp sprite, no blur / haze canvas
+local function pushPanel(actors, bird, st, look, id)
+  local r = bird.renderer
+  local alpha = look.alpha * (bird.alpha or 1)
+  if not r or alpha <= 0.01 then return end
+  local cfg = Config.PANEL_SKY or {}
+  local room = cfg.room or 8
+  local artH = (r.headLift and r:headLift()) or 24
+  local up = (bird.lift or 0) + (bird.hop or 0)
+  if not bird.layers then up = up + (bird.h or 0) * (cfg.height or 64) end -- (a swimmer: depth, not height)
+  up = math.max(0, math.min(up, PanelMarks.MAX - room - artH))
+  st.r, st.panelUp, st.panelA = r, up, alpha
+  st.swayX, st.swayY = bird.swayX or 0, bird.swayY or 0
+  local a = st.panel
+  a.x, a.y, a.sortY, a.i, a.facing = bird.x, bird.y, bird.y, 93500 + id, bird.facing or "down"
+  actors[#actors + 1] = a
+  local k = r.panelFactor and r:panelFactor() or 1
+  local w = math.ceil(((r.visualWidth and r:visualWidth()) or 32) + 16)
+  PanelMarks.mark(a, bird.x + 8, bird.y + 16, artH + up, k, true, math.max(48, w), room)
 end
 
 --- Appends the actors for one bird: `bird` = { id, renderer, x, y (world px of its
@@ -199,6 +237,7 @@ function SkyDraw.push(actors, bird, camX, camY, vw, vh)
   local st = stateOf(bird)
   local look = FlightPath.look(bird.h, bird.layers, st.look) -- (a swimmer brings its own depth layers)
   local id = tonumber(bird.id) or 0
+  if HdField.panels() then return pushPanel(actors, bird, st, look, id) end
   local sharp, soft = SkyDraw.mix(bird.h)
   local sub = math.max(0, 40 - math.floor(look.parallax * 20)) -- higher birds draw later
   -- where it is seen: perspective about the view's centre (FlightPath.toScreen), as a

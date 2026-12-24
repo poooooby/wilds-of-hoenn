@@ -30,6 +30,10 @@
 local V = ...
 local EnginePatch = V.require("engine_patch")
 local cellKey = V.require("mathx").cellKey
+local HdField do
+  local ok, m = pcall(V.require, "hd_field")
+  HdField = ok and type(m) == "table" and m or nil
+end
 
 local GrassCover = {}
 
@@ -75,12 +79,68 @@ end
 local pool, pooled = {}, 0
 local POOL_MAX = 512 -- a long stay on one map with churn: start over now and then
 
+-- With gen3-hd-sprites drawing the field, the tuft is drawn from a copy of its own,
+-- tagged at scale 1 (HdField.tagFixed): the library starts a new full-window layer after
+-- each tagged sprite that something untagged follows, so the engine's plain tuft over every
+-- wild Pokemon in grass cost a layer each -- 6 in grass + the partner = 8 full-screen blits
+-- a frame (FireRed Route 2), stutters on a phone. Tagged, sprite / tuft / sprite / tuft
+-- share one. Looks the same: scale 1, nearest, on the tile's own pixels.
+-- engine quad -> our tagged copy (an Image) | false (could not make one)
+local copies = setmetatable({}, { __mode = "k" })
+local wanted = {} -- quad -> sheet: copies to make in the next tick (canvases: never mid-draw)
+
+local function hdOn()
+  return HdField ~= nil and V and V.mod ~= nil and HdField.active(V.mod)
+end
+
 local function drawTuft(a, camX, camY)
   local g = love.graphics
   local r, gg, b, al = g.getColor()
   g.setColor(1, 1, 1, 1)
-  g.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
+  local copy = copies[a.quad]
+  if copy and hdOn() then
+    g.draw(copy, a.x - camX, a.y - camY)
+  else
+    if copy == nil and hdOn() then wanted[a.quad] = a.sheet end
+    g.draw(a.sheet.image, a.quad, a.x - camX, a.y - camY)
+  end
   g.setColor(r, gg, b, al)
+end
+
+local function makeCopy(sheet, quad)
+  local g = love and love.graphics
+  if not (g and g.newCanvas and g.newImage and HdField and HdField.tagFixed) then return nil end
+  local ok, img = pcall(function()
+    local _, _, w, h = quad:getViewport()
+    local c = g.newCanvas(w, h, { dpiscale = 1 })
+    g.push("all")
+    g.setCanvas(c)
+    g.origin()
+    g.setShader()
+    g.clear(0, 0, 0, 0)
+    g.setColor(1, 1, 1, 1)
+    g.setBlendMode("replace", "premultiplied") -- (the texels as they are, alpha too)
+    g.draw(sheet.image, quad, 0, 0)
+    g.pop()
+    local data = c:newImageData()
+    if c.release then c:release() end
+    local im = g.newImage(data)
+    if im.setFilter then im:setFilter("nearest", "nearest") end
+    return im
+  end)
+  if not (ok and img) then return nil end
+  if not HdField.tagFixed(V.mod, img) then return nil end
+  return img
+end
+
+--- Make the tagged tuft copies the draws asked for (main.lua followerTick: outside the
+--- field's draw, where a canvas may be switched). Nothing to do most ticks.
+function GrassCover.prepare()
+  if next(wanted) == nil then return end
+  for quad, sheet in pairs(wanted) do
+    wanted[quad] = nil
+    copies[quad] = makeCopy(sheet, quad) or false
+  end
 end
 
 local function tuft(key)

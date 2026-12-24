@@ -36,6 +36,7 @@ local PopupText = V.require("popup_text")
 local ForageSparkle = V.require("forage_sparkle")
 local PartnerFx = V.require("partner_fx")
 local FinisherFx = V.require("finisher_fx")
+local PanelMarks = V.require("panel_marks")
 
 local OverworldBattle = {}
 OverworldBattle.__index = OverworldBattle
@@ -826,22 +827,52 @@ function OverworldBattle:_tickBarRaise(env)
   end
 end
 
+-- where a pipeline stands each actor up as a panel (Papermon), an effect drawn in code stands on
+-- the feet of whoever it is over (lib/panel_marks.lua; no-op otherwise)
+local function panelK(r) return (r and r.panelFactor and r:panelFactor()) or 1 end
+
 --- Health bars, hit effects and the "+EXP" label as field actors.
 function OverworldBattle:collectActors(actors)
   local env = self.env
   if not env or not self.wx then return end
+  local from = #actors + 1
+  self:_collectActors(actors)
+  if #actors < from or not PanelMarks.on() then return end
+  local e = self.target
+  for i = from, #actors do
+    local a = actors[i]
+    if type(a) == "table" and a.draw and a._ow then
+      local o = a._ow
+      PanelMarks.mark(a, o[1] + 8, o[2] + 16, o[3], o[4], o[5], o[6])
+    end
+  end
+  -- the rest (sparkles, ground marks, hits) over the target's feet, or the Battler's
+  local ox, oy = (e and e.px) or self.wx, (e and e.py) or self.wy
+  PanelMarks.markAll(actors, from, ox + 8, oy + 16, 40, panelK(e and e.renderer), 96)
+end
+
+local function noteOwner(a, x, y, lift, k, body, width)
+  if a and PanelMarks.on() then a._ow = a._ow or {} local o = a._ow o[1], o[2], o[3], o[4], o[5], o[6] = x, y, lift, k, body, width end
+  return a
+end
+
+function OverworldBattle:_collectActors(actors)
+  local env = self.env
   local fighting = self.fight ~= nil and (self.mode == "fight" or self.mode == "chase")
   if fighting and self.target then
     local e = self.target
-    actors[#actors + 1] = HealthBar.actor(self.wx, self.wy, self.shownAlly, env.mon.maxHp,
-      OverworldBattle.barLift(env.renderer) + math.floor((self.barRaise or 0) + 0.5), 3, 1)
-    actors[#actors + 1] = HealthBar.actor(e.px, e.py, self.shownWild, self.wild.maxHp,
-      OverworldBattle.barLift(e.renderer), 3, 2)
+    local allyLift = OverworldBattle.barLift(env.renderer) + math.floor((self.barRaise or 0) + 0.5)
+    actors[#actors + 1] = noteOwner(HealthBar.actor(self.wx, self.wy, self.shownAlly, env.mon.maxHp,
+      allyLift, 3, 1), self.wx, self.wy, allyLift, panelK(env.renderer), false)
+    local wildLift = OverworldBattle.barLift(e.renderer)
+    actors[#actors + 1] = noteOwner(HealthBar.actor(e.px, e.py, self.shownWild, self.wild.maxHp,
+      wildLift, 3, 2), e.px, e.py, wildLift, panelK(e.renderer), false)
   end
   if self.levelAge then
     local a = PartnerFx.actor(PartnerFx.levelUpParts(self.levelAge), self.wx, self.wy,
       OverworldBattle.barLift(env.renderer) - 2, 3, 1)
-    if a then actors[#actors + 1] = a end
+    if a then actors[#actors + 1] = noteOwner(a, self.wx, self.wy, OverworldBattle.barLift(env.renderer),
+      panelK(env.renderer), true) end
   end
   local drop = self.drop
   if drop and drop.age >= (self.cfg.dropShowAt or 0) then
@@ -861,7 +892,8 @@ function OverworldBattle:collectActors(actors)
     if ax and tx then
       local a = FinisherFx.moveActor(turn.kind, turn.contact, turn.t, self.cfg.windup, ax, ay,
         tx - ax, ty - ay, self.cfg.lunge, 3, 1, self:_levelOf(turn.ev.actor == "ally"))
-      if a then actors[#actors + 1] = a end
+      -- (the panel spans both fighters: centred between them, on the lower one's feet)
+      if a then actors[#actors + 1] = noteOwner(a, (ax + tx) / 2, math.max(ay, ty), 48, 1, true, PanelMarks.MAX) end
     end
   end
   for i, h in ipairs(self.hits) do

@@ -21,6 +21,7 @@ local EnginePatch = V.require("engine_patch")
 local FlightPath = V.require("flight_path")
 local PerchSpots = V.require("perch_spots")
 local SkyDraw = V.require("sky_draw")
+local PanelMarks = V.require("panel_marks")
 local SpawnFx = V.require("spawn_fx")
 local SpriteSource = V.require("sprite_source")
 local FormSource = V.require("form_source")
@@ -407,7 +408,7 @@ function SkyFlyers:planArrival(e)
   local tx, ty = e.cellX * 16, e.cellY * 16
   local phases
   local perch
-  if self.perches and rng(1, 100) <= math.floor(cfg.perchChance * 100) then
+  if self:_perches() and rng(1, 100) <= math.floor(cfg.perchChance * 100) then
     local near = {}
     for _, s in ipairs(self.perches:near(e.cellX, e.cellY, cfg.perchRange, self.taken)) do
       if self:clearOfPlayer(s.x, s.y) then near[#near + 1] = s end
@@ -596,6 +597,9 @@ end
 function SkyFlyers:_spawnPasser()
   local cfg, rng = Config.FLYERS.passer, self.rng
   if not self.cam or self:_count("passer") >= cfg.max then return false end
+  -- none while a pipeline stands actors up as panels (Papermon, the user's call): a bird high
+  -- in the sky reads as one floating over the field there; Pokemon swooping down stay
+  if PanelMarks.on() then return false end
   local entry = pickWeighted(self.pool, rng)
   if not entry then return false end
   local fog = FOG[(EnginePatch.weatherId and EnginePatch.weatherId()) or -1]
@@ -639,6 +643,14 @@ function SkyFlyers:_spawnPasser()
   return bird ~= nil
 end
 
+-- the town's perch spots, or nil: none while a pipeline stands actors up as panels (Papermon),
+-- whose roofs, trees and signs are solid models standing on the ground -- a perched bird's panel
+-- would stand inside them
+function SkyFlyers:_perches()
+  if PanelMarks.on() then return nil end
+  return self.perches
+end
+
 function SkyFlyers:_playerNear(x, y, radius)
   local p = self.playerCell and self.playerCell()
   if not p then return false end
@@ -647,7 +659,7 @@ end
 
 function SkyFlyers:_spawnPercher()
   local cfg, rng = Config.FLYERS.perch, self.rng
-  if not (self.cam and self.perches) or self:_count("perch") >= cfg.max then return false end
+  if not (self.cam and self:_perches()) or self:_count("perch") >= cfg.max then return false end
   local entry = pickWeighted(self.pool, rng)
   if not entry then return false end
   local vw, vh = self.viewSize()
@@ -829,7 +841,9 @@ function SkyFlyers:collectActors(actors, camX, camY)
   end
   if #self.birds == 0 then return end
   local vw, vh = self.viewSize()
+  local panels = PanelMarks.on()
   for _, b in ipairs(self.birds) do
+    if panels and b.kind == "passer" then b.onScreen = false goto nextBird end -- (one already out: not drawn there)
     if b.screenSpace and b.sx and camX ~= nil then
       -- a passer: its screen path, slid by the view's scrolling at its own parallax -- it
       -- moves in perspective with the player (off the top as they walk down, lower down the
@@ -842,11 +856,14 @@ function SkyFlyers:collectActors(actors, camX, camY)
     end
     SkyDraw.push(actors, b, camX or 0, camY or 0, vw, vh)
     if b.rings and b.cellX then
+      local from = #actors + 1
       for k, age in ipairs(b.rings) do
         local a = SpawnFx.ringsActor(age, b.cellX * 16, b.cellY * 16, b.cellY * 16, 3, 95000 + b.id, k)
         if a then actors[#actors + 1] = a end
       end
+      PanelMarks.markAll(actors, from, b.cellX * 16 + 8, b.cellY * 16 + 16, 8, 1, 64, 24)
     end
+    ::nextBird::
   end
 end
 

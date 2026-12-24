@@ -22,6 +22,7 @@ local OwCombat = V.require("ow_combat")
 local WildReactions = V.require("wild_reactions")
 local HealthBar = V.require("health_bar")
 local HitEffect = V.require("hit_effect")
+local PanelMarks = V.require("panel_marks")
 
 local EcoHunt = {}
 
@@ -369,12 +370,16 @@ function EcoHunt.collectActors(state, actors)
     local r = e.renderer
     local lift = r and ((r.headLift and r:headLift()) or 20) or 20
     lift = math.max(10, math.min(96, lift)) + 2
-    actors[#actors + 1] = HealthBar.actor(e.px, e.py, sk.shown[e] or 1, sk.maxHp[e] or 1, lift, e.elevation, e.id)
+    -- (a pipeline standing actors up as panels -- Papermon -- stands it over the fighter's head)
+    actors[#actors + 1] = PanelMarks.mark(HealthBar.actor(e.px, e.py, sk.shown[e] or 1, sk.maxHp[e] or 1, lift,
+      e.elevation, e.id), e.px + 8, e.py + 16, lift, (r and r.panelFactor and r:panelFactor()) or 1, false)
   end
+  local from = #actors + 1
   for i, h in ipairs(sk.hits) do
     local act = HitEffect.actor(h.x, h.y, h.age, h.heavy, sk.prey.elevation, 70000 + i)
     if act then actors[#actors + 1] = act end
   end
+  PanelMarks.markAll(actors, from, sk.prey.px + 8, sk.prey.py + 16, 40, 1, 96)
 end
 
 return EcoHunt

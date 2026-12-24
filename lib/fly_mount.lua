@@ -26,6 +26,7 @@
 local V = ...
 local Config = V.require("config")
 local EnginePatch = V.require("engine_patch")
+local PanelMarks = V.require("panel_marks")
 
 local function soft(name)
   local ok, m = pcall(V.require, name)
@@ -330,6 +331,10 @@ function FlyMount:collectActors(actors)
         a.x, a.y, a.sortY = cx, cy, cy
       end
       actors[#actors + 1] = a
+      -- a pipeline standing actors up as panels (Papermon): its own panel on the tile it is drawn
+      -- on (no-op otherwise)
+      PanelMarks.mark(a, a.tileX + 8, a.tileY + 16, math.min(PanelMarks.MAX - 8, lift * a.scale), 1, true,
+        PanelMarks.MAX, 8)
     end
   end
 end

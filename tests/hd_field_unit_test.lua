@@ -277,5 +277,18 @@ HdField.cards = false
 check(near(HdField.scaleOfPath(mod, lugia), 1.5), "2D: the library's own factor, no card cap")
 TABLE[249], TABLE[25], TABLE[19] = saved[1], saved[2], saved[3]
 
+-- an image of our own at its final size (lib/grass_cover.lua's tuft): tagged at 1, never re-sized
+do
+  local tuft = {}
+  local n0 = #tagged
+  check(HdField.tagFixed(mod, tuft) == true, "tagFixed: tagged with the library there")
+  local spec = tagged[n0 + 1] and tagged[n0 + 1].spec
+  check(spec and spec.scale == 1 and spec.filter == "nearest", "tagFixed: scale 1, nearest")
+  HdField.setSpeciesSizes(false)
+  HdField.setSpeciesSizes(true)
+  check(spec and spec.scale == 1, "tagFixed: an option change leaves it at 1")
+  check(HdField.tagFixed(plainMod, {}) == false, "tagFixed: without the library -> false")
+end
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("hd_field_unit_test: all passed")

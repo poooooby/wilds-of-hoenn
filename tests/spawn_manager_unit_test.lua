@@ -1354,6 +1354,11 @@ do
     check(landed and landed.fx.plan.phases[1].from.x == 100, "...its flight starts at the bird")
     check(not smS:landFromSky({ species = 999, entry = { species = 999 }, x = 1, y = 1, h = 1 }),
       "no table levels: it does not come down")
+    optionStore.enabled = false
+    local n0 = smS:count()
+    check(not smS:landFromSky(bird), "Show Wild Mons off: a bird overhead only flies by")
+    eq(smS:count(), n0, "...nothing placed")
+    optionStore.enabled = true
     sky.cam = nil
     check(not smS:landFromSky(bird), "no view known: it does not come down")
     if landed then smS:despawn(landed.id) end -- (back to the Spawn Amount for what follows)
@@ -1402,6 +1407,9 @@ do
     fakeEngine.leadPartyMon = function() return { level = 5, species = 1 } end
     check(not smS:skyAttack(bird), "...nor any with Pokecology off")
     optionStore.wild_reacts = nil
+    optionStore.enabled = false
+    check(not smS:skyAttack(bird), "...nor any with Show Wild Mons off")
+    optionStore.enabled = true
     -- Safe Towns (on by default): in a town or city nothing comes down at the player
     local realMT = fakeEngine.mapType
     local town = 1
@@ -2062,6 +2070,9 @@ do
   check(not sm:diverSurface({ species = 999, entry = { species = 999 }, cellX = 3, cellY = 5 }), "no table levels: it does not stay")
   check(not sm:diverSurface({ species = 999, entry = bird.entry }), "no cell known: it does not stay")
   check(not sm:diverSurface(nil), "no bird: nothing")
+  optionStore.enabled = false
+  check(not sm:diverSurface({ species = 999, entry = bird.entry, cellX = 3, cellY = 5 }), "Show Wild Mons off: it does not stay")
+  optionStore.enabled = true
   fakeEngine.repelAllows = function() return false end
   check(not sm:diverSurface({ species = 999, entry = bird.entry, cellX = 3, cellY = 5 }), "Repel keeps it away")
   fakeEngine.repelAllows = saved.repelAllows

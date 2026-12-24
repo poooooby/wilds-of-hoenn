@@ -230,10 +230,26 @@ function HdField.untagged(mod, image, fn, ...)
   if not ok then error(err, 0) end
 end
 
+--- Tag an image of our own that is already drawn at its final size (scale 1, never
+--- re-sized by an option): it is then drawn with the tagged sprites around it instead of
+--- between them. gen3-hd-sprites starts a new full-window layer after every tagged draw
+--- that something untagged follows, so a grass tuft drawn plainly over each wild
+--- Pokemon's feet cost one layer per Pokemon (lib/grass_cover.lua). false without the library.
+function HdField.tagFixed(mod, image)
+  local ex = image and library(mod)
+  if not ex then return false end
+  local spec = { filter = "nearest", scale = 1, factor = 1, fixed = true, anchor = "feet" }
+  specs[image] = spec
+  local ok = pcall(ex.tag, image, spec)
+  return ok
+end
+
 local function rescale()
   for _, spec in pairs(specs) do
-    spec.factor = HdField.speciesFactor(spec.path)
-    spec.scale = scaleOf(spec)
+    if not spec.fixed then
+      spec.factor = HdField.speciesFactor(spec.path)
+      spec.scale = scaleOf(spec)
+    end
   end
 end
 

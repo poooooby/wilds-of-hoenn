@@ -102,6 +102,55 @@ do
   eq(asks, 2, "a new map asks again")
 end
 
+-- ------- gen3-hd-sprites drawing the field: the tuft comes from a tagged copy of its own,
+-- so it shares the sprites' layer instead of opening a new one after each Pokemon
+do
+  local drawn, canvases, tagged = {}, 0, {}
+  local hdActive = true
+  local V2 = { path = ".", mod = { id = "wilds_of_hoenn" } }
+  local mods2 = {
+    engine_patch = fakeEngine,
+    hd_field = {
+      active = function() return hdActive end,
+      tagFixed = function(_, img) tagged[#tagged + 1] = img return true end,
+    },
+  }
+  function V2.require(name)
+    if mods2[name] ~= nil then return mods2[name] end
+    mods2[name] = assert(loadfile("lib/" .. name .. ".lua"))(V2)
+    return mods2[name]
+  end
+  local quad = { getViewport = function() return 0, 72, 16, 8 end }
+  local savedLove = love
+  love = { graphics = {
+    getColor = function() return 1, 1, 1, 1 end, setColor = function() end,
+    draw = function(img, q) drawn[#drawn + 1] = { img = img, quad = q } end,
+    newCanvas = function() canvases = canvases + 1 return { newImageData = function() return "data" end } end,
+    push = function() end, pop = function() end, setCanvas = function() end, origin = function() end,
+    setShader = function() end, clear = function() end, setBlendMode = function() end,
+    newImage = function(data) return { copyOf = data } end,
+  } }
+  fakeEngine.isGrass = function() return true end
+  fakeEngine.grassSheet = function() return { image = "engine_image", quadsFront = { [4] = quad } } end
+  local GC = V2.require("grass_cover")
+  local list = {}
+  GC.append(list, 2, 3, 3 * 16, 3, 1)
+  list[1]:draw(0, 0)
+  eq(drawn[1].img, "engine_image", "hd: before its copy exists the engine's tuft is drawn")
+  GC.prepare()
+  eq(canvases, 1, "hd: the next tick makes the copy (one canvas)")
+  eq(#tagged, 1, "hd: ...and tags it")
+  list[1]:draw(0, 0)
+  eq(drawn[#drawn].img and drawn[#drawn].img.copyOf, "data", "hd: then the tagged copy is drawn")
+  check(type(drawn[#drawn].quad) == "number", "hd: ...whole, no quad (x straight after the image)")
+  GC.prepare()
+  eq(canvases, 1, "hd: made once")
+  hdActive = false
+  list[1]:draw(0, 0)
+  eq(drawn[#drawn].img, "engine_image", "hd off: the engine's tuft again")
+  love = savedLove
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

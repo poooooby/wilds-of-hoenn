@@ -35,6 +35,7 @@ local tr = T.t
 local Config = V.require("config")
 local CellPath = V.require("cell_path")
 local ForageSparkle = V.require("forage_sparkle")
+local PanelMarks = V.require("panel_marks")
 
 local Forager = {}
 Forager.__index = Forager
@@ -369,7 +370,8 @@ end
 function Forager:collectActors(actors)
   if not self.spot then return end
   local elevation = self.deps.elevation and self.deps.elevation() or 3
-  actors[#actors + 1] = ForageSparkle.actor(self.spot.x * CELL, self.spot.y * CELL, self.sparkleAge, elevation, 1)
+  actors[#actors + 1] = PanelMarks.mark(ForageSparkle.actor(self.spot.x * CELL, self.spot.y * CELL, self.sparkleAge,
+    elevation, 1), self.spot.x * CELL + 8, self.spot.y * CELL + 16, 16, 1, true)
 end
 
 return Forager

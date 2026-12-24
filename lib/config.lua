@@ -855,6 +855,10 @@ Config.HGSS_FOLLOWER = { down = 0, upOverlap = 10, side = 0 }
 -- back along its trail by `depth` x (its height as drawn - one tile), at most `max` px;
 -- sideways the flat rule above.
 Config.PANEL_FOLLOWER = { depth = 1.5, max = 32 }
+-- Pokemon in the air where a pipeline stands each actor up as a panel (Papermon; lib/sky_draw.lua):
+-- drawn sharp on the ground point under them, raised `height` px at the top of the sky (h 1),
+-- a perch's own lift kept; `room` = px of the box over the raised art
+Config.PANEL_SKY = { height = 64, room = 8 }
 -- A tall follower in front of a house ducks under its eave (lib/eave_duck.lua): down by up
 -- to `nudge` px first, then squashed toward its feet for the rest, never below `minScale`
 -- of its height (anything still over is cut by the eave as before); a little wider while

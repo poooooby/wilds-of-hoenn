@@ -54,6 +54,7 @@ return function(mod)
 
   local Config = V.require("config")
   local HdField = V.require("hd_field")
+  local GrassCover = V.require("grass_cover")
   local PanelMarks = V.require("panel_marks")
   local SignatureFx = V.require("signature_fx")
   local FlyMount = V.require("fly_mount")
@@ -537,6 +538,7 @@ return function(mod)
     followerTick = function(game)
       EnginePatch.retryUnlocks() -- (a lock of ours the engine would not let go of yet)
       HdField.beginFrame()
+      GrassCover.prepare() -- (gen3-hd-sprites: the tagged tuft copies asked for by the last draw)
       -- SuperVoxel69's 3D cards (lib/voxel_cards.lua): its capture draws our sheets at their own
       -- size (gen3-hd-sprites does not grow them there), and turns any pixel half see-through or
       -- more solid -- a soft glow came out as a dark shape around the Pokemon

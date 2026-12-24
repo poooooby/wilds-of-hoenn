@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- With Show Wild Mons off, a flying Pokémon could still land, surface from a dive with its catch
+  or swoop down at you, and at night it could fall asleep there and stay. They only fly by now.
+- Smoother on phones with WoobleView on grassy routes: each wild Pokémon standing in tall grass
+  cost WoobleView an extra full-screen drawing pass. The grass over their feet is now drawn
+  together with them, so a whole patch of them costs one.
+- Papermon: wild flying Pokémon swoop in to land and take off again in its 3D world instead of
+  appearing out of nowhere. Birds passing high overhead and birds perching on roofs and trees
+  are left out there: they would float over the field or sit inside its solid 3D buildings.
+- Papermon: Water Life (leaping fish, Finizen), Lavender Town's ghosts and Gengar, overworld
+  fights (health bars, hits) and the Forager's glint show whole instead of as a thin strip at
+  ground level.
+
 ## 2.4.2 (2026-12-23)
 
 ### Fixed

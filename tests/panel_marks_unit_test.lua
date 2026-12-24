@@ -76,8 +76,28 @@ do
   PanelMarks.convert(again)
   check(again[1] == w, "...noted again: the same stand-in, reused")
 end
+-- markAll: every drawn-in-code actor from an index on, over its owner's body; a noted one or a
+-- renderer actor (the pipeline stands it up itself) left alone; `room` sizes the box
+do
+  HdField.frame = HdField.frame + 1
+  HdField.notePanelAsk()
+  check(PanelMarks.on(), "on() while panels are")
+  local before, noted, sprite, splash = mark("x"), mark("ow_wild_emote"), mark("ow_water_life"), mark("ow_water_droplets")
+  local wild = { kind = "wild_mon", renderer = {} }
+  PanelMarks.mark(noted, 1, 2, 10, 1)
+  local list = { before, noted, sprite, wild, splash }
+  PanelMarks.markAll(list, 2, 40, 64, 50, 1.5, 80, 8)
+  check(before._pm == nil, "markAll: before the index, untouched")
+  check(noted._pmX == 1 and not noted._pmBody, "...a mark already noted keeps its owner")
+  check(sprite._pm == HdField.frame and sprite._pmBody and sprite._pmX == 40 and sprite._pmY == 64, "...a sprite drawn in code: a body mark on the feet")
+  check(wild._pm == nil, "...a renderer actor: left to the pipeline")
+  check(splash._pmW == 80 and splash._pmRoom == 8, "...width and room passed on")
+  local _, h = PanelMarks.box(50, 1.5, true, 80, 8)
+  eq(h, 58, "box: the room asked for")
+end
 HdField.cards = false
 HdField.resetPanels()
+check(not PanelMarks.on(), "on() false without panels")
 
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

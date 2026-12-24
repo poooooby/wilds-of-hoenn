@@ -1073,6 +1073,7 @@ end
 function SpawnManager:landFromSky(b)
   local sky = self.sky
   if not (sky and b and b.species and b.x and self.mapId) then return false end
+  if not Config.enabled(self.mod) then return false end -- (Show Wild Mons off: it only flies by)
   local entry = b.entry or {}
   local order = entry.sea and { "water", "land" } or { "land" }
   local terrain, cell
@@ -1104,6 +1105,7 @@ end
 function SpawnManager:skyAttack(b)
   local sky = self.sky
   if not (sky and b and b.species and b.perch and self.mapId) then return false end
+  if not Config.enabled(self.mod) then return false end -- (Show Wild Mons off: it flies off)
   if self:_safeTown() then return false end -- Safe Towns: it flies off, as a calm one does
   local prof = EcoProfile.of(b.species)
   if not (prof and prof.temper == "aggressive") then return false end
@@ -1192,6 +1194,7 @@ end
 --- After its stay it flies off. True when it stays.
 function SpawnManager:diverSurface(b)
   if not (b and b.species and b.cellX and self.mapId) then return false end
+  if not Config.enabled(self.mod) then return false end -- (Show Wild Mons off: it takes off again)
   if not self:_cellFree(b.cellX, b.cellY) then return false end
   local level = SkyFlyers.levelFor(b.entry, math.random)
   if not level or not EnginePatch.repelAllows(level) then return false end
@@ -1803,6 +1806,7 @@ function SpawnManager:collectActors(actors, camX, camY)
       -- in the air / under the water: drawn by lib/sky_draw.lua (sized and blurred by depth)
       local h = self:_traveller(e.fx)
       if h then h:pushFlight(e.fx, actors, camX, camY) end
+      local fxStart = #actors + 1
       if e.ecoFx then EcoWater.collectFx(e, actors) end -- a fishing bird's splash
       if e.rings then
         local a = SpawnFx.ringsActor(e.rings.age, e.cellX * 16, e.cellY * 16, e.py, e.elevation, id)
@@ -1813,6 +1817,8 @@ function SpawnManager:collectActors(actors, camX, camY)
           e.cellX * 16, e.cellY * 16, e.py, e.elevation, id)
         if a then actors[#actors + 1] = a end
       end
+      -- (a pipeline standing actors up as panels -- Papermon -- stands them on its cell)
+      PanelMarks.markAll(actors, fxStart, e.cellX * 16 + 8, e.cellY * 16 + 16, 24, 1, 64)
     elseif e and e.state ~= Config.STATE.DESPAWNED and not e.phenomenon and inView(e, camX, camY, vw, vh) then
       if e.wakes then -- no `or {}`: that built an empty table per visible entity per frame
         for k, w in ipairs(e.wakes) do
@@ -1834,6 +1840,7 @@ function SpawnManager:collectActors(actors, camX, camY)
       -- spawn's cell is never grass, so this is a no-op for those without
       -- needing its own terrain check here.
       GrassCover.append(actors, e.cellX, e.cellY, e.py, e.elevation, id)
+      local fxStart = #actors + 1 -- (its effects drawn in code: panels below)
       if e.ecoFx then EcoWater.collectFx(e, actors) end
       if e.eco and e.eco.shadow then EcoWater.collectSchool(e, actors) end -- a school's big shape
       if e.eco and e.eco.fish then EcoAir.collectCatch(e, actors) end      -- a catch in a bird's beak
@@ -1917,10 +1924,14 @@ function SpawnManager:collectActors(actors, camX, camY)
           e.lured.age, e.lured.ticks, e.elevation, id)
       end
       -- a pipeline standing actors up as panels (Papermon): each mark over it stands on its feet
-      if #actors >= markStart and HdField.panels() and e.renderer then
+      if #actors >= fxStart and HdField.panels() and e.renderer then
         local r = e.renderer
         local lift = (r.headLift and r:headLift()) or 20
         local k = r.panelFactor and r:panelFactor() or 1
+        -- its splashes, glow, a catch in its beak, a school's shape: over its body
+        for i = fxStart, markStart - 1 do
+          PanelMarks.mark(actors[i], e.px + 8, e.py + 16, lift + 16, k, true, 96)
+        end
         for i = markStart, #actors do
           local a = actors[i]
           PanelMarks.mark(a, e.px + 8, e.py + 16, lift, k, a.kind == "ow_shiny_sparkle")

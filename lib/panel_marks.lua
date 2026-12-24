@@ -20,21 +20,41 @@ PanelMarks.MAX = 128  -- Papermon's largest box
 --- Notes mark actor `a` as standing over an owner whose feet are at world (`footX`, `footY`),
 --- art `lift` px tall at panel scale 1, drawn there at scale `k`; `width` = the box width (nil =
 --- WIDTH). A no-op unless panels are on. Returns `a`.
-function PanelMarks.mark(a, footX, footY, lift, k, body, width)
+--- Are panels on (a pipeline asking our actors for their boxes this frame)?
+function PanelMarks.on() return HdField.panels() end
+
+--- `room` = px the box reaches over `lift` (nil = ROOM).
+function PanelMarks.mark(a, footX, footY, lift, k, body, width, room)
   if type(a) ~= "table" or not HdField.panels() then return a end
   a._pm = HdField.frame
   a._pmX, a._pmY, a._pmLift, a._pmK = footX, footY, tonumber(lift) or 16, tonumber(k) or 1
-  a._pmBody, a._pmW = body == true, width
+  a._pmBody, a._pmW, a._pmRoom = body == true, width, room
   return a
 end
 
---- The box (w, h, scale) and the draw lift (px) for a noted mark. Pure (tested).
-function PanelMarks.box(lift, k, body, width)
-  local w = math.min(PanelMarks.MAX, width or PanelMarks.WIDTH)
-  if body then
-    return w, math.min(PanelMarks.MAX, math.ceil(lift + PanelMarks.ROOM)), k, 0
+--- Notes every actor from index `from` on that has its own `draw` (and is not noted yet this
+--- frame) as drawn over the body of an owner at (`footX`, `footY`): sprites drawn in code (a
+--- bird in the air, a leaping fish, a Lavender ghost), their splashes and sparkles. No-op
+--- unless panels are on.
+function PanelMarks.markAll(actors, from, footX, footY, lift, k, width, room)
+  if not HdField.panels() then return end
+  local frame = HdField.frame
+  for i = from or 1, #actors do
+    local a = actors[i]
+    if type(a) == "table" and a.draw and a._pm ~= frame then
+      PanelMarks.mark(a, footX, footY, lift, k, true, width, room)
+    end
   end
-  return w, math.min(PanelMarks.MAX, math.ceil(lift * k + PanelMarks.ROOM)), 1, (k - 1) * lift
+end
+
+--- The box (w, h, scale) and the draw lift (px) for a noted mark. Pure (tested).
+function PanelMarks.box(lift, k, body, width, room)
+  local w = math.min(PanelMarks.MAX, width or PanelMarks.WIDTH)
+  room = room or PanelMarks.ROOM
+  if body then
+    return w, math.min(PanelMarks.MAX, math.ceil(lift + room)), k, 0
+  end
+  return w, math.min(PanelMarks.MAX, math.ceil(lift * k + room)), 1, (k - 1) * lift
 end
 
 local function wrapOf(a)
@@ -62,7 +82,7 @@ function PanelMarks.convert(actors)
     if type(a) == "table" and a._pm == frame and a.draw then
       local w = wrapOf(a)
       w.mark = a
-      w.bw, w.bh, w.bk, w.raise = PanelMarks.box(a._pmLift, a._pmK, a._pmBody, a._pmW)
+      w.bw, w.bh, w.bk, w.raise = PanelMarks.box(a._pmLift, a._pmK, a._pmBody, a._pmW, a._pmRoom)
       w.kind, w.i, w.elevation, w.oamPriority = a.kind, a.i, a.elevation, a.oamPriority
       w.x, w.y, w.sortY, w.facing = a._pmX - 8, a._pmY - 16, a.sortY, "down"
       actors[i] = w
