@@ -44,7 +44,12 @@ end
 function EcoWater.splashAt(e, x, y)
   addFx(e, { kind = "splash", x = x + 8, y = y + 13, sortY = y + 1, age = 0,
              seed = (e.id or 1) * 7 + math.floor(x / 16) })
-  if EnginePatch.startRipple then EnginePatch.startRipple(math.floor((x + 8) / 16), math.floor((y + 8) / 16)) end
+  -- the game's ripple on the tile under it -- water only (a pod member near the bank stands
+  -- over the shore's edge; a 3D pipeline lays the ripple flat wherever it is started)
+  local cx, cy = math.floor((x + 8) / 16), math.floor((y + 8) / 16)
+  if EnginePatch.startRipple and (not EnginePatch.isWater or EnginePatch.isWater(cx, cy)) then
+    EnginePatch.startRipple(cx, cy)
+  end
 end
 
 --- Ages `e`'s droplets one tick (drops the finished ones). Called for every Pokemon each tick.

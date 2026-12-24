@@ -106,6 +106,21 @@ do
   check(SpawnFx.wakeActor(5, cfg, 0, 0, 3, 1).sortY < 0, "drawn on the water, under the Pokemon")
 end
 print("")
+-- a pipeline standing actors up as panels (Papermon): flat rings / wakes are left out
+do
+  local HdField = V.require("hd_field")
+  local cfg = { r0 = 3, r1 = 10, life = 28 }
+  check(SpawnFx.ringsActor(5, 0, 0, 0) ~= nil and SpawnFx.wakeActor(5, cfg, 0, 0, 3, 1) ~= nil, "flat: rings and wakes drawn")
+  HdField.cards = true
+  HdField.notePanelAsk()
+  check(SpawnFx.flatHidden(), "panels: flatHidden")
+  check(SpawnFx.ringsActor(5, 0, 0, 0) == nil and SpawnFx.wakeActor(5, cfg, 0, 0, 3, 1) == nil,
+    "panels: no ring / wake actor (they would stand up over the bank)")
+  HdField.cards = nil
+  HdField.resetPanels()
+  check(not SpawnFx.flatHidden() and SpawnFx.ringsActor(5, 0, 0, 0) ~= nil, "back to flat: drawn again")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

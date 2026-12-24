@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.4 (2026-12-23)
+
+### Fixed
+
+- Papermon: the rings round a Pokémon splashing, diving or swimming in the water no longer
+  stand up over the nearby bank. Papermon's own ripples lie flat on the water instead.
+
 ## 2.4.3 (2026-12-23)
 
 ### Changed

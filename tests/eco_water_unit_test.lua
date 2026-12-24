@@ -194,6 +194,17 @@ do
   eq(kind, "school", "a Wishiwashi gathers now and then")
 end
 
+-- a splash's ripple only on water: a pod member at the bank stands over the shore's edge
+do
+  local n = #ripples
+  local e = { id = 3 }
+  EcoWater.splashAt(e, 4 * 16, 4 * 16)
+  check(#ripples == n + 1 and ripples[#ripples][1] == 4 and ripples[#ripples][2] == 4, "splashAt: the ripple on its water tile")
+  EcoWater.splashAt(e, 4 * 16, 10 * 16)
+  check(#ripples == n + 1, "splashAt over land: droplets, no ripple on the shore")
+  check(e.ecoFx and #e.ecoFx == 2, "...its droplets still splash")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

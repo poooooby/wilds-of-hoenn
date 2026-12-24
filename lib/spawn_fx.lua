@@ -11,8 +11,19 @@
 -- Leaving plays the same in reverse. Everything here but the actor's draw is pure.
 local V = ...
 local RecallMath = V.require("recall_math")
+local HdField do
+  local ok, m = pcall(V.require, "hd_field")
+  HdField = ok and type(m) == "table" and m or nil
+end
 
 local SpawnFx = {}
+
+--- Rings and wakes lie flat on the water. A pipeline standing every actor up as a panel of its
+--- own (Papermon) would stand them up too, reaching over the bank; it lays the game's own
+--- ripple flat on the water instead (EnginePatch.startRipple), so ours are left out there.
+function SpawnFx.flatHidden()
+  return HdField ~= nil and HdField.panels() == true
+end
 
 --- A new effect: `kind` "appear" | "leave", `mode` "grass" | "water" | "fade", `n` ticks.
 function SpawnFx.new(kind, mode, n)
@@ -208,7 +219,7 @@ end
 --- actor drawn on the water (under a Pokemon standing in it), or nil once they are done.
 --- `slot` (optional, 1-8): which of the owner's ring sets it is, so each keeps its own actor.
 function SpawnFx.ringsActor(age, gx, gy, py, elevation, id, slot)
-  if age >= SpawnFx.ringsTicks() then return nil end
+  if age >= SpawnFx.ringsTicks() or SpawnFx.flatHidden() then return nil end
   local n = tonumber(id) or 0
   local a = pooledActor(n * 16 + ((tonumber(slot) or 1) - 1) % 8, "ow_spawn_rings", drawRings)
   a.elevation = elevation or 3
@@ -240,6 +251,7 @@ end
 --- A wake ring on the tile whose top-left is (gx, gy), as a field actor on the water, or nil.
 --- `slot` (optional, 1-8): which of the owner's wakes it is, so each keeps its own actor.
 function SpawnFx.wakeActor(age, cfg, gx, gy, elevation, id, slot)
+  if SpawnFx.flatHidden() then return nil end
   local rx, ry, alpha = wakeAt(age, cfg)
   if not rx then return nil end
   local n = tonumber(id) or 0

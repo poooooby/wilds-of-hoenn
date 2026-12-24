@@ -2241,6 +2241,10 @@ end
 --- A step just began on the water: a small ring where it set off.
 function SpawnManager:_wakeOnStep(e)
   if not (e.moving and e.progress == 0 and self:_atSurface(e)) then return end
+  if SpawnFx.flatHidden() then -- (panels: the game's ripple, laid flat on the water by the pipeline)
+    if EnginePatch.startRipple then EnginePatch.startRipple(e.fromX, e.fromY) end
+    return
+  end
   e.wakes = e.wakes or {}
   if #e.wakes >= 4 then table.remove(e.wakes, 1) end
   e.wakes[#e.wakes + 1] = { x = e.fromX * 16, y = e.fromY * 16, age = 0 }
