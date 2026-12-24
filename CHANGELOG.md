@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.3 (2026-12-23)
 
 ### Changed
 
@@ -11,7 +11,6 @@
 ### Fixed
 
 - Turning Show Wild Mons OFF in the middle of a map: the wild Pokémon came straight back.
-
 - With Show Wild Mons off, a flying Pokémon could still land, surface from a dive with its catch
   or swoop down at you, and at night it could fall asleep there and stay. They only fly by now.
 - Smoother on phones with WoobleView on grassy routes: each wild Pokémon standing in tall grass
