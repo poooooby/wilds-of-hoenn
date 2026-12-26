@@ -132,6 +132,36 @@ return function(mod)
   mod.exports.engineReady = false
   -- Public extension points for consumers; defaults stay unchanged.
   mod.exports.spriteAtlas = SpriteAtlas
+  -- Event renderers need frame layout and pixels, without owning a cached ImageData.
+  -- Return RGBA bytes, cell width/height, columns, family ("pmd" has four
+  -- direction rows, "hgss" has eighteen frames). Missing art returns nil.
+  mod.exports.eventSheet = function(dex, role)
+    if type(dex) ~= "number" or dex < 1 or dex > 386 or dex % 1 ~= 0 then return nil end
+    local source = V.require("sprite_source")
+    if role == "flight" or Config.spriteStyle(mod) == "pmd" then
+      local anim = role == "flight" and "fly" or "idle"
+      local info = source.pmdInfo(mod, dex)
+      local cell = info and info[anim]
+      local path = cell and source.pmdPath(info, anim, dex, false)
+      if path then
+        local data
+        if PmdRip.serves(path) then
+          data = PmdRip.imageData(mod, path)
+        else
+          data = SpriteAtlas.sheetData(mod, path)
+        end
+        if data and data:getWidth() == cell.cw * cell.cols and data:getHeight() == cell.ch * 4 then
+          return data:getString(), cell.cw, cell.ch, cell.cols, "pmd"
+        end
+      end
+    end
+    local path = source.normalPath(mod, dex)
+    local data = path and SpriteAtlas.sheetData(mod, path)
+    if data and data:getHeight() == data:getWidth() * 18 then
+      return data:getString(), data:getWidth(), data:getWidth(), 1, "hgss"
+    end
+    return nil
+  end
   mod.exports.enginePatch = EnginePatch
   mod.exports.hdField = HdField
   -- species swaps from other mods (version exclusives in both games ...), applied when a
