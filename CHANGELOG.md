@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- New PMDCollab art: Lopunny, Druddigon, Incineroar and Meowscarada graze, nap, sit, look up,
+  keel over and leap like the rest of the wild (Meowscarada's nap is redrawn too), and Gengar,
+  Sewaddle and Armarouge now have every portrait mood, with a new Surprised face for Hydreigon.
+
+### Changed
+
+- The options are grouped: language first, then the wild Pokémon, the world around you, your
+  partner, and last the sprites. Your settings are kept.
+
 ## 2.4.4 (2026-12-23)
 
 ### Fixed

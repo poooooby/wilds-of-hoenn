@@ -3,7 +3,7 @@
 -- reference (USA) ROM; an imported ROM of any region is checked piece by piece against them.
 return {
   ripVersion = "8c9f02f6e67c913c",
-  portraitsVersion = "5856e29d57a963b7",
+  portraitsVersion = "885673aa871a76f7",
   rows = {
     ["k:1:0"] = "f6aca7ab:759",
     ["k:1:1"] = "94a44b5e:724",

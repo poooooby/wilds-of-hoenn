@@ -127,30 +127,30 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Language** | EN / JA / PT / ES / DE | ENGLISH | Language of the mod's own text. |
 | **Show Wild Mons** | ON / OFF | ON | Visible wild Pokémon. OFF also turns off Flying Mons, Water Life and Local Scenes. |
 | **Spawn Amount** | LOW / NORMAL / HIGH | NORMAL | How many are out at once. |
-| **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
-| **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |
-| **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). |
-| **Local Scenes** | ON / OFF | ON | Scenes in a few special places. |
 | **Pokecology** | ON / OFF | ON | Species behaviour and reactions to you. Off: they just wander. |
 | **Safe Towns** | ON / OFF | ON | Nothing comes at you in towns and cities: no bird swoops down, no wild Pokémon charges. |
-| **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
-| **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
+| **Silhouette** | OFF / UNDISCOVERED / ALL | OFF | Draws uncaught (or all) wild Pokémon as silhouettes. |
+| **Classic Enc** | ON / OFF | ON | Random step encounters in grass and while surfing. |
+| **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
+| **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |
+| **Local Scenes** | ON / OFF | ON | Scenes in a few special places. |
+| **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). |
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
 | **Lead Follows** | ON / OFF | ON | Moving a Pokémon to the front of your party makes it your partner. Off: your partner stays until you pick another in the party menu. |
+| **Smooth Follow** | ON / OFF | ON | Your partner glides round turns instead of snapping. |
 | **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
-| **Smooth Follow** | ON / OFF | ON | Your partner glides round turns instead of snapping. |
 | **Type Aura** | ON / OFF | OFF | Your partner gives off puffs of its type now and then (a Pokémon with a signature effect shows that instead). |
 | **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. |
-| **Classic Enc** | ON / OFF | ON | Random step encounters in grass and while surfing. |
-| **Silhouette** | OFF / UNDISCOVERED / ALL | OFF | Draws uncaught (or all) wild Pokémon as silhouettes. |
-| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView. |
 | **Portraits** | ON / OFF | ON | Your partner's portrait in its messages. |
+| **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
+| **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
+| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView. |
 
 ## 💾 Installation
 
 1. Download the latest ZIP from [Releases](https://github.com/poooooby/wilds-of-hoenn/releases)
-   (about 27 MB, both sprite styles).
+   (about 29 MB, both sprite styles).
 2. Import it with the Gen1Recomp Mod Manager, or drop it in your mods folder.
 3. Enable **Vivid Worlds**.
 4. *Optional, for the PMDCollab style:* in the launcher's mod list, select Vivid Worlds, open
