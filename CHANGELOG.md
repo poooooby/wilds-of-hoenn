@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.5 (2026-12-28)
 
 ### Added
 
