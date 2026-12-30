@@ -1756,6 +1756,23 @@ function EnginePatch.speciesForNational(nat)
   return nil
 end
 
+--- The engine's species number for an id as mod API 3 hands it over in hooks and events:
+--- a name ("PIDGEY", a registered "AUDINO" or form id), or a number already. Registered
+--- records first: a form shares its display name with its base species. nil = unknown.
+function EnginePatch.speciesNumber(id)
+  if tonumber(id) then return tonumber(id) end
+  local Pokemon = type(id) == "string" and EnginePatch.pokemon() or nil
+  if not Pokemon then return nil end
+  local game = EnginePatch.currentGame()
+  local data = game and type(game.data) == "table" and game.data.gen3Pokemon or nil
+  local records = type(data) == "table" and data.modRecords or Pokemon.modRecords
+  local row = type(records) == "table" and records[id] or nil
+  if type(row) == "table" and tonumber(row.index) then return tonumber(row.index) end
+  if type(Pokemon.speciesFromName) ~= "function" then return nil end
+  local ok, n = pcall(Pokemon.speciesFromName, id)
+  return ok and tonumber(n) or nil
+end
+
 --- The live save's { trainerId = publicId, secretId = secretId }, or nil
 --- with no session (no save loaded, or between field sessions).
 function EnginePatch.trainerIds()
@@ -2901,9 +2918,11 @@ function EnginePatch.itemCatalog(mod)
         local index = type(value) == "table" and tonumber(value.index) or nil
         if index and index >= 900 and not seen[id] then
           seen[id] = true
+          -- mod API 3 hands out portable records: what only Gen 3 has sits under `native`
+          local own = type(value.native) == "table" and value.native or value
           local pocket = type(value.pocket) == "string" and value.pocket or "ITEMS"
-          if (tonumber(value.importance) or 0) > 0 then pocket = "KEY_ITEMS" end
-          local evo = value.fieldUse == "evo"
+          if (tonumber(own.importance or value.importance) or 0) > 0 then pocket = "KEY_ITEMS" end
+          local evo = (own.fieldUse or value.fieldUse) == "evo"
           out[#out + 1] = {
             id = value.id or id, name = value.name or tostring(id), pocket = pocket,
             price = tonumber(value.price) or 0,

@@ -15,7 +15,7 @@ LeafGreen, HeartGold and SoulSilver. Walk up to one to battle it, and bring a pa
 </div>
 
 A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3 games, and for
-HeartGold and SoulSilver (beta, like the games themselves in Gen1Recomp).
+HeartGold and SoulSilver as a **preview**.
 
 <div align="center">
 
@@ -194,10 +194,12 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   change your lead (or for good, with **Lead Follows** off).
 - **Battler button:** set one in the options to send your partner in or call it back without a
   menu. In FireRed / LeafGreen, that button no longer opens Help in the overworld.
-- **HeartGold and SoulSilver:** wild Pokémon, their behaviour, your partner's FOLLOW, FORAGE and
-  FIGHT roles, talking to it, sky birds, sea life and Phenomena all work in the DS world. Birds
-  don't perch or pass high overhead there, a group's leader battles alone, and Sweet Scent, Fly
-  and reflections are the game's own. Change the options in Gen1Recomp's launcher.
+- **HeartGold and SoulSilver are a preview:** Gen1Recomp is still building these games, so expect
+  something to break after an update until the mod catches up. Wild Pokémon, their behaviour, your partner's FOLLOW, FORAGE and
+  FIGHT roles, talking to it, sky birds, sea life and Phenomena all work in the DS world, and
+  birds perch on roofs and treetops. Birds don't pass high overhead there, a group's leader battles alone, and Sweet Scent, Fly
+  and reflections are the game's own. The options are in the game's OPTIONS screen, under
+  VIVID WORLDS.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they

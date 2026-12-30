@@ -496,6 +496,9 @@ eq(#bagLog, 1, "...and asking adds nothing")
 local catalog = EnginePatch.itemCatalog({ content = { items = { each = function()
   local list = { { "DAWN_STONE", { id = "DAWN_STONE", name = "Dawn Stone", index = 900, price = 0, fieldUse = "evo" } },
                  { "POTION", { id = "POTION", name = "Potion", index = 13 } },
+                 -- (mod API 3: the engine's own fields sit under `native`)
+                 { "DUSK_STONE", { id = "DUSK_STONE", name = "Dusk Stone", index = 901, native = { fieldUse = "evo" } } },
+                 { "OLD_KEY", { id = "OLD_KEY", name = "OLD KEY", index = 1701, pocket = "ITEMS", native = { importance = 1 } } },
                  { "HONEY", { id = "HONEY", name = "HONEY", index = 1505, price = 300, pocket = "ITEMS" } },
                  { "ADAMANT_MINT", { id = "ADAMANT_MINT", name = "ADAMANT MINT", index = 1610, price = 1000,
                                      pocket = "ITEMS", effect = "ADAMANT_MINT" } },
@@ -512,6 +515,8 @@ check(byName["POKé BALL"] ~= nil and byName["POTION"] ~= nil, "the catalog list
 check(byName["????????"] == nil, "...skipping placeholder names")
 eq(byName["POTION"].use, "heal", "...with their use kind")
 check(byName["HM08"] and byName["HM08"].isHm, "...flagging HMs")
+check(byName["Dusk Stone"] and byName["Dusk Stone"].isEvo, "a portable row's native use is read (API 3)")
+eq(byName["OLD KEY"] and byName["OLD KEY"].pocket, "KEY_ITEMS", "...and its native importance")
 check(byName["Dawn Stone"] and byName["Dawn Stone"].extra, "an item another mod registered (index 900+) is added as extra")
 check(byName["Dawn Stone"].use == "evo", "...as an evolution item")
 check(byName["HONEY"] and not byName["HONEY"].extra and byName["HONEY"].pocket == "ITEMS" and byName["HONEY"].use == "none",
@@ -1213,6 +1218,8 @@ do
   B._st = nil
   _G.require = realRequire
 end
+
+eq(EnginePatch.speciesNumber(25), 25, "speciesNumber: a number stays")
 
 print("")
 if failures > 0 then

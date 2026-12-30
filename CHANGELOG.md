@@ -4,10 +4,13 @@
 
 ### Added
 
-- HeartGold and SoulSilver support (beta). Wild Pokémon roam Johto and Kanto and battle you as
+- HeartGold and SoulSilver support, as a **preview**: these games are still taking shape in
+  Gen1Recomp, so expect things to break now and then until the mod catches up. Wild Pokémon roam Johto and Kanto and battle you as
   the exact Pokémon you see; they flee, chase, hunt, sleep and live in groups; your partner
   follows in the mod's art, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
-  party menu. Sky birds, sea life and Phenomena are there too.
+  party menu. Sky birds, sea life and Phenomena are there too, and birds land
+  on the roofs and treetops of towns. The options are in the game's own OPTIONS screen, under
+  VIVID WORLDS.
 
 ### Fixed
 

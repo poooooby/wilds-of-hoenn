@@ -674,10 +674,19 @@ function SkyFlyers:_spawnPercher()
   if not entry then return false end
   local vw, vh = self.viewSize()
   local cam = self.cam
+  -- (HeartGold: a roof stands well above its tile on the screen, so its top is what must be
+  -- in view; and a town's spots are a whole piece of the region, so more of them are tried)
+  local lifted = EnginePatch.liftsActors
+  local function seen(s)
+    if not lifted then return inView(cam, vw, vh, s.x * 16, s.y * 16, 16) end
+    if not inView(cam, vw, vh + PerchHeight.MAX_UP, s.x * 16, s.y * 16, 16) then return false end
+    local top = self.heights:at(s)
+    return top ~= nil and inView(cam, vw, vh, s.x * 16, s.y * 16 - top.up, 24)
+  end
   local spot = self.perches:pick(function(s)
-    return inView(cam, vw, vh, s.x * 16, s.y * 16, 16) and not self:_playerNear(s.x, s.y, cfg.scatterRunning + 1)
+    return seen(s) and not self:_playerNear(s.x, s.y, cfg.scatterRunning + 1)
       and self:clearOfPlayer(s.x, s.y) and self:_standable(s)
-  end, self.taken, 24, rng)
+  end, self.taken, lifted and 600 or 24, rng)
   if not spot then return false end
   local px, py = spot.x * 16, spot.y * 16
   local bird = self:_newBird("perch", entry, {
@@ -759,6 +768,7 @@ function SkyFlyers:tick()
   if not self.allowed then return end
   self.poolAge = (self.poolAge or 0) + 1
   if self.poolAge >= POOL_REFRESH then self:_refreshPool() end
+  if self.perches and EnginePatch.readTops and self.poolAge % 60 == 0 then EnginePatch.readTops() end
   local cfg = Config.FLYERS
   local slow = RAIN[(EnginePatch.weatherId and EnginePatch.weatherId()) or -1] and cfg.stormSlowdown or 1
   for kind, t in pairs(self.timers) do

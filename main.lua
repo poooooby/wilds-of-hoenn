@@ -249,6 +249,19 @@ return function(mod)
       return partyRoles:dsRows(list, mon)
     end)
   end
+  if EnginePatch.isHg then
+    -- VIVID WORLDS on the game's Options screen (lib/options_page.lua)
+    mod.hooks:wrap("ui.options.rows", function(next, game, rows)
+      local list = next(game, rows)
+      if type(list) ~= "table" then return list end
+      local entry = OptionsPage.entry(mod, function(title, own) EnginePatch.openOptionsPage(title, own) end)
+      entry.value = function() return ("%d OPTIONS"):format(#OptionsPage.rows(mod, game)) end -- (as its other pages)
+      list[#list + 1] = entry
+      return list
+    end)
+    -- the game is left for the launcher: let go of the engine (it keeps its DS modules)
+    mod.events:on("session.ending", function() EnginePatch.uninstall() end)
+  end
   local followerAdapter = FollowerAdapter.new(mod, companion)
   -- the official PMD art (rebuilt from the player's Explorers of Sky ROM, lib/pmd_rip.lua):
   -- hidden until its cache is complete, then every sprite on the field is rebuilt with it
@@ -588,7 +601,7 @@ return function(mod)
       waterLife:onMapEntered(ev and ev.mapId)
       localScenes:onMapEntered(ev and ev.mapId)
       phenomena:onMapEntered()
-      spawnManager:onMapEntered(ev and ev.mapId, mod.world and mod.world.game)
+      spawnManager:onMapEntered(ev and ev.mapId, EnginePatch.currentGame())
       spritePrefetch:onMapEntered(ev and ev.mapId)
       followerAdapter:mapChanged()
     end)
@@ -708,7 +721,7 @@ return function(mod)
   mod.hooks:wrap("encounter.species", function(next, _enc, _ctx)
     local out = next()
     if type(out) ~= "table" then return out end
-    local species = tonumber(out.speciesId) or tonumber(out.species)
+    local species = tonumber(out.speciesId) or EnginePatch.speciesNumber(out.species)
     local bonus = species and ModernSpawns.chainBonus(species)
     if not bonus then return out end
     -- FireRed / LeafGreen roll no personality: draw it now so it can be made shiny
@@ -730,7 +743,7 @@ return function(mod)
       local current = mod.world and mod.world:current()
       local mapId = current and current.mapId
       if ev.value == true and mapId then
-        spawnManager:onMapEntered(mapId, mod.world and mod.world.game)
+        spawnManager:onMapEntered(mapId, EnginePatch.currentGame())
       elseif ev.value ~= true then
         spawnManager:onMapExited()
       end

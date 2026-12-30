@@ -13,6 +13,7 @@
 --     false = nothing there, nil = not built yet. A Papermon without it: the heights recorded
 --     from it for FireRed / LeafGreen's towns (lib/papermon_heights.lua), by metatile, so a
 --     spot a map mod changed is not used.
+--   HeartGold / SoulSilver: EnginePatch.perchTop (lib/hg_tops.lua), the same answer.
 -- Everything is guarded: another layout of their internals, or an error -> nil.
 local V = ...
 local HdField = V.require("hd_field")
@@ -65,6 +66,10 @@ end
 
 -- the source for the pipeline drawing now: { sv = lib } | { top = fn }, or nil
 function PerchHeight:_source()
+  if EnginePatch.perchTop then -- (HeartGold / SoulSilver: read from the game's own models)
+    self.source = self.source or { top = EnginePatch.perchTop }
+    return self.source
+  end
   local panels = HdField.panels()
   if self.source and self.panels == panels then return self.source end
   if self.wait > HdField.frame and self.panels == panels then return nil end

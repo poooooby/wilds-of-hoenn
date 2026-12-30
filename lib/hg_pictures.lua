@@ -79,6 +79,7 @@ HgPictures.NEAR_TOP = 64 -- over the trees and hills in front too
 --- (the grass covers its feet); swimmers and marks come forward, and what the other games
 --- draw over the map's top layer (labels, birds in the air) furthest. Pure (tested).
 function HgPictures.near(a)
+  if a.onRoof then return HgPictures.NEAR end -- (on a perch: a taller house in front does hide it)
   if a.oamPriority == 1 or (a.kind and tostring(a.kind):find("sky", 1, true)) then return HgPictures.NEAR_TOP end
   if a.kind == "wild_mon" or a.kind == "follower" then
     local r = a.renderer

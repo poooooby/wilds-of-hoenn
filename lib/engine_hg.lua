@@ -148,6 +148,62 @@ function EnginePatch.isWall(x, y)
   return kind == nil or wall
 end
 function EnginePatch.coversActors() return false end -- (the world is solid: nothing is painted over)
+
+-- ------- perches (lib/hg_tops.lua) ------------------------------------------------
+
+--- Could something a bird can sit on stand here? (Whether it does, perchTop answers.)
+function EnginePatch.perchable(x, y)
+  local kind, wall = tileAt(x, y)
+  return kind ~= nil and wall and not waterKind(kind)
+end
+
+-- the scene's own models round a tile: its land and what is built on it
+local function landAt(mapId, x, z)
+  local cell = game.world:renderCell(mapId, x, z)
+  if not cell then return nil end
+  return cell.model .. "/" .. cell.area .. "/" .. cell.cx .. "/" .. cell.cz, function()
+    local land = game.scene:land(cell)
+    local ox, oy, oz = cell.cx * 512 + 256, (cell.altitude or 0) * 8, cell.cz * 512 + 256
+    local list = {}
+    local function add(parts, px, py, pz)
+      if not parts or parts.billboard then return end
+      for _, part in ipairs(parts) do
+        if part.mesh then list[#list + 1] = { mesh = part.mesh, x = px, y = py, z = pz } end
+      end
+    end
+    add(land.parts, ox, oy, oz)
+    for _, prop in ipairs(land.props) do -- (a wind turbine turns: nothing to sit on)
+      if not prop.parts.turbine then add(prop.parts, ox + prop.x, oy + prop.y, oz + prop.z) end
+    end
+    return list
+  end
+end
+
+local tops, topsMatrix
+--- How high what stands on tile (x, y) is: tiles over the ground there, false = no perch, nil =
+--- not known yet (asked again later). lib/perch_height.lua's `field.top`.
+function EnginePatch.perchTop(x, y)
+  local p = player()
+  if not (p and game.scene and game.scene.land) then return nil end
+  if not tops then tops = V.require("hg_tops").new(landAt) end
+  local row = load(G .. "Maps").all[p.map]
+  local matrix = row and row.matrix
+  if topsMatrix ~= matrix then topsMatrix = matrix tops:reset() end
+  local up = tops:perch(p.map, x, y, game.scene:height(p.map, x, y, p.y))
+  return up and up / 16 or up
+end
+--- Has the models round the player read (a slice a tick), so the heights are there when asked.
+function EnginePatch.readTops()
+  local p = player()
+  if not p then return end
+  for dy = -10, 10, 10 do
+    for dx = -8, 8, 8 do EnginePatch.perchTop(p.x + dx, p.z + dy) end
+  end
+end
+local function tickTops()
+  if tops and not pcall(tops.tick, tops) then tops:reset() end -- (a model let go of meanwhile)
+end
+
 function EnginePatch.metatileAt(x, y) return (tileAt(x, y)) end
 function EnginePatch.behaviorName() return nil end
 function EnginePatch.isBridge(x, y) return (tileAt(x, y)) == 115 end
@@ -202,7 +258,8 @@ function EnginePatch.freeCellsAhead(cx, cy, dir, max)
   return n
 end
 
-local originals = {}
+local originals = {} -- name -> { the engine's function, ours }
+local live -- { true } while installed
 local probing = false
 function EnginePatch.isProbingCanEnter() return probing end
 local mover = {}
@@ -213,7 +270,7 @@ function EnginePatch.canEnter(_, tx, ty, opts)
   if not (p and opts.dir and opts.fromX) then return false end
   mover.x, mover.z, mover.floor = opts.fromX, opts.fromY, nil
   local World = load(G .. "World")
-  local ok, barred = pcall(originals.barred or World.barred, game.world, p.map, mover, opts.dir)
+  local ok, barred = pcall(originals.barred and originals.barred[1] or World.barred, game.world, p.map, mover, opts.dir)
   if not ok or barred then return false end
   if p.x == tx and p.z == ty then return false end
   local free = EnginePatch.isWater(tx, ty) and EnginePatch.waterFree or EnginePatch.cellFree
@@ -260,7 +317,7 @@ function EnginePatch.reachMover()
   local p = player()
   if not p then return nil end
   local world, map = game.world, p.map
-  local barred = originals.barred or load(G .. "World").barred
+  local barred = originals.barred and originals.barred[1] or load(G .. "World").barred
   -- people and item balls move or are picked up: only trees, rocks and boulders shut a way
   local empty = setmetatable({ allObjects = function() return NOBODY end }, { __index = world })
   local shut = {}
@@ -563,6 +620,16 @@ function EnginePatch.nationalFor(id)
   return id and id >= 1 and id <= HgMons.MAX_SPECIES and id or nil
 end
 EnginePatch.speciesForNational = EnginePatch.nationalFor
+
+--- The species number behind what a hook hands a mod: a number, or (mod API 3) its name
+--- ("PIDGEY"). nil when unknown.
+function EnginePatch.speciesNumber(id)
+  if tonumber(id) then return tonumber(id) end
+  local Records = type(id) == "string" and load("src.mods.UnifiedRecords")
+  if not Records then return nil end
+  local ok, n = pcall(Records.nativeId, id, "species", 4, game and game.data)
+  return ok and tonumber(n) or nil
+end
 EnginePatch.speciesTypes = HgMons.types
 EnginePatch.typeName = HgMons.typeName
 EnginePatch.heightDm = HgMons.heightDm
@@ -874,10 +941,23 @@ function EnginePatch.setModOption(g, modId, key, value)
   return ok and result ~= false
 end
 
+--- Opens a page of `rows` in the game's own Options screen (Gen1Recomp's pages on the DS's
+--- lower part, game.menu.recomp): false when that screen is not up.
+function EnginePatch.openOptionsPage(title, rows)
+  local screen = game and game.menu and game.menu.recomp
+  local top = screen and screen.push and screen.top and screen:top()
+  local Page = top and getmetatable(top) -- the kind of page the open one is (src/ui/OptionsMenu.lua)
+  if not (top and top.game and Page and Page.update) then return false end
+  local page = setmetatable({ game = top.game, title = title, rows = rows, view = rows,
+                              index = 1, scroll = 0, sub = true }, Page)
+  return (pcall(screen.push, screen, page))
+end
+
 -- ------- drawing ------------------------------------------------------------------
 
 --- Our actors are stood up in a 3D world, each as a picture of its own.
 function EnginePatch.cardActors() return true end
+EnginePatch.liftsActors = true -- (an actor's `rise`: world px over the ground, a bird in the air)
 
 local pictures = HgPictures.new()
 local actors = {}
@@ -958,7 +1038,8 @@ local function buildCast(hooks, cast)
         local e = entryOf(i)
         e.pose, e.scale, e.alpha = pose, k, nil
         e.x, e.z, e.floor, e.dir = a.x / 16, a.y / 16, p.y, a.facing or "down"
-        e.y = near > 0 and groundAt(p, e.x, e.z) or nil
+        local rise = tonumber(a.rise) or 0
+        e.y = (near > 0 or rise > 0) and groundAt(p, e.x, e.z) + rise or nil
         e.z = e.z + near / 16
         e.sprite = a.kind == "wild_mon" and monSprite or HgPictures.MARK_SPRITE
         e.frame, e.map = 0, p.map
@@ -979,11 +1060,26 @@ function EnginePatch.install(hooks, log)
   if not ok then return false, missing end
   EnginePatch._blocks = hooks.blocks
 
+  -- the engine keeps its DS modules when a game is left for the launcher, while every start
+  -- loads this mod afresh: whatever an earlier copy of it still wraps comes off first
+  local Host = load("src.core.Game4")
+  if type(Host._vividWorldsOff) == "function" then pcall(Host._vividWorldsOff) end
+  Host._vividWorldsOff = EnginePatch.uninstall
+
+  local on = { true }
+  live = on
   local function wrap(name, make)
     local spec = EnginePatch.TARGETS[name]
     local m = load(spec.mod)
-    originals[name] = m[spec.field]
-    m[spec.field] = make(m[spec.field])
+    local orig = m[spec.field]
+    local ours = make(orig)
+    -- (`on` off: straight through, for a copy another mod still holds on to)
+    local fn = function(...)
+      if on[1] then return ours(...) end
+      return orig(...)
+    end
+    originals[name] = { orig, fn }
+    m[spec.field] = fn
   end
 
   wrap("place", function(orig) return function(self, ...)
@@ -996,6 +1092,7 @@ function EnginePatch.install(hooks, log)
     if self.player and self.events and self.world and not (self.title or self.battle or self.menu
         or self.pc or self.namingScreen) then
       local okT, err = pcall(hooks.followerTick, self)
+      tickTops()
       if not okT then warn("tick", err) end
     end
     return result
@@ -1062,11 +1159,17 @@ end
 
 function EnginePatch.uninstall()
   if not EnginePatch._installed then return end
-  for name, fn in pairs(originals) do
+  if live then live[1] = false end
+  for name, pair in pairs(originals) do
     local spec = EnginePatch.TARGETS[name]
-    load(spec.mod)[spec.field] = fn
+    local m = load(spec.mod)
+    if m[spec.field] == pair[2] then m[spec.field] = pair[1] end
     originals[name] = nil
   end
+  local Host = load("src.core.Game4")
+  if Host and Host._vividWorldsOff == EnginePatch.uninstall then Host._vividWorldsOff = nil end
+  if tops then tops:reset() end
+  game = nil
   locks, message, npc = {}, nil, nil
   EnginePatch._blocks, EnginePatch._installed = nil, nil
 end

@@ -86,6 +86,7 @@ function PanelMarks.convert(actors)
       w.bw, w.bh, w.bk, w.raise = PanelMarks.box(a._pmLift, a._pmK, a._pmBody, a._pmW, a._pmRoom)
       w.kind, w.i, w.elevation, w.oamPriority = a.kind, a.i, a.elevation, a.oamPriority
       w.x, w.y, w.sortY, w.facing = a._pmX - 8, a._pmY - 16, a.sortY, "down"
+      w.rise, w.onRoof = a.rise, a.onRoof -- (HeartGold: a bird in the air, lib/sky_draw.lua)
       actors[i] = w
     end
   end

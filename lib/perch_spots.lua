@@ -41,16 +41,20 @@ function PerchSpots.build(opts)
   for _, s in ipairs(EnginePatch.signCells and EnginePatch.signCells() or {}) do
     if not nearWarp(s.x, s.y) then add(s.x, s.y, "sign") end
   end
-  if EnginePatch.coversActors and w > 0 and h > 0 then
+  -- (HeartGold: a town is a piece of the region's map, and what stands on a tile is solid)
+  local ox, oy = 0, 0
+  if EnginePatch.mapOrigin then ox, oy = EnginePatch.mapOrigin() end
+  local covers = EnginePatch.perchable
+    or function(x, y) return EnginePatch.isWall(x, y) and not EnginePatch.isWater(x, y) and EnginePatch.coversActors(x, y) == true end
+  if (EnginePatch.perchable or EnginePatch.coversActors) and w > 0 and h > 0 then
     local stride = 1
     local maxCells = opts.maxCells or 20000
     if w * h > maxCells then stride = math.ceil(w * h / maxCells) end
     local k = 0
-    for y = 0, h - 1 do
-      for x = 0, w - 1 do
+    for y = oy, oy + h - 1 do
+      for x = ox, ox + w - 1 do
         k = k + 1
-        if k % stride == 0 and EnginePatch.isWall(x, y) and not EnginePatch.isWater(x, y)
-          and EnginePatch.coversActors(x, y) == true and not EnginePatch.objectOn(x, y)
+        if k % stride == 0 and covers(x, y) and not EnginePatch.objectOn(x, y)
           and not nearWarp(x, y) then
           add(x, y, "canopy")
         end

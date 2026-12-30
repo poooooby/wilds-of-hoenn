@@ -38,6 +38,39 @@ local wrapped = Game4.step
 EnginePatch.uninstall()
 check(Game4.step ~= wrapped, "uninstall() puts the engine's functions back")
 
+-- the game is left and started again: the engine keeps its modules, the mod is loaded afresh
+do
+  local own = Game4.step
+  local steps = 0
+  Game4.step = function() steps = steps + 1 end
+  local base = Game4.step
+  EnginePatch.install({}, print)
+  local first = Game4.step
+  modules = {}
+  local second = V.require("engine_patch")
+  second.install({}, print)
+  check(Game4.step ~= first, "a second copy of the mod wraps the engine itself")
+  first({})
+  eq(steps, 1, "...the first copy's wrap goes straight through")
+  second.uninstall()
+  check(Game4.step == base and Game4._vividWorldsOff == nil, "...and nothing is left behind")
+  EnginePatch.install({}, print)
+  local other = function() end
+  Game4.step = other
+  EnginePatch.uninstall()
+  check(Game4.step == other, "another mod's later wrap is left alone")
+  Game4.step = own
+end
+eq(EnginePatch.speciesNumber(16), 16, "a species number stays")
+eq(EnginePatch.speciesNumber("NOT_A_POKEMON"), nil, "an unknown name: nothing")
+-- what lib/hg_tops.lua's caller reads of the scene
+local Scene = require("src.core.game4.Scene")
+check(type(Scene.land) == "function" and type(Scene.height) == "function", "Scene.land / Scene.height exist")
+check(type(require("src.core.game4.World").renderCell) == "function", "World.renderCell exists")
+local OM = require("src.ui.OptionsMenu").new({}, { rows = {} })
+check(OM.sub and OM.view == OM.rows and OM.index == 1 and OM.scroll == 0 and getmetatable(OM).update,
+  "an Options sub-page is built as openOptionsPage builds one")
+
 check(EnginePatch.inScene({}, 0, 0) and not EnginePatch.inScene({}, 300, 0) and not EnginePatch.inScene({}, 0, -300),
   "only what can be on the screen is drawn")
 check(EnginePatch.inScene({ zoom = 0.5 }, 300, 0), "...zoomed out: everything")

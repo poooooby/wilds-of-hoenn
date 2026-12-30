@@ -14,6 +14,7 @@
 -- 1 (field_view.lua actorPriority), with a fixed subpriority, higher birds last. Birds cast
 -- no ground shadow.
 local V = ...
+local EnginePatch = V.require("engine_patch")
 local Config = V.require("config")
 local FlightPath = V.require("flight_path")
 local HdField = V.require("hd_field")
@@ -245,12 +246,15 @@ local function pushPanel(actors, bird, st, look, id)
   local onRoof, dx, dz = SkyDraw.raise(bird)
   if onRoof then up = onRoof / k end -- (the box is stood up at scale k)
   dx, dz = dx or 0, dz or 0
+  local rise = nil
+  if EnginePatch.liftsActors then rise, up = up * k, 0 end -- (HeartGold: stood up at its real height)
   up = math.max(0, math.min(up, PanelMarks.MAX - room - artH))
   st.px, st.py = bird.x + dx, bird.y + dz
   st.r, st.panelUp, st.panelA = r, up, alpha
   st.swayX, st.swayY = bird.swayX or 0, bird.swayY or 0
   local a = st.panel
   a.x, a.y, a.sortY, a.i, a.facing = st.px, st.py, st.py, 93500 + id, bird.facing or "down"
+  a.rise, a.onRoof = rise, onRoof ~= nil
   actors[#actors + 1] = a
   local w = math.ceil(((r.visualWidth and r:visualWidth()) or 32) + 16)
   PanelMarks.mark(a, st.px + 8, st.py + 16, artH + up, k, true, math.max(48, w), room)
