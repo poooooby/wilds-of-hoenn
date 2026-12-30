@@ -16,6 +16,7 @@ local PanelMarks = {}
 PanelMarks.ROOM = 28  -- px above the head a mark may reach (a bubble, a two-line label)
 PanelMarks.WIDTH = 64 -- the box's width unless the mark says (a label is wider)
 PanelMarks.MAX = 128  -- Papermon's largest box
+PanelMarks.LABEL = 128 -- a label's box (HeartGold's own pictures may be wider: lib/engine_hg.lua)
 
 --- Notes mark actor `a` as standing over an owner whose feet are at world (`footX`, `footY`),
 --- art `lift` px tall at panel scale 1, drawn there at scale `k`; `width` = the box width (nil =
@@ -49,7 +50,7 @@ end
 
 --- The box (w, h, scale) and the draw lift (px) for a noted mark. Pure (tested).
 function PanelMarks.box(lift, k, body, width, room)
-  local w = math.min(PanelMarks.MAX, width or PanelMarks.WIDTH)
+  local w = math.min(math.max(PanelMarks.MAX, PanelMarks.LABEL), width or PanelMarks.WIDTH)
   room = room or PanelMarks.ROOM
   if body then
     return w, math.min(PanelMarks.MAX, math.ceil(lift + room)), k, 0

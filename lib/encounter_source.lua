@@ -57,8 +57,11 @@ function EncounterSource:loadMap(mapId)
   if not (self.hasLand or self.hasWater) then return end
 
   local w, h = EnginePatch.mapBounds()
-  for y = 0, h - 1 do
-    for x = 0, w - 1 do
+  -- (HeartGold: a map is a piece of one big matrix and starts at its own corner)
+  local ox, oy = 0, 0
+  if EnginePatch.mapOrigin then ox, oy = EnginePatch.mapOrigin() end
+  for y = oy, oy + h - 1 do
+    for x = ox, ox + w - 1 do
       local terrain = EnginePatch.terrainAt(x, y)
       if terrain == "land" and self.hasLand then
         self.cells.land[#self.cells.land + 1] = { x = x, y = y }

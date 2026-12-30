@@ -24,6 +24,18 @@
 -- gen1recomp checkout (luajit) so an engine update that moves one of these
 -- fields fails loudly instead of silently breaking spawns in the field.
 
+-- HeartGold / SoulSilver run on another engine (game4): lib/engine_hg.lua answers the same
+-- API there, so nothing else in lib/ has to know.
+local V = ...
+do
+  local ok, GameVersion = pcall(require, "src.core.GameVersion")
+  if ok and type(GameVersion) == "table" and type(GameVersion.generation) == "function"
+    and type(V) == "table" and type(V.require) == "function" then
+    local okG, generation = pcall(GameVersion.generation)
+    if okG and generation == 4 then return V.require("engine_hg") end
+  end
+end
+
 local EnginePatch = {}
 
 -- name -> { mod = "src.core.game3.xxx", field = "yyy" }. Kept as data so the

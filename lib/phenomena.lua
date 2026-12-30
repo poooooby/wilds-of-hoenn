@@ -451,7 +451,10 @@ function Phenomena:tick()
     return
   end
   s.age = s.age + 1
-  if s.ripples and s.age % self.cfg.look.rippleEvery == 1 then call(d.startRipple, s.x, s.y) end
+  -- (grass without a rustle sheet: the DS games shake the tile themselves)
+  if (s.ripples or s.kind == "grass" and not s.sheet) and s.age % self.cfg.look.rippleEvery == 1 then
+    call(d.startRipple, s.x, s.y)
+  end
   local p = call(d.playerCell)
   if p and not p.moving and p.x == s.x and p.y == s.y and call(d.gameFree) then self:_touch() end
 end

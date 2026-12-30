@@ -9,12 +9,13 @@
 
 *Formerly Wilds of Hoenn.*
 
-*The tall grass is alive. Wild Pokémon roam the overworld of Ruby, Sapphire, Emerald, FireRed
-and LeafGreen. Walk up to one to battle it, and bring a partner along for the journey.*
+*The tall grass is alive. Wild Pokémon roam the overworld of Ruby, Sapphire, Emerald, FireRed,
+LeafGreen, HeartGold and SoulSilver. Walk up to one to battle it, and bring a partner along for the journey.*
 
 </div>
 
-A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3 games.
+A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3 games, and for
+HeartGold and SoulSilver (beta, like the games themselves in Gen1Recomp).
 
 <div align="center">
 
@@ -193,6 +194,10 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   change your lead (or for good, with **Lead Follows** off).
 - **Battler button:** set one in the options to send your partner in or call it back without a
   menu. In FireRed / LeafGreen, that button no longer opens Help in the overworld.
+- **HeartGold and SoulSilver:** wild Pokémon, their behaviour, your partner's FOLLOW, FORAGE and
+  FIGHT roles, talking to it, sky birds, sea life and Phenomena all work in the DS world. Birds
+  don't perch or pass high overhead there, a group's leader battles alone, and Sweet Scent, Fly
+  and reflections are the game's own. Change the options in Gen1Recomp's launcher.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they
@@ -204,8 +209,8 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   the battle at once. Once the battle is over they scatter, vanishing into the grass or running
   off and fading away.
 - **Pokémon your partner has been fighting** keep the HP it left them with when you battle them.
-- **Day and night:** the game's clock decides, or your computer's clock in FireRed and
-  LeafGreen.
+- **Day and night:** the game's clock decides, or your computer's clock in FireRed,
+  LeafGreen, HeartGold and SoulSilver.
 - **Japanese** is written in kana, and Portuguese shows ã / õ as a / o, because of the game's font.
 
 ## 🪪 Credits

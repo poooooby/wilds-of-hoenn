@@ -180,4 +180,28 @@ function PartyRoles:fromMenu(label, ctx)
   return { ok = false, text = tr(LINES[role], EnginePatch.displayName(mon)) }
 end
 
+--- HeartGold / SoulSilver: the DS party menu takes rows from its own mod hook
+--- (ui.party.submenu), each with an `onSelect`; ours go in before CANCEL.
+function PartyRoles:dsRows(items, record)
+  if type(items) ~= "table" or type(record) ~= "table" or record.egg then return items end
+  local labels, out = PartyRoles.labels(), {}
+  local function add(role)
+    out[#out + 1] = { label = labels[role], onSelect = function()
+      local mon = EnginePatch.partyChosen()
+      local done = self.companion:set(mon, role)
+      EnginePatch.partyNotice(done and tr(LINES[role], EnginePatch.displayName(mon)) or tr("Nothing happened."))
+    end }
+  end
+  local added = false
+  for _, item in ipairs(items) do
+    if item.action == "CANCEL" and not added then
+      added = true
+      add("follow") add("forage") add("battle")
+    end
+    out[#out + 1] = item
+  end
+  if not added then add("follow") add("forage") add("battle") end
+  return out
+end
+
 return PartyRoles

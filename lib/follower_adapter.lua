@@ -1140,7 +1140,10 @@ end
 function FollowerAdapter:panelActor(a)
   local r = self.renderer
   if not (r and a.renderer == r and HdField.panels()) then return nil end
-  local dx, dy = r.pushX or 0, r.pushY or 0
+  -- (away from its tile on a job or in a scene: the panel goes along, or it is cut off)
+  local act = r.act
+  local dx = (r.pushX or 0) + (act and act.dx or 0)
+  local dy = (r.pushY or 0) + (act and act.dy or 0)
   if dx == 0 and dy == 0 then return nil end
   local p = self._panel
   if not p then
@@ -1248,7 +1251,7 @@ function FollowerAdapter:collectActors(actors)
       -- over the map's top layer too (a tree / roof next to the player never hides it)
       if a then
         a.oamPriority = 1
-        actors[#actors + 1] = PanelMarks.mark(a, ppx + CELL / 2, ppy + CELL, PLAYER_HEAD, 1, false, PanelMarks.MAX)
+        actors[#actors + 1] = PanelMarks.mark(a, ppx + CELL / 2, ppy + CELL, PLAYER_HEAD, 1, false, PanelMarks.LABEL)
       end
     end
   elseif not popup and notice and self.renderer and (self.renderer.recall or 1) >= 0.5 then
@@ -1361,14 +1364,16 @@ function FollowerAdapter:collectActors(actors)
   if #actors >= markStart and sr and npc.px and npc.py and HdField.panels() then
     local lift = (sr.headLift and sr:headLift()) or CELL
     local k = sr.panelFactor and sr:panelFactor() or 1
-    local fx, fy = npc.px + CELL / 2 + (sr.pushX or 0), npc.py + CELL + (sr.pushY or 0)
+    local act = sr.act
+    local fx = npc.px + CELL / 2 + (sr.pushX or 0) + (act and act.dx or 0)
+    local fy = npc.py + CELL + (sr.pushY or 0) + (act and act.dy or 0)
     local frame = HdField.frame
     for i = markStart, #actors do
       local a = actors[i]
       if type(a) == "table" and a._pm ~= frame then
         local kind = a.kind
         PanelMarks.mark(a, fx, fy, lift, k, kind == "ow_shiny_sparkle" or kind == "ow_partner_fx",
-          kind == "follower_popup" and PanelMarks.MAX or nil)
+          kind == "follower_popup" and PanelMarks.LABEL or nil)
       end
     end
   end

@@ -141,7 +141,7 @@ return function(mod)
 
   local layout = EnginePatch.layoutName()
   if not layout then
-    mod.log:info("[wilds_of_hoenn] not a Gen 3 boot (Ruby/Sapphire/Emerald/FireRed/LeafGreen) -- installing nothing")
+    mod.log:info("[wilds_of_hoenn] not a supported game (Ruby/Sapphire/Emerald/FireRed/LeafGreen/HeartGold/SoulSilver) -- installing nothing")
     return
   end
   mod.exports.layout = layout
@@ -242,6 +242,13 @@ return function(mod)
   mod.exports.phenomena = phenomena
   local companion = Companion.new(mod, { followLead = function() return Config.followLeadOn(mod) end })
   local partyRoles = PartyRoles.new(companion)
+  if EnginePatch.isHg then
+    mod.hooks:wrap("ui.party.submenu", function(next, game, items, mon, ctx)
+      local list = next(game, items, mon, ctx)
+      if not (type(ctx) == "table" and ctx.overworld) or EnginePatch.battleActive() then return list end
+      return partyRoles:dsRows(list, mon)
+    end)
+  end
   local followerAdapter = FollowerAdapter.new(mod, companion)
   -- the official PMD art (rebuilt from the player's Explorers of Sky ROM, lib/pmd_rip.lua):
   -- hidden until its cache is complete, then every sprite on the field is rebuilt with it

@@ -1867,6 +1867,10 @@ do
   p.renderer:draw(p.x, p.y, 1, 2, "up", 0, false)
   check(drawn and drawn[1] == 192 and drawn[2] == 288 and drawn[3] == 1 and drawn[4] == 2,
     "...drawn as if on its tile (the renderer adds the push itself: centred in the box)")
+  r.act = { dx = 32, dy = -16 }
+  p = FollowerAdapter.panelActor(fake, a)
+  check(p and p.x == 224 and p.y == 282, "away on a job: the panel stands where it is, not on its tile")
+  r.act = nil
   r.pushY = 0
   eq(FollowerAdapter.panelActor(fake, a), nil, "no push: the engine's own actor")
   r.pushY = 10

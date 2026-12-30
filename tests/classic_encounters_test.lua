@@ -56,20 +56,25 @@ for _, game in ipairs({ "emerald", "firered" }) do
   r.loader.modOptions = r.loader.modOptions or {}
   r.loader.modOptions.wilds_of_hoenn = r.loader.modOptions.wilds_of_hoenn or {}
   local opts = r.loader.modOptions.wilds_of_hoenn
+  -- (set and announced as the Mod Manager does: the mod keeps option values until told)
+  local function set(value)
+    opts.classic_enc = value
+    r.loader.events:emit("mod.options_changed", { mod = "wilds_of_hoenn", key = "classic_enc", value = value })
+  end
 
-  opts.classic_enc = true
+  set(true)
   steps = 0
   local ok, enc = step()
   check(ok and enc and enc.species == 277, game .. ": Classic Encounters ON -- the step's encounter goes through")
   check(steps == 1, game .. ": ...rolled by the game's own step rule, once")
 
-  opts.classic_enc = false
+  set(false)
   steps = 0
   ok, enc = step()
   check(ok and enc == nil, game .. ": Classic Encounters OFF -- no step encounter")
   check(steps == 0, game .. ": ...the step rule is not even rolled")
 
-  opts.classic_enc = nil
+  set(nil)
   ok, enc = step()
   check(ok and enc and enc.species == 277, game .. ": never set -- the default (ON) applies")
   if r.release then r.release() end

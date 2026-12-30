@@ -2,7 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- HeartGold and SoulSilver support (beta). Wild Pokémon roam Johto and Kanto and battle you as
+  the exact Pokémon you see; they flee, chase, hunt, sleep and live in groups; your partner
+  follows in the mod's art, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
+  party menu. Sky birds, sea life and Phenomena are there too.
+
 ### Fixed
+
+- Papermon: a partner off on its FIGHT or FORAGE role is no longer cut off away from its tile.
 
 - Sleeping groups lie still. The Pokémon around a sleeping leader used to slide and circle about in
   their sleeping pose (swarms like Zubat most of all); now each walks to its spot, lies down and
