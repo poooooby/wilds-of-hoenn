@@ -192,6 +192,35 @@ do
   check(built[#built].key == Config.FLY_MOUNT.fallbackDex, "Zekrom (no flying art): Pidgeot carries you")
 end
 
+-- HeartGold / SoulSilver: the stage of the flight, its heading and what is drawn on it
+do
+  local carrying = false
+  fakeEP.flyCarrying = function() return carrying end
+  local drew
+  local r = { draw = function(self, x, y, _, _, facing) drew = { x = x, y = y, facing = facing, scale = self.act.scale } end,
+              headLift = function() return 20 end }
+  local s = { flyer = { x = 10, y = 50, scale = 1 }, trainer = { x = 128, y = 96, scale = 1 } }
+  local mount = setmetatable({ renderer = r }, { __index = FlyMount })
+  local g = { push = function() end, pop = function() end, translate = function() end, scale = function() end }
+  local had = rawget(_G, "love")
+  love = { graphics = g }
+  check(mount:drawStage(s) == false, "a stage not followed yet: the engine's bird")
+  mount:_follow(s)
+  s.flyer.x, s.flyer.y = 20, 60
+  mount:_follow(s)
+  check(mount.right and not mount.climbing, "heading right, coming down")
+  check(mount:drawStage(s) and drew.facing == "right" and drew.scale == 1, "drawn that way")
+  s.flyer.y = 40
+  mount:_follow(s)
+  check(mount.climbing, "climbing")
+  carrying = true
+  mount:_follow(s)
+  check(mount:drawStage(s) and drew.facing == "left" and not mount.climbing, "carrying: the way the player's picture faces")
+  mount.renderer = nil
+  check(mount:drawStage(s) == false, "no mount: the engine's bird")
+  love = had
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

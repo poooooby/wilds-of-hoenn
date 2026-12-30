@@ -129,7 +129,7 @@ end
 --- Forget everything (a save loaded).
 function FlyMount:reset()
   self:_lift(false)
-  self.chosen, self.renderer, self.key = nil, nil, nil
+  self.chosen, self.renderer, self.key, self.stage = nil, nil, nil, nil
   self.pending, self.seen, self.wait = false, false, 0
   for i = #self.anims, 1, -1 do self.anims[i] = nil end
 end
@@ -195,11 +195,12 @@ function FlyMount:tick()
   end
   self:_lift(carrying)
   self.flapClock = self.flapClock + 1
+  if EnginePatch.isHg then self:_follow(EnginePatch.flyStage()) end
   if r.isPmd then
     r.swimming = false
     -- its "mount" sheet (turned toward the camera, heading down-left, like FireRed's bird;
     -- tools/generate_pmd_sprites.py mount_meta), else its sky "fly" sheet / Walk facing left
-    if r.info and r.info.mount then
+    if r.info and r.info.mount and not self.climbing then
       r:advanceAs("mount", 1, "walk")
     else
       r:advanceAs("fly", 1, "walk")
@@ -269,6 +270,57 @@ local function liftOf(r)
   return (r.headLift and r:headLift()) or CELL
 end
 
+-- HeartGold / SoulSilver: the flight is drawn over the screen (field/CutIn.lua's stage: a
+-- `flyer` and the player's `trainer` picture in DS px). Which way it heads: noted once a tick.
+function FlyMount:_follow(s)
+  if not s then return end
+  local f = s.flyer
+  if self.stage ~= s then
+    self.stage, self.lastX, self.lastY = s, nil, nil
+    self.climbing, self.right = false, false
+  end
+  self.carrying = EnginePatch.flyCarrying(s)
+  if self.lastX and (f.x ~= self.lastX or f.y ~= self.lastY) then
+    self.climbing, self.right = f.y < self.lastY, f.x > self.lastX
+  end
+  if self.carrying then self.climbing, self.right = false, false end
+  self.lastX, self.lastY = f.x, f.y
+end
+
+--- Draws the mount on stage `s` (DS px). Carrying, its seat is under the player's picture;
+--- else its middle is where the bird's was. True when it was drawn.
+FlyMount.RIDER_DROP = 11 -- the player's lower edge under the middle of their picture
+function FlyMount:drawStage(s)
+  local r = self.renderer
+  if not r or self.stage ~= s then return false end
+  local f, t = s.flyer, s.trainer
+  local cfg = Config.FLY_MOUNT or {}
+  local grow = math.max(cfg.minScale or 0.05, f.scale)
+  local left = not self.right
+  local oneWay = r.isPmd and r.anim == "mount" -- (heads down-left whatever it is told)
+  local facing = (left or oneWay) and "left" or "right"
+  local x, y
+  if self.carrying then
+    local okS, offX, offY = pcall(self.seatOffset, self, r, grow, "left")
+    if okS and offX then x, y = t.x - offX, t.y + FlyMount.RIDER_DROP * t.scale - offY end
+  end
+  if not x then x, y = FlyMount.tileFor(f.x, f.y, liftOf(r), grow, 0) end
+  self.look = self.look or {}
+  self.look.scale = grow
+  local act = r.act
+  r.act = self.look
+  love.graphics.push()
+  if oneWay and not left then
+    love.graphics.translate(2 * f.x, 0)
+    love.graphics.scale(-1, 1)
+  end
+  local ok, err = pcall(r.draw, r, x, y, 0, 0, facing, self.pose)
+  love.graphics.pop()
+  r.act = act
+  if not ok then error(err, 0) end
+  return true
+end
+
 -- one pooled actor per bird slot, drawing the shared renderer with that bird's look
 local function actorFor(self, i)
   local a = self.actors[i]
@@ -291,7 +343,7 @@ end
 
 --- Appends the mount for each live bird (`actors` = the field's list for this frame).
 function FlyMount:collectActors(actors)
-  if not self:active() then return end
+  if not self:active() or EnginePatch.isHg then return end
   local r = self.renderer
   local playerPixel = self:_dep("playerPixel", EnginePatch.playerPixel)
   local px, py = playerPixel()

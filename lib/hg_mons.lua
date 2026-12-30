@@ -339,6 +339,27 @@ function HgMons.wildFighter(species, level, pid, ivs)
   return HgMons.wrap(record)
 end
 
+--- A wild foe for a battle (a second one beside the engine's own): `enc` = { species, level,
+--- personality, ivs }, built as the engine builds its own wild Pokemon (battle/Modes.lua wild).
+function HgMons.wildFoe(enc)
+  local game = host()
+  local Rules, Stats = load(G .. "battle.Rules"), load(G .. "battle.Stats")
+  if not (game and Rules and Stats and enc and enc.species) then return nil end
+  local pid = tonumber(enc.personality) or math.random(0, 0x7fffffff)
+  local ivs = HgMons.ivsToList(enc.ivs)
+  if not ivs then
+    ivs = {}
+    for i = 1, 6 do ivs[i] = math.random(0, 31) end
+  end
+  local foe = Rules.mon(game.cart, enc.species, enc.level, nil, nil, ivs)
+  local gender = HgMons.gender(enc.species, pid)
+  foe.pid, foe.ivs = pid, ivs
+  foe.gender, foe.female = gender == "M" and 0 or gender == "F" and 1 or 2, gender == "F"
+  Stats.count(game.cart, foe, ivs, nil, pid % 25)
+  if foe.secondAbility ~= 0 and pid % 2 == 1 then foe.ability = foe.secondAbility end
+  return foe
+end
+
 --- What HgMons.moveDamage hits with: the engine's own battle Pokemon.
 function HgMons.battlerOf(mon)
   local b = battleMon(HgMons.record(mon))

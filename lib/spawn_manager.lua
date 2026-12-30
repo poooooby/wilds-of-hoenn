@@ -327,8 +327,8 @@ function SpawnManager:sweetScent()
   for _, c in ipairs(cells) do
     if came >= want then break end
     if self:_cellFree(c.x, c.y) then
-      local enc = EnginePatch.rollSweetScent(self.mapId, c.terrain)
-      if enc and not (enc.roamer and self:_roamerOut()) then
+      local enc = EnginePatch.rollSweetScent(self.mapId, c.terrain, c)
+      if enc and not (enc.roamer and self:_roamerOut(enc.species)) then
         if enc.personality == nil then enc.personality = EnginePatch.randomPersonality() end
         enc = ModernSpawns.apply(self.mapId, c.terrain, enc)
         -- other mods' species swaps (lib/spawn_filters.lua): see what you fight
@@ -377,12 +377,12 @@ end
 
 function SpawnManager:_spawnOne(terrain, cell)
   if not self:_cellFree(cell.x, cell.y) then return false end
-  local enc = EnginePatch.rollSweetScent(self.mapId, terrain)
+  local enc = EnginePatch.rollSweetScent(self.mapId, terrain, cell)
   if not enc then return false end
   -- The roaming legendary (Suicune / Entei / Raikou, Latias / Latios) is ONE Pokemon:
   -- the roll returns it on every encounter it wins on the roamer's map (roamer.lua,
   -- 1 in encounterOdds), so without this a busy map filled up with copies of it.
-  if enc.roamer and self:_roamerOut() then return false end
+  if enc.roamer and self:_roamerOut(enc.species) then return false end
   -- FireRed / LeafGreen's rules roll no personality: draw it now so the sprite
   -- (shiny, gender) and the battle Pokemon are the same one
   if enc.personality == nil then enc.personality = EnginePatch.randomPersonality() end
@@ -973,9 +973,10 @@ function SpawnManager:_tickRider(e, ctx)
 end
 
 --- Whether the roaming legendary is already out on this map (live, or its battle starting).
-function SpawnManager:_roamerOut()
+--- `species`: that one (Raikou and Entei can share a Route in HeartGold / SoulSilver).
+function SpawnManager:_roamerOut(species)
   for _, e in pairs(self.entities) do
-    if e.roamer and e.state ~= Config.STATE.DESPAWNED then return true end
+    if e.roamer and (species == nil or e.species == species) and e.state ~= Config.STATE.DESPAWNED then return true end
   end
   return false
 end

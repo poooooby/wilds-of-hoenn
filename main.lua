@@ -487,6 +487,7 @@ return function(mod)
     followerActor = function(a) return followerAdapter:panelActor(a) end,
     flyStarted = function(mon) flyMount:onFlyStarted(mon) end,
     flyMountActive = function() return flyMount:active() end,
+    flyMountDraw = function(stage) return flyMount:drawStage(stage) end, -- (HeartGold / SoulSilver)
     -- See lib/battle_trigger.lua's header: exceptLocalId == nil is the
     -- signature of the player's OWN collision check (collision.lua:1003
     -- entityBlocks -> Objects.blocks(tx, ty, nil, elevation)); every NPC
@@ -692,7 +693,7 @@ return function(mod)
   -- running ("Can't escape!", as the engine has it for any double); from the last one left it
   -- goes by a wild battle's odds (speed, plus 30 a failed try), against that one
   mod.hooks:wrap("battle.run", function(next, ctx)
-    if EnginePatch.wildDoubleActive and EnginePatch.wildDoubleActive() and type(ctx) == "table"
+    if not EnginePatch.isHg and EnginePatch.wildDoubleActive and EnginePatch.wildDoubleActive() and type(ctx) == "table"
         and type(ctx.battle) == "table" and ctx.battle.double then
       local st = ctx.battle
       if not WildDouble.canTryRun(EnginePatch.wildDoubleFoes()) then

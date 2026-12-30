@@ -7,6 +7,7 @@
 local V = ...
 local HgMons = V.require("hg_mons")
 local HgPictures = V.require("hg_pictures")
+local HgBattles = V.require("hg_battles")
 local load = HgMons.load
 
 local EnginePatch = { isHg = true }
@@ -22,6 +23,13 @@ EnginePatch.TARGETS = {
   talk = { mod = "src.core.Game4", field = "talk" },
   barred = { mod = G .. "World", field = "barred" },
   hudDraw = { mod = G .. "Hud", field = "draw" },
+}
+-- Wrapped where the engine has them; without one only that feature is left out.
+EnginePatch.OPTIONAL = {
+  scent = { mod = G .. "field.SweetScent", field = "encounter" },
+  flyStart = { mod = G .. "field.Fly", field = "start" },
+  uiCell = { mod = G .. "UiArt", field = "cell" },
+  showDraw = { mod = G .. "field.Show", field = "draw" },
 }
 EnginePatch.READONLY = {
   say = { mod = "src.core.Game4", field = "say" },
@@ -441,16 +449,58 @@ local function bankOf(id)
   return r
 end
 
+local function periodNow()
+  local hour = EnginePatch.localHour()
+  return (hour < 4 or hour >= 20) and 2 or hour < 10 and 0 or 1
+end
+
+-- the Safari Zone's and the contest's own lists, which the map's table knows nothing of
+local SAFARI_KINDS = { [0] = "land", "water", "oldRod", "goodRod", "superRod" }
+local function safariTable(p)
+  local Zone = load(G .. "safari.Zone")
+  local set, own = Zone.places(p)
+  if not set then return nil end
+  local state, period, t = Zone.state(game.cart, p), periodNow(), {}
+  for how = 0, 4 do
+    local list, seen = {}, {}
+    for _, place in ipairs(set) do
+      for _, s in ipairs(Zone.encounters(game.cart, state, place, how, period, own)) do
+        local had = seen[s.species]
+        if had then
+          had.minLevel, had.maxLevel = math.min(had.minLevel, s.level), math.max(had.maxLevel, s.level)
+        elseif s.species > 0 then
+          had = { species = s.species, minLevel = s.level, maxLevel = s.level }
+          seen[s.species], list[#list + 1] = had, had
+        end
+      end
+    end
+    if #list > 0 then t[SAFARI_KINDS[how]] = list end
+  end
+  return t
+end
+local function contestTable(p)
+  local t = { land = {} }
+  for i, bug in ipairs(load(G .. "field.BugContest").encounters(game.cart, p.contest)) do
+    t.land[i] = { species = bug.species, minLevel = bug.low, maxLevel = bug.high }
+  end
+  return t
+end
+
 --- The map's wild species right now (time of day, swarms), under Gen 3's area names.
 function EnginePatch.tableFor(id)
-  if not player() then return nil end
+  local p = player()
+  if not p then return nil end
   local ok, out = pcall(function()
+    if mapNumber(id) == p.map then
+      if inContest() then return contestTable(p) end
+      if inSafari() then return safariTable(p) end
+    end
     local r = bankOf(id)
     if not r then return nil end
     local Wild = load(G .. "battle.Wild")
     local hour, t = EnginePatch.localHour(), {}
     if r.u8(0) > 0 then
-      local period = (hour < 4 or hour >= 20) and 2 or hour < 10 and 0 or 1
+      local period = periodNow()
       t.land = {}
       for i = 0, 11 do
         local sp, lv = r.u16(20 + period * 24 + i * 2), r.u8(8 + i)
@@ -477,8 +527,9 @@ function EnginePatch.tableFor(id)
 end
 
 --- A whole encounter by the engine's own rules (ability, radio, swarm, roamers), without the
---- step chance: the first two rolls of Wild.roll are only "does anything appear".
-function EnginePatch.rollSweetScent(id, terrain)
+--- step chance: the first two rolls of Wild.roll are only "does anything appear". `cell`:
+--- where it is to stand (the Safari Zone's six areas each have their own Pokemon).
+function EnginePatch.rollSweetScent(id, terrain, cell)
   local p = player()
   if not p then return nil end
   local ok, enc = pcall(function()
@@ -497,28 +548,37 @@ function EnginePatch.rollSweetScent(id, terrain)
       return math.random(a)
     end
     local surf = terrain == "water"
+    local contest, safari = inContest(), inSafari() and p or nil
+    if safari and cell then safari = setmetatable({ x = cell.x, z = cell.y }, { __index = p }) end
     local species, level, roamer, roamerId = Wild.roll(game.cart, r, random, EnginePatch.localHour(), {
       surf = surf or nil, lead = lead, radio = Wild.radio(game), weather = game.world:weather(p.map),
       roamers = not (p.flags and p.flags["2401"]) and Roamer.atMap(p, p.map) or nil,
-      contest = inContest() and p or nil, safari = inSafari() and p or nil,
+      contest = contest and p or nil, safari = safari,
     })
     if not species then return nil end
     if roamer then
       return { species = species, level = level, personality = roamer.pid, ivs = HgMons.ivsFromList(roamer.ivs),
                roamer = true, record = roamer, roamerId = roamerId }
     end
-    local who = Shiny.identity(game.cart, p, species, nil, true)
+    -- (both make up to four for one with a perfect IV)
+    local who = (contest or safari) and load(G .. "field.BugContest").identity(game.cart, species, nil, p)
+      or Shiny.identity(game.cart, p, species, nil, true)
     return { species = species, level = level, personality = who.pid, ivs = HgMons.ivsFromList(who.ivs) }
   end)
   if not ok then warn("encounter roll", enc) return nil end
   return enc
 end
 
-function EnginePatch.roamerNow()
+--- The roaming legendary on this map as it is now: `species` picks one, since Raikou and
+--- Entei can share a Route.
+function EnginePatch.roamerNow(species)
   local p = player()
   local Roamer = load(G .. "field.Roamer")
   local ok, list = pcall(function() return Roamer.atMap(p, p.map) end)
-  local hit = ok and list and list[1]
+  local hit
+  for _, r in ipairs(ok and list or NOBODY) do
+    if not hit and (species == nil or r.record.species == species) then hit = r end
+  end
   if not hit then return nil end
   local r = hit.record
   return { species = r.species, level = r.level, personality = r.pid, ivs = HgMons.ivsFromList(r.ivs),
@@ -561,9 +621,16 @@ function EnginePatch.startWild(_, enc, opts)
   local Shiny, Contest = load(G .. "battle.Shiny"), load(G .. "field.BugContest")
   local how
   if not enc.roamer then
-    how = { id = { pid = enc.personality, ivs = HgMons.ivsToList(enc.ivs),
+    -- (one that flew in, dived or hid in a phenomenon was never rolled by the engine: no IVs yet,
+    -- but it is still the Pokemon on screen -- its nature, its gender, a shiny one shiny)
+    local ivs = HgMons.ivsToList(enc.ivs)
+    if not ivs then
+      ivs = {}
+      for i = 1, 6 do ivs[i] = math.random(0, 31) end
+    end
+    how = { id = { pid = enc.personality, ivs = ivs,
                    gender = GENDERS[HgMons.gender(enc.species, enc.personality)] or 2 } }
-    if not (how.id.pid and how.id.ivs) then how = nil end
+    if not how.id.pid then how = nil end
     if how and enc.species == 201 then
       local ok, w = pcall(function() return load(G .. "Unown").wild(game) end)
       how.form = ok and w and w.form or nil
@@ -602,6 +669,39 @@ function EnginePatch.startWild(_, enc, opts)
   return true
 end
 
+-- the mod's own wild battles (lib/hg_battles.lua): a plain one, changed before it is first drawn
+local function startOwn(enc, opts, change)
+  local ended = false
+  local ok, err = EnginePatch.startWild(nil, enc, { done = function(result)
+    ended = true
+    HgBattles.stop()
+    if opts.done then opts.done(result) end
+  end })
+  if not ok then return nil, err end
+  if ended then return true end
+  local okC, made, why = pcall(change, game.battle)
+  if not okC or not made then
+    -- (the battle is on all the same: against the one foe alone)
+    HgBattles.stop()
+    warn("battle", okC and why or made)
+  end
+  return true
+end
+
+--- A wild group's leader with the rest of the group on screen (see lib/wild_herd.lua).
+function EnginePatch.startWildHerd(_, enc, herd, opts, WildHerd)
+  return startOwn(enc, opts, function(b) return HgBattles.herd(b, herd, opts, WildHerd) end)
+end
+EnginePatch.endWildHerd = HgBattles.stop
+
+--- Two wild Pokemon at once (see lib/wild_double.lua). `encs` = { first, second }.
+function EnginePatch.startWildDouble(_, encs, opts, WildDouble)
+  return startOwn(encs[1], opts, function(b) return HgBattles.pair(b, encs[2], opts, WildDouble) end)
+end
+function EnginePatch.wildDoubleActive() return HgBattles.double() ~= nil end
+EnginePatch.wildDoubleFoes = HgBattles.foes
+EnginePatch.endWildDouble = HgBattles.stop
+
 function EnginePatch.battleActive() return game ~= nil and game.battle ~= nil end
 function EnginePatch.battleTransitionActive() return game ~= nil and game.battle ~= nil end
 function EnginePatch.setFoeStage(stat, stage)
@@ -611,7 +711,8 @@ function EnginePatch.setFoeStage(stat, stage)
   return true
 end
 function EnginePatch.wildHeldItem(species) return HgMons.wildHeldItem(species) end
-function EnginePatch.sweetScentFail() return false end
+local scentFailed = false -- (nobody was near enough: the engine says so itself)
+function EnginePatch.sweetScentFail() scentFailed = true return true end
 
 -- ------- the Pokemon (lib/hg_mons.lua) --------------------------------------------
 
@@ -726,7 +827,31 @@ function EnginePatch.playerSurfState()
   return surfState
 end
 function EnginePatch.playerBiking() return false end -- (its own ball scene puts the partner away)
-function EnginePatch.playerTraveling() return false end
+
+-- Fly (field/Fly.lua, field/CutIn.lua): the engine's cutscene moves a bird (`flyer`) and the
+-- player's picture (`trainer`) over the screen; lib/fly_mount.lua draws a Pokemon for the bird.
+local flight -- the running Fly's Show
+local stageBird = { bird = {} }
+function EnginePatch.flyMoveId() return 19 end
+function EnginePatch.playerTraveling()
+  if flight and (flight.done or not game or game.motion ~= flight) then flight = nil end
+  return flight ~= nil
+end
+--- The cutscene's stage while there is a bird to draw, or nil.
+function EnginePatch.flyStage()
+  local s = EnginePatch.playerTraveling() and flight.pictures and flight.pictures[1]
+  return s and s.flyer and s.trainer and s.flyer.shown and s or nil
+end
+--- Whether it carries the player: the trainer's two riding poses.
+function EnginePatch.flyCarrying(s)
+  local move = s.trainer.move
+  return s.trainer.shown ~= false and (move == 2 or move == 3)
+end
+function EnginePatch.flyAnims(out)
+  for i = #out, 1, -1 do out[i] = nil end
+  if EnginePatch.flyStage() then out[1] = stageBird end
+  return #out
+end
 function EnginePatch.healingActive() return false end
 function EnginePatch.leadingNpc() return false end
 function EnginePatch.playerPose() return false end
@@ -1105,6 +1230,72 @@ end
 
 -- ------- install ------------------------------------------------------------------
 
+-- Sweet Scent called wild Pokemon over by itself: the engine's "nothing here" line (event 2018)
+-- is not said once.
+local NOTHING_CAME = 2018
+local function hushNothing()
+  local events = game.events
+  events.begin = function(self, id, ...)
+    events.begin = nil -- (back to the class's own)
+    if id == NOTHING_CAME then return end
+    return self:begin(id, ...)
+  end
+end
+
+local function wrapOptional(hooks, wrap)
+  -- in place of its instant battle (lib/spawn_manager.lua sweetScent)
+  wrap("scent", function(orig) return function(self, ...)
+    if hooks.sweetScent and self == game then
+      scentFailed = false
+      local okS, handled = pcall(hooks.sweetScent)
+      if not okS then warn("Sweet Scent", handled)
+      elseif handled == true then
+        if not scentFailed then hushNothing() end
+        return nil
+      end
+    end
+    return orig(self, ...)
+  end end)
+  wrap("flyStart", function(orig) return function(self, slot, ...)
+    local mon = self.player and self.player.party[slot]
+    if hooks.flyStarted and mon then pcall(hooks.flyStarted, HgMons.wrap(mon)) end
+    local task = orig(self, slot, ...)
+    flight = self.motion
+    return task
+  end end)
+  -- the bird is one cell of the flight's pictures, drawn where the engine keeps it between
+  -- the banner, the player and the streaks: ours is drawn from that very call
+  wrap("uiCell", function(orig) return function(cart, path, tilesId, cellsId, index, ...)
+    local cell = orig(cart, path, tilesId, cellsId, index, ...)
+    if path ~= "a/0/9/3" or tilesId ~= 11 or cellsId ~= 12 then return cell end
+    return function(x, y)
+      local s = EnginePatch.flyStage()
+      if live and live[1] and s and s.rider ~= "lance" and hooks.flyMountActive and hooks.flyMountActive() then
+        local g, f = love.graphics, s.flyer
+        g.push("all")
+        g.scale(1 / f.scale)
+        g.translate(-math.floor(f.x), -math.floor(f.y))
+        local okD, drawn = pcall(hooks.flyMountDraw, s)
+        g.pop()
+        if okD and drawn then return end
+        if not okD then warn("Fly Mount", drawn) end
+      end
+      return cell(x, y)
+    end
+  end end)
+  -- carrying the player it is under them (they sit on it), and it does not turn like the bird
+  wrap("showDraw", function(orig) return function(self, ...)
+    local s = self == flight and hooks.flyMountActive and hooks.flyMountActive() and EnginePatch.flyStage()
+    if not s then return orig(self, ...) end
+    local f = s.flyer
+    local behind, turn = f.behind, f.turn
+    f.behind, f.turn = behind or EnginePatch.flyCarrying(s), 0
+    local okD, err = pcall(orig, self, ...)
+    f.behind, f.turn = behind, turn
+    if not okD then error(err, 0) end
+  end end)
+end
+
 function EnginePatch.install(hooks, log)
   if EnginePatch._installed then return true end
   modLog = log
@@ -1118,11 +1309,13 @@ function EnginePatch.install(hooks, log)
   if type(Host._vividWorldsOff) == "function" then pcall(Host._vividWorldsOff) end
   Host._vividWorldsOff = EnginePatch.uninstall
 
+  HgBattles.onError(warn)
   local on = { true }
   live = on
   local function wrap(name, make)
-    local spec = EnginePatch.TARGETS[name]
+    local spec = EnginePatch.TARGETS[name] or EnginePatch.OPTIONAL[name]
     local m = load(spec.mod)
+    if not m or type(m[spec.field]) ~= "function" then return end
     local orig = m[spec.field]
     local ours = make(orig)
     -- (`on` off: straight through, for a copy another mod still holds on to)
@@ -1205,6 +1398,8 @@ function EnginePatch.install(hooks, log)
     return result
   end end)
 
+  wrapOptional(hooks, wrap)
+
   EnginePatch._installed = true
   return true
 end
@@ -1213,7 +1408,7 @@ function EnginePatch.uninstall()
   if not EnginePatch._installed then return end
   if live then live[1] = false end
   for name, pair in pairs(originals) do
-    local spec = EnginePatch.TARGETS[name]
+    local spec = EnginePatch.TARGETS[name] or EnginePatch.OPTIONAL[name]
     local m = load(spec.mod)
     if m[spec.field] == pair[2] then m[spec.field] = pair[1] end
     originals[name] = nil
@@ -1221,7 +1416,8 @@ function EnginePatch.uninstall()
   local Host = load("src.core.Game4")
   if Host and Host._vividWorldsOff == EnginePatch.uninstall then Host._vividWorldsOff = nil end
   if tops then tops:reset() end
-  game = nil
+  HgBattles.stop()
+  game, flight = nil, nil
   locks, message, npc = {}, nil, nil
   EnginePatch._blocks, EnginePatch._installed = nil, nil
 end

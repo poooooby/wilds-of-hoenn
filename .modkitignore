@@ -52,6 +52,7 @@ tests/form_source_unit_test.lua
 tests/grass_cover_unit_test.lua
 tests/hd_field_unit_test.lua
 tests/health_bar_unit_test.lua
+tests/hg_battles_unit_test.lua
 tests/hg_mons_unit_test.lua
 tests/hg_pictures_unit_test.lua
 tests/hg_tops_unit_test.lua

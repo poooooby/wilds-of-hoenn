@@ -110,7 +110,7 @@ end
 --- Whether engine species `species` is the roaming legendary while it is still out
 --- (EnginePatch.roamerNow: active, not caught or defeated). Never throws.
 function Bridge.isRoamingSpecies(species)
-  local ok, now = pcall(function() return EnginePatch.roamerNow and EnginePatch.roamerNow() end)
+  local ok, now = pcall(function() return EnginePatch.roamerNow and EnginePatch.roamerNow(tonumber(species)) end)
   return ok and type(now) == "table" and tonumber(now.species) == tonumber(species)
 end
 

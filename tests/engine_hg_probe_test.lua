@@ -87,5 +87,29 @@ check(EnginePatch.inScene({}, 0, 0) and not EnginePatch.inScene({}, 300, 0) and 
   "only what can be on the screen is drawn")
 check(EnginePatch.inScene({ zoom = 0.5 }, 300, 0), "...zoomed out: everything")
 
+-- the optional wraps (Sweet Scent, Fly Mount): the engine still has each
+for name, spec in pairs(EnginePatch.OPTIONAL) do
+  local okM, m = pcall(require, spec.mod)
+  check(okM and type(m) == "table" and type(m[spec.field]) == "function", "optional " .. name .. ": " .. spec.mod .. "." .. spec.field)
+end
+-- what lib/hg_battles.lua bends into the group battle and the two-on-one
+do
+  local B = "src.core.game4.battle."
+  for path, names in pairs({
+    ["MotionView"] = "battler ball effects slide", ["anim.Pictures"] = "scenery",
+    ["Portrait"] = "timing lift get", ["Animation"] = "center fallen part throw open side", ["Opening"] = "send",
+    ["Printer"] = "start", ["Capture"] = "roll", ["Carry"] = "away", ["Roster"] = "first mon keep hasSpace",
+    ["Rules"] = "boost hold message trappedBy mon", ["Stats"] = "count", ["Words"] = "ability",
+    ["Encounter"] = "_ready _display _text _line _choose _act _throw _blocked _queueDouble _resolveDoubleTurn _escape "
+      .. "_finish _advance _syncActive _spent _catchSpoils _gotcha intro lineup living places mons",
+  }) do
+    local m = require(B .. path)
+    for name in names:gmatch("%S+") do
+      if type(m[name]) ~= "function" then check(false, B .. path .. "." .. name .. " is there") end
+    end
+  end
+  check(type(require("src.core.game4.dex.Seen").see) == "function", "the battle pieces are all there")
+end
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("engine_hg_probe_test: all passed")

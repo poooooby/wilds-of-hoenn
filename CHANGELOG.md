@@ -8,10 +8,12 @@
   Gen1Recomp, so expect things to break now and then until the mod catches up. Wild Pokémon roam Johto and Kanto and battle you as
   the exact Pokémon you see; they flee, chase, hunt, sleep and live in groups; your partner
   follows in the mod's art, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
-  party menu. Sky birds, sea life and Phenomena are there too, and birds land
-  on the roofs and treetops of towns. The options are in the game's own OPTIONS screen, under
-  VIVID WORLDS, and Species Sizes works there with the
-  game's High Res Models option on.
+  party menu. Walk into a pack or herd and the whole group shows up in the battle, and a sea bird
+  brings the fish it caught. Safari Zone, Bug-Catching Contest and roaming Pokémon are met on the
+  map too, Sweet Scent and Honey draw wild Pokémon to you, and Fly Mount has your own Pokémon carry
+  you. Sky birds, sea life and Phenomena are there as well, and birds land on the roofs and
+  treetops of towns. The options are in the game's own OPTIONS screen, under VIVID WORLDS, and
+  Species Sizes works there with the game's High Res Models option on.
 
 ### Fixed
 
