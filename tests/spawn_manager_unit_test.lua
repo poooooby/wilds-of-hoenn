@@ -286,6 +286,52 @@ do
     if act.kind == "ow_zzz" and (act.i == 99000 + mates[1].id or act.i == 99000 + mates[2].id) then zz = zz + 1 end
   end
   eq(zz, 2, "...z's over each of them")
+  -- asleep they lie still: no shifting about, no buzzing, no turning, in a pack or a swarm
+  for _, m in ipairs(mates) do function m.renderer:holdIdle() self.anim = "hold" end end
+  local realSocial = g.social
+  for _, social in ipairs({ "pack", "swarm" }) do
+    g.social = social
+    for _ = 1, 60 do sm.ticks = sm.ticks + 1 for _, m in ipairs(mates) do sm:_tickRider(m) end end
+    local still, asleep = true, true
+    local at = {}
+    for i, m in ipairs(mates) do at[i] = { m.px, m.py, m.facing } end
+    for _ = 1, 1600 do
+      sm.ticks = sm.ticks + 1
+      for i, m in ipairs(mates) do
+        sm:_tickRider(m)
+        if m.px ~= at[i][1] or m.py ~= at[i][2] or m.facing ~= at[i][3] or m.riderMoving then still = false end
+        if m.renderer.anim ~= "sleep" then asleep = false end
+      end
+    end
+    check(still, "a sleeping " .. social .. "'s members never move or turn")
+    check(asleep, "...and sleep all the while")
+  end
+  g.social = realSocial
+  -- one off its place walks there before it lies down
+  mates[1].px = leader.px + 60
+  sm.ticks = sm.ticks + 1
+  sm:_tickRider(mates[1])
+  check(mates[1].riderMoving and not mates[1].riderAnim, "one off its place walks back, not sliding asleep")
+  for _ = 1, 80 do sm.ticks = sm.ticks + 1 sm:_tickRider(mates[1]) end
+  eq(mates[1].renderer.anim, "sleep", "...then lies down")
+  -- the leader waking: a member sleeps on for its lag, then wakes, never on its feet between
+  for _, m in ipairs(mates) do m.renderer.info.wake = {} end
+  leader.eco.waking, leader.eco.groupAnim = true, "wake"
+  local seen, woke = true, 0
+  for _ = 1, vc.joinLag[2] do
+    sm.ticks = sm.ticks + 1
+    for _, m in ipairs(mates) do
+      sm:_tickRider(m)
+      if not m.riderAnim or (m.renderer.anim ~= "sleep" and m.renderer.anim ~= "wake") then seen = false end
+    end
+  end
+  for _, m in ipairs(mates) do if m.renderer.anim == "wake" then woke = woke + 1 end end
+  check(seen and woke == 2, "the leader waking: each sleeps on, then wakes")
+  -- a leader / member with no sleeping art: lying still on Idle's first frame
+  leader.eco = { kind = "sleep", sleeping = true, zzz = 0 }
+  for _, m in ipairs(mates) do m.renderer.info.sleep = nil end
+  for _ = 1, vc.joinLag[2] + 2 do sm.ticks = sm.ticks + 1 for _, m in ipairs(mates) do sm:_tickRider(m) end end
+  check(mates[1].renderer.anim == "hold" and mates[1].riderAnim, "no sleeping art: its group lies still too")
   vc.join.pack = realJoin
   -- the leader burrows (lib/eco_burrow.lua): its group goes down and up with it, a moment late
   leader.eco = nil

@@ -640,27 +640,40 @@ local function riderPose(e, l, g, v, now, rng)
     v.aside = nil
     return "attack", 1, "walk"
   end
-  local ga = l.eco and l.eco.groupAnim
+  local asleep = l.eco and l.eco.sleeping and not l.eco.waking
+  local ga = l.eco and (l.eco.groupAnim or (asleep and "hold")) or nil
   if ga then
     v.aside = nil
     if v.gaEco ~= l.eco then
       -- the leader starts something: this one joins in, or just looks about
-      v.gaEco, v.ga = l.eco, ga
+      v.gaEco, v.ga, v.before = l.eco, ga, nil
       v.joins = l.eco.sleeping or rng(1, 100) <= (c.join[g.social] or 100) -- (a group sleeps together)
       v.joinAt, v.poseSpeed = now + rng(c.joinLag[1], c.joinLag[2]),
         c.poseSpeed[1] + (c.poseSpeed[2] - c.poseSpeed[1]) * rng(0, 1000) / 1000
       if not v.joins then v.face = FACINGS[rng(1, 4)] end
     elseif v.ga ~= ga then
-      v.ga = ga -- the same pose going on (a nap waking): with a short lag of its own
+      v.before, v.ga = v.ga, ga -- the same pose going on (a nap waking): with a short lag of its own
       v.joinAt = now + rng(0, math.floor(c.joinLag[2] / 2))
     end
-    if v.joins and now >= v.joinAt then
+    -- (one still walking to its place gets there first: no sliding along in a pose)
+    if v.joins and now >= v.joinAt and not e.riderMoving then
       local r = e.renderer
+      if asleep then
+        v.asleep = true
+        -- its own sleeping pose; without one it lies still
+        return EcoSleep.animFor(e) or "hold", v.poseSpeed
+      end
+      if ga == "nap" then v.asleep = true end
       -- a back-view pose (Sit, LookUp) turns it away from the camera too
       local f = r and r.isPmd and PmdRenderer.facingOf(r.info, ga)
       if f then e.facing = f end
       -- the leader getting up again / looking back down: so does it
       return ga, l.eco.unwinding and -v.poseSpeed or v.poseSpeed
+    end
+    if v.joins and v.before and not e.riderMoving then
+      -- (the leader waking: this one sleeps on for its lag, not up on its feet in between)
+      v.asleep = true
+      return v.before == "nap" and "nap" or EcoSleep.animFor(e) or "hold", v.poseSpeed
     end
     return nil
   end
@@ -781,6 +794,11 @@ function SpawnManager:_tickRider(e, ctx)
   if not v then v = SpawnManager._riderVary() e.vary = v end
   local rng, now = math.random, self.ticks or 0
   local land = e.terrain ~= "water"
+  -- the leader asleep or holding a pose (or this one doing its own): it keeps to its spot
+  local leaderRests = land and not l.moving and l.eco and (l.eco.sleeping or l.eco.groupAnim) and true or false
+  local rests = leaderRests or v.aside ~= nil
+  local wasAsleep = v.asleep
+  v.asleep = nil -- (set again by riderPose below)
   -- the group on the move (and a moment after, while the others catch up): all face the
   -- leader's way, nobody does its own thing; only a group standing still looks about
   if l.moving then g.movedAt = now end
@@ -813,7 +831,8 @@ function SpawnManager:_tickRider(e, ctx)
   if not g.spread then g.spread = SpawnManager._groupSpread(l.renderer) end
   local spread = g.spread or 1
   -- now and then a land member shifts about its place (a swarm buzzes instead)
-  if land and g.social ~= "swarm" and not l.moving and due(v, "millAt", now, c.mill.every, rng) then
+  if land and g.social ~= "swarm" and not l.moving and due(v, "millAt", now, c.mill.every, rng)
+    and not rests then
     v.mx, v.my = rng(-c.mill.px, c.mill.px), rng(-c.mill.px, c.mill.px)
   end
   local esc = g.escort
@@ -874,8 +893,8 @@ function SpawnManager:_tickRider(e, ctx)
     tx, ty = l.px + (tx - l.px) * 0.5, l.py + (ty - l.py) * 0.5
     if not spotOk(e, v, tx, ty) then tx, ty = l.px, l.py end
   end
-  if g.social == "swarm" then
-    -- a swarm's members never sit still: each buzzes round its place
+  if g.social == "swarm" and not leaderRests then
+    -- a swarm's members never sit still (but asleep): each buzzes round its place
     local ph = (now + e.rider * 13) / gcfg.swarmWobbleTicks * math.pi * 2
     tx, ty = tx + math.cos(ph) * gcfg.swarmWobble, ty + math.sin(ph * 1.3) * gcfg.swarmWobble * 0.6
   end
@@ -903,7 +922,7 @@ function SpawnManager:_tickRider(e, ctx)
     local wx, wy = g.scatterX - e.px, g.scatterY - e.py
     if math.abs(wx) > math.abs(wy) then e.facing = wx > 0 and "right" or "left"
     else e.facing = wy > 0 and "down" or "up" end
-  elseif not e.riderMoving then
+  elseif not e.riderMoving and not (wasAsleep and leaderRests) and not (v.aside and v.aside.anim == "nap") then
     -- standing about: it looks its own way now and then, else the leader's
     if due(v, "lookAt", now, c.look.every, rng) then
       v.face = rng(1, 3) == 1 and nil or FACINGS[rng(1, 4)]
@@ -942,7 +961,10 @@ function SpawnManager:_tickRider(e, ctx)
   end
   local anim, aspeed, fallback
   if not scattered then anim, aspeed, fallback = riderPose(e, l, g, v, now, rng) end
-  if anim and r and r.isPmd and r.advanceAs then
+  if anim == "hold" and r and r.isPmd and r.holdIdle then
+    r:holdIdle()
+    e.riderAnim = true
+  elseif anim and r and r.isPmd and r.advanceAs then
     r:advanceAs(anim, aspeed, fallback or "idle")
     e.riderAnim = true
   else
@@ -1737,7 +1759,8 @@ local function poseOf(e)
   local pose = ActorRenderer.POSE_STAND
   if e.moving or e.riderMoving then
     pose = e.stepParity and ActorRenderer.POSE_WALK_A or ActorRenderer.POSE_WALK_B
-  elseif e.floater then
+  elseif e.floater and not ((e.eco and e.eco.sleeping and not e.eco.waking) or (e.rider and e.vary and e.vary.asleep)) then
+    -- (hovering in place; asleep it holds still)
     pose = ActorRenderer.idleFlapPose(e.flapClock, Config.IDLE_FLAP_TICKS)
   end
   if e.owPose then pose = e.owPose end -- set by the Battler's skirmish
@@ -1884,7 +1907,7 @@ function SpawnManager:collectActors(actors, camX, camY)
       local sleep, zage = e.eco, e.eco and e.eco.zzz
       if not (sleep and sleep.sleeping) and e.rider and e.group then
         local l = self.entities[e.group.leader]
-        sleep = l and l.eco
+        sleep = e.vary and e.vary.asleep and l and l.eco or nil -- (once it lies down itself)
         zage = sleep and sleep.zzz and sleep.zzz - ((e.vary and e.vary.reactLag) or 8)
       end
       if sleep and sleep.sleeping and not sleep.waking and zage and zage >= 0 then

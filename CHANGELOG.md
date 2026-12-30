@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Sleeping groups lie still. The Pokémon around a sleeping leader used to slide and circle about in
+  their sleeping pose (swarms like Zubat most of all); now each walks to its spot, lies down and
+  stays there until the group wakes. Sleeping flyers in HGSS / PokeMMO style no longer flap.
+
 ## 2.4.7 (2026-12-30)
 
 ### Fixed
