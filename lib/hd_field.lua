@@ -342,8 +342,10 @@ end
 
 --- The scale a panel pipeline stands our art up at: its Species Sizes factor (library
 --- installed and on), else 1.
+--- (`ownSizes`: HeartGold / SoulSilver with High Res Models on, our own pictures, no library)
+HdField.ownSizes = false
 function HdField.panelFactor(mod, path)
-  if not activeCached(mod) then return 1 end
+  if not (HdField.ownSizes or activeCached(mod)) then return 1 end
   return math.max(MIN_SCALE, math.min(MAX_SCALE, HdField.speciesFactor(path)))
 end
 

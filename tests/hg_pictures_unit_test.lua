@@ -22,6 +22,10 @@ do
   check(w == 48 and h == 48 and k == 1, "a renderer that fails: the plain box")
 end
 
+-- tufts of grass at the feet
+check(Pictures.tufts(20) == 1 and Pictures.tufts(32) == 1 and Pictures.tufts(38) == 2 and Pictures.tufts(500) == 2
+  and Pictures.tufts(nil) == 1, "wide ones stand behind several tufts of grass")
+
 -- the feet: the scene lowers a picture by (height - feet) world units, seen from above
 do
   local view = { sin = 0.75, cos = 0.66 }

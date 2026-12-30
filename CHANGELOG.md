@@ -10,7 +10,8 @@
   follows in the mod's art, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
   party menu. Sky birds, sea life and Phenomena are there too, and birds land
   on the roofs and treetops of towns. The options are in the game's own OPTIONS screen, under
-  VIVID WORLDS.
+  VIVID WORLDS, and Species Sizes works there with the
+  game's High Res Models option on.
 
 ### Fixed
 

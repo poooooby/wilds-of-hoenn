@@ -955,6 +955,12 @@ end
 
 -- ------- drawing ------------------------------------------------------------------
 
+--- Is the scene drawn finer than the DS's own pixels (the game's High Res Models option)? Only
+--- then are there enough of them to show a species smaller than its art (Species Sizes).
+function EnginePatch.highRes()
+  return game ~= nil and type(game.options) == "table" and game.options.highResModels == true
+end
+
 --- Our actors are stood up in a 3D world, each as a picture of its own.
 function EnginePatch.cardActors() return true end
 EnginePatch.liftsActors = true -- (an actor's `rise`: world px over the ground, a bird in the air)
@@ -989,8 +995,51 @@ function EnginePatch.inScene(scene, dx, dy)
   return dx > -200 and dx < 200 and dy > -176 and dy < 176
 end
 
+-- TALL GRASS stands in front of the feet of whoever is on its tile, but the scene only does that
+-- for someone exactly on a tile: the partner standing a little off it (its spacing) and the
+-- members of a group beside their leader stood on top of the grass. Whoever rests off its tile
+-- gets tufts of its own at its feet (tiles of the scene's own list, for one frame); one on the
+-- move takes its tile's, as the game's own do. Wide ones get several side by side.
+local function clearTufts()
+  local tiles = game.scene and game.scene.grass and game.scene.grass.tiles
+  for i = tiles and #tiles or 0, 1, -1 do
+    if tiles[i].wohTuft then table.remove(tiles, i) end
+  end
+end
+
+local function coverFeet(e, a, r)
+  local tiles = game.scene and game.scene.grass and game.scene.grass.tiles
+  if not tiles or e.y or not r then return end
+  local act = r.act
+  if (tonumber(r.recall) or 1) < 0.5 or (tonumber(r.alpha) or 1) < 0.4 then return end
+  if act and ((tonumber(act.sink) or 0) > 0.5 or (tonumber(act.dy) or 0) < -4) then return end
+  local p = player()
+  if a._gAt ~= game.time then
+    a._gMoving, a._gAt = a._gx ~= a.x or a._gy ~= a.y, game.time
+    a._gx, a._gy = a.x, a.y
+  end
+  local cell = a._gCell or {}
+  a._gCell = cell
+  cell.map, cell.x, cell.z = p.map, math.floor(e.x + 0.5), math.floor(e.z + 0.5)
+  if e.target then return end -- (the engine's own step)
+  if a._gMoving then e.target = cell return end
+  local okW, w, _, k = pcall(r.drawSize, r, a.facing)
+  local n = HgPictures.tufts(okW and w and w * (k or 1))
+  local centred = e.x % 1 == 0 and e.z % 1 == 0
+  if centred and n == 1 then return end
+  e.followFrom = cell -- (no shadow on the grass)
+  for i = 1, n do
+    local x = e.x + (i - (n + 1) / 2)
+    local kind = tileAt(math.floor(x + 0.5), cell.z)
+    if kind == 2 or kind == 3 then
+      tiles[#tiles + 1] = { map = p.map, x = x, z = e.z, kind = kind, occupied = true, wohTuft = true }
+    end
+  end
+end
+
 local function buildCast(hooks, cast)
   local p = player()
+  clearTufts()
   local HdField = V.require("hd_field")
   if HdField.notePanelAsk then HdField.notePanelAsk() end
   V.require("panel_marks").LABEL = 224
@@ -1024,6 +1073,7 @@ local function buildCast(hooks, cast)
           c.z = c.z + near / 16
         end
         c.scale, c.white, c.large = (c.scale or 1) * k, nil, nil
+        coverFeet(c, moved, r)
       end
     end
   end
@@ -1043,6 +1093,8 @@ local function buildCast(hooks, cast)
         e.z = e.z + near / 16
         e.sprite = a.kind == "wild_mon" and monSprite or HgPictures.MARK_SPRITE
         e.frame, e.map = 0, p.map
+        e.target, e.followFrom = nil, nil
+        if a.kind == "wild_mon" then coverFeet(e, a, a.renderer) end
         cast[#cast + 1] = e
       elseif k then
         warn("drawing " .. tostring(a.kind), k)

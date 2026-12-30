@@ -147,7 +147,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Portraits** | ON / OFF | ON | Your partner's portrait in its messages. |
 | **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
 | **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
-| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView. |
+| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView, or **High Res Models** (in the game's OPTIONS) in HeartGold and SoulSilver. |
 
 ## 💾 Installation
 

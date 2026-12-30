@@ -255,6 +255,9 @@ check(near(HdField.panelFactor(mod, rat), 0.8) and near(HdField.panelFactor(mod,
   "panels: the whole Species Sizes factor is the panel's scale (no card cap)")
 fieldOn = false
 check(HdField.panelFactor(mod, rat) == 1, "panels: the library's Field HD off -> scale 1")
+HdField.ownSizes = true
+check(near(HdField.panelFactor(mod, rat), 0.8), "...but the DS scene (High Res Models) needs no library")
+HdField.ownSizes = false
 fieldOn = true
 HdField.frame = HdField.PANEL_TICKS + 1
 check(not HdField.panels(), "panels: off again once no pipeline asked for a while")

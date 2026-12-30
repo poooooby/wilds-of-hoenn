@@ -71,6 +71,18 @@ local OM = require("src.ui.OptionsMenu").new({}, { rows = {} })
 check(OM.sub and OM.view == OM.rows and OM.index == 1 and OM.scroll == 0 and getmetatable(OM).update,
   "an Options sub-page is built as openOptionsPage builds one")
 
+-- the tufts engine_hg puts at the feet of one standing off its tile: drawn once, then dropped
+do
+  local grass = require("src.core.game4.field.Grass").new({}, { tile = function() return 2 end })
+  grass.frame = function() return "pose" end
+  grass.tiles[1] = { map = 1, x = 4.4, z = 5, kind = 2, occupied = true, wohTuft = true }
+  local seen = 0
+  for _ = 1, 2 do grass:each(1, 0, function(x) if x == 4.4 then seen = seen + 1 end end) end
+  check(seen == 1 and #grass.tiles == 0, "a tuft of ours lasts one frame")
+  check(grass:cover(1, { x = 4.4, z = 5, followFrom = { x = 4, z = 5 } }) and #grass.tiles == 0,
+    "...and followFrom keeps the shadow off the grass without one of the engine's")
+end
+
 check(EnginePatch.inScene({}, 0, 0) and not EnginePatch.inScene({}, 300, 0) and not EnginePatch.inScene({}, 0, -300),
   "only what can be on the screen is drawn")
 check(EnginePatch.inScene({ zoom = 0.5 }, 300, 0), "...zoomed out: everything")

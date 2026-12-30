@@ -558,6 +558,7 @@ return function(mod)
     followerTick = function(game)
       EnginePatch.retryUnlocks() -- (a lock of ours the engine would not let go of yet)
       HdField.beginFrame()
+      HdField.ownSizes = EnginePatch.highRes ~= nil and EnginePatch.highRes()
       GrassCover.prepare() -- (gen3-hd-sprites: the tagged tuft copies asked for by the last draw)
       -- SuperVoxel69's 3D cards (lib/voxel_cards.lua): its capture draws our sheets at their own
       -- size (gen3-hd-sprites does not grow them there), and turns any pixel half see-through or

@@ -71,6 +71,12 @@ function HgPictures.feetOf(height, k, view, near)
   return height + ((near or 0) * sin - HgPictures.BELOW * k) / cos
 end
 
+--- How many tufts of grass (16 px each) stand in front of the feet of art `w` px
+--- wide (never more than two: past that it is wings, not feet). Pure (tested).
+function HgPictures.tufts(w)
+  return math.max(1, math.min(2, math.ceil(((tonumber(w) or 16) - 16) / 16)))
+end
+
 HgPictures.NEAR = 14     -- enough that what hangs under the feet is not under the ground
 HgPictures.NEAR_TOP = 64 -- over the trees and hills in front too
 
