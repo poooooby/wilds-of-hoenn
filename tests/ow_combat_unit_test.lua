@@ -65,6 +65,10 @@ do
   check(OwCombat.canFight(mon({ hp = 14 }), deps, { resumeFrac = 0.25 }), "...but can again once healed past it")
   check(not OwCombat.canFight(mon({ pp = { 0, 0, 0 } }), deps, {}), "with no PP it cannot")
   check(not OwCombat.canFight(nil, deps, {}), "no Pokemon cannot")
+  check(OwCombat.exhausted(mon({ hp = 1 }), deps), "at 1 HP it is worn out")
+  check(not OwCombat.exhausted(mon({ hp = 2 }), deps), "healed at all it is not (it walks along again)")
+  check(OwCombat.exhausted(mon({ pp = { 0, 0, 0 } }), deps), "every attack out of PP: worn out")
+  check(not OwCombat.exhausted(mon({ moves = { 3 }, pp = { 5 } }), deps), "only status moves, no attack to run out of: not worn out")
 end
 
 -- ------- who goes first

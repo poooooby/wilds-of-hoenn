@@ -995,6 +995,15 @@ do
   local waited = 0
   while b.mode == "rest" and waited < cfg.restCheck * 2 do b:step(env(mon)) waited = waited + 1 end
   eq(waited, cfg.restCheck, "healed right after a check, it waits one whole restCheck")
+  -- a small Potion brings it out too, as a new map did: it only cannot fight yet
+  local low = mon
+  b:reset()
+  low.hp = 1
+  for _ = 1, 3 do b:step(env(low)) end
+  eq(b.mode, "rest", "1 HP: in its ball")
+  low.hp = 2
+  for _ = 1, cfg.restCheck + 1 do b:step(env(low)) end
+  check(b.mode == "emerge" and not b.away, "healed to 2 HP: out again")
   eq(b.mode, "emerge", "...then grows back out")
 end
 

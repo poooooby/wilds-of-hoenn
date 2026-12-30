@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A partner on the FIGHT role resting in its ball at 1 HP comes back out as soon as it is healed.
+  After a small heal it used to stay gone until you entered another map.
+- A partner on the FIGHT role that knows no damaging move (Metapod) walks with you instead of
+  staying in its ball.
+
 ## 2.4.6 (2026-12-29)
 
 ### Fixed

@@ -189,10 +189,7 @@ function OverworldBattle:_moveTo(tx, ty, speed)
   return self.wx == tx and self.wy == ty
 end
 
-local function exhaustedNow(mon, deps)
-  if (tonumber(mon.hp) or 0) <= 1 then return true end
-  return #OwCombat.usableMoves(mon, deps) == 0
-end
+local exhaustedNow = OwCombat.exhausted
 
 -- ---------------------------------------------------------------- targets
 
@@ -766,12 +763,14 @@ function OverworldBattle:_mode_cry(env)
   return state(self, env, { moving = false })
 end
 
--- inside the player until healed
+-- inside the player until healed at all: out again by the rule that sent it in, the one a map
+-- change goes by too. (It waited for `resumeFrac` of its HP before: after a small Potion it
+-- stayed gone until the next map brought it out.) Below that it walks along without fighting.
 function OverworldBattle:_mode_rest(env)
   local cfg = self.cfg
   self.wx, self.wy = env.fpx, env.fpy
   self.away = true
-  if self.t % cfg.restCheck == 0 and OwCombat.canFight(env.mon, self.combatDeps, cfg) then
+  if self.t % cfg.restCheck == 0 and not exhaustedNow(env.mon, self.combatDeps) then
     self.mode, self.t, self.away = "emerge", 0, false
   end
   return state(self, env, { moving = false })

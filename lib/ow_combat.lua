@@ -41,6 +41,18 @@ function OwCombat.usableMoves(mon, deps)
   return out
 end
 
+--- Worn out, so it rests in its ball: at 1 HP, or every damaging move out of PP. One that
+--- knows no damaging move at all (Metapod) is not: it never fights, it just walks along.
+function OwCombat.exhausted(mon, deps)
+  if (tonumber(mon.hp) or 0) <= 1 then return true end
+  if #OwCombat.usableMoves(mon, deps) > 0 then return false end
+  for _, id in ipairs(moveIds(mon, deps)) do
+    local row = id and id > 0 and deps.moveRow(id)
+    if row and row.power > 0 then return true end
+  end
+  return false
+end
+
 --- Can this Pokemon take part in a skirmish: healthy enough and able to attack.
 function OwCombat.canFight(mon, deps, cfg)
   if type(mon) ~= "table" then return false end

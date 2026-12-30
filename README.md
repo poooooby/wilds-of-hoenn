@@ -52,7 +52,8 @@ A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3
 - 🫂 **Follower:** your lead Pokémon walks behind you. Face it and press A to **Pet**, **Play**
   or **Talk**, which raises friendship. Its portrait and mood reflect its health and your bond.
 - ⚔️ **Battler:** stand still and it fights wild Pokémon around you with its real moves, earning
-  EXP (Exp. Share works). It never faints, and new moves and evolutions are offered after a fight.
+  EXP (Exp. Share works). It never faints: at 1 HP it rests in its ball until you heal it. New moves and evolutions are
+  offered after a fight.
 - 🍂 **Forager:** on routes and in caves it digs up items as you walk. Friendlier partners find
   more and rarer items, and a partner with **Pickup** is a natural: it finds them sooner and
   turns up rare ones more often. **Honey Gather** turns up Honey, **Harvest**, **Cud Chew**,
