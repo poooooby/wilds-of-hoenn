@@ -784,8 +784,15 @@ do
   check(sky:_perches() == sky.perches, "the flat view: the town's perch spots")
   HdField.cards = true
   HdField.notePanelAsk()
-  eq(sky:_perches(), nil, "panels: none")
+  eq(sky:_perches(), nil, "panels, heights unknown: none")
   eq(sky:_spawnPercher(), false, "...so no bird perches")
+  -- a pipeline that can say how high the tops are: perching, on the spots it knows
+  local known, other = { x = 3, y = 3, lift = 6 }, { x = 5, y = 3, lift = 6 }
+  local able = SkyFlyers.new(mod, { heights = { ready = function() return true end,
+    at = function(_, s) return s == known and { up = 40, dx = 0, dz = 0 } or nil end } })
+  able.perches = sky.perches
+  check(able:_perches() == able.perches, "heights known: the perch spots")
+  check(able:_standable(known) and not able:_standable(other), "...only those with a known top")
   sky.cam = { x = 0, y = 0 }
   sky.pool = { { species = 1, weight = 1 } }
   eq(sky:_spawnPasser(), false, "...and none passes high over the field (only swoopers)")

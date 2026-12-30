@@ -68,7 +68,7 @@ function VoxelCards.sizeOf(r, facing)
 end
 
 function VoxelCards.new(mod)
-  return setmetatable({ mod = mod, w = {}, h = {}, wait = 0, actors = nil, hookWait = 0, keys = {} }, VoxelCards)
+  return setmetatable({ mod = mod, w = {}, h = {}, up = {}, sit = {}, wait = 0, actors = nil, hookWait = 0, keys = {} }, VoxelCards)
 end
 
 -- CARD HAND-OVER (SuperVoxel69 0.1.10+, `exports.actors`): a renderer hands SuperVoxel69 its
@@ -166,6 +166,31 @@ function VoxelCards:fill(list, count)
   return n
 end
 
+--- Stands the cards of birds on a perch (kind "sky_perch", lib/sky_draw.lua) up on its real
+--- top, after SuperVoxel69 has placed everything on the ground: `placeAt` = its own ground
+--- height at a point, asked without a width, so a model there does not push the card aside.
+--- A shadow only under one that sits. Pure over its list.
+function VoxelCards:raise(list, count, placeAt)
+  local ups = self.up
+  if next(ups) == nil then return 0 end
+  local n = 0
+  for i = 1, count or 0 do
+    local r = list[i]
+    if type(r) == "table" and r.wx and r.wz and r.kind ~= "player" and r.kind ~= "npc" then
+      local k = VoxelCards.key(r.wx, r.wz)
+      local up = ups[k]
+      if up then
+        local gy, gz = 0, 0
+        if placeAt then gy, gz = placeAt(r.wx, r.wz - 1, 0) end
+        r.gy, r.gz = (gy or 0) + up, gz or 0
+        if r.card then r.card.shadow = self.sit[k] == true end
+        n = n + 1
+      end
+    end
+  end
+  return n
+end
+
 --- Wraps Actors.place once (a new boot loads a new SuperVoxel69, so a new table).
 function VoxelCards:install()
   if self.actors then return true end
@@ -181,10 +206,13 @@ function VoxelCards:install()
   if not A._wohCards then
     local place = A.place
     local cards = self
-    A.place = function(...)
+    A.place = function(placeAt, ...)
       local okL, list, count = pcall(A.records)
-      if okL and type(list) == "table" then pcall(cards.fill, cards, list, count) end
-      return place(...)
+      okL = okL and type(list) == "table"
+      if okL then pcall(cards.fill, cards, list, count) end
+      local out = place(placeAt, ...)
+      if okL then pcall(cards.raise, cards, list, count, placeAt) end
+      return out
     end
     A._wohCards = true
   end
@@ -199,6 +227,8 @@ function VoxelCards:collect(actors, on)
   local ws, hs = self.w, self.h
   for k in pairs(ws) do ws[k] = nil end
   for k in pairs(hs) do hs[k] = nil end
+  local ups, sits = self.up, self.sit
+  for k in pairs(ups) do ups[k] = nil end
   VoxelCards.stamp = VoxelCards.stamp + 1
   VoxelCards.api = on and self:hook() or nil
   if not on or type(actors) ~= "table" then return end
@@ -206,15 +236,23 @@ function VoxelCards:collect(actors, on)
   if not self:install() then return end
   for i = 1, #actors do
     local a = actors[i]
-    local kind = a.kind
-    if (kind == "wild_mon" or kind == "follower") and a.renderer and a.x and a.y then
-      local ok, w, h = pcall(VoxelCards.sizeOf, a.renderer, a.facing)
-      if ok and w then
-        local k = VoxelCards.key(a.x + 8, a.y + 16)
-        ws[k], hs[k] = w, h
-      end
+    local r = VoxelCards.rendererOf(a)
+    if r and a.x and a.y then
+      local k = VoxelCards.key(a.x + 8, a.y + 16)
+      local ok, w, h = pcall(VoxelCards.sizeOf, r, a.facing)
+      if ok and w then ws[k], hs[k] = w, h end
+      if a.svUp then ups[k], sits[k] = a.svUp, a.svShadow end
     end
   end
+end
+
+--- The renderer of an actor of ours that gets a card, or nil (a bird on a perch draws itself
+--- through its own `draw` and names its renderer).
+function VoxelCards.rendererOf(a)
+  local kind = a.kind
+  if kind == "wild_mon" or kind == "follower" then return a.renderer end
+  if kind == "sky_perch" then return a.svRenderer end
+  return nil
 end
 
 --- Allows a card this frame to each of our Pokemon whose foot point is its own.
@@ -232,9 +270,8 @@ function VoxelCards:_allowCards(actors)
   local stamp = VoxelCards.stamp
   for i = 1, #actors do
     local a = actors[i]
-    local kind = a.kind
-    local r = a.renderer
-    if (kind == "wild_mon" or kind == "follower") and type(r) == "table" and a.x and a.y
+    local r = VoxelCards.rendererOf(a)
+    if type(r) == "table" and a.x and a.y
         and keys[VoxelCards.key(a.x + 8, a.y + 16)] == 1 then
       r._svCard = stamp
     end

@@ -117,6 +117,36 @@ do
   HdField.resetPanels()
 end
 
+-- ------- a bird on a perch in a 3D world: on the real top (lib/perch_height.lua)
+do
+  local HdField = V.require("hd_field")
+  local spot = { x = 10, y = 6, lift = 6 }
+  local r = { draw = function() end, headLift = function() return 20 end, visualWidth = function() return 20 end }
+  local bird = { id = 4, renderer = r, x = 160, y = 96, h = 0, lift = 6, facing = "left", roof = spot, sitting = true }
+  SkyDraw.heights = { at = function(_, s) return s == spot and { up = 40, dx = 5, dz = -20 } or nil end }
+  local actors = {}
+  SkyDraw.push(actors, bird, 0, 0, 240, 160)
+  check(#actors == 1 and actors[1].kind == "sky_mon", "flat view: as ever, on its tile")
+  HdField.cards = true
+  actors = {}
+  SkyDraw.push(actors, bird, 0, 0, 240, 160)
+  local a = actors[1]
+  check(#actors == 1 and a.kind == "sky_perch" and a.svUp == 40 and a.svShadow == true and a.svRenderer == r, "3D cards: raised to the roof's top")
+  check(a.x == 165 and a.y == 76, "...over the point to stand on")
+  bird.lift, bird.sitting = 3, false
+  actors = {}
+  SkyDraw.push(actors, bird, 0, 0, 240, 160)
+  check(actors[1].svUp == 20 and actors[1].svShadow == false, "taking off: part of the way")
+  HdField.notePanelAsk()
+  bird.lift = 6
+  actors = {}
+  SkyDraw.push(actors, bird, 0, 0, 240, 160)
+  check(actors[1].x == 165 and actors[1].y == 76 and actors[1]._pmLift == 60, "panels: drawn that far up in its box")
+  HdField.cards = false
+  HdField.resetPanels()
+  SkyDraw.heights = nil
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

@@ -128,7 +128,7 @@ return function(mod)
   end
 
   mod.exports = mod.exports or {}
-  mod.exports.version = "2.4.5"
+  mod.exports.version = "2.4.6"
   mod.exports.engineReady = false
   -- Public extension points for consumers; defaults stay unchanged.
   mod.exports.spriteAtlas = SpriteAtlas
@@ -606,6 +606,7 @@ return function(mod)
       -- wild double's / herd battle's wraps go with the old save
       pcall(function() battleTrigger:reset() end)
       pcall(function() roleHotkey:reset() end)
+      if EnginePatch.preloadHeights then pcall(EnginePatch.preloadHeights) end -- (in the load, not outdoors)
     end)
   end
 

@@ -177,11 +177,13 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 - [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
-  its 3D world at their full size and detail (version 0.1.10 or newer).
+  its 3D world at their full size and detail (version 0.1.10 or newer), and birds perch on its
+  roofs, tree tops and signs.
 - [Papermon](https://github.com/Nexhas28/papermon): your partner and wild Pokémon stand in its 3D
   FireRed world at their full size and detail, and swooping birds, leaping fish, Lavender's ghosts
-  and overworld fights show up there too (version 1.10.5 or newer). Birds passing high overhead
-  and perching birds are left out of its 3D world.
+  and overworld fights show up there too (version 1.10.5 or newer). In FireRed and LeafGreen
+  towns, birds perch on its roofs, trees and signs. Birds passing high overhead are left out
+  of its 3D world.
 
 ## 📌 Good to Know
 

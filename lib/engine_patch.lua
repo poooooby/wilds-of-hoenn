@@ -2507,6 +2507,13 @@ function EnginePatch.heightDm(species)
   return (h and h > 0) and h or nil
 end
 
+--- Loads the Pokedex the heights come from now (main.lua, as a save loads): its first load
+--- parses every entry (~0.2 s without the JIT) and otherwise came with the first bird asked
+--- about -- for a save made indoors, a hitch on stepping out of the door.
+function EnginePatch.preloadHeights()
+  EnginePatch.heightDm(1)
+end
+
 --- pokemon.lua:313 Pokemon.stats(species): the species' base-stat total (hp + atk + def
 --- + spe + spa + spd), or nil when unknown.
 -- (kept per species: asked every tick for the lead and per Wild Reacts check; a species' base
@@ -2656,6 +2663,15 @@ function EnginePatch.coversActors(x, y)
   local covers = metatileCovers(ts, mid)
   if covers ~= nil then coverCache[key] = covers end
   return covers
+end
+
+--- The metatile id drawn on (x, y) of the current map, or nil.
+function EnginePatch.metatileAt(x, y)
+  local Map = loadModule(EnginePatch.READONLY.mapCurrentDef.mod)
+  local def = currentDef()
+  if not (Map and Map.worldMidAt and def) then return nil end
+  local ok, mid = pcall(Map.worldMidAt, x, y, def)
+  return ok and tonumber(mid) or nil
 end
 
 --- Is (x, y) an object's cell (an NPC, an item ball, a Cut tree, a boulder)?

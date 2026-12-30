@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.6 (2026-12-29)
+
+### Fixed
+
+- SuperVoxel69: birds perched in town are back. They sit on top of its 3D roofs, trees and signs
+  instead of vanishing inside them.
+- Papermon: birds perch in FireRed and LeafGreen's towns again, on its roofs, trees and signs.
+- Stepping outside for the first time after loading a save made indoors no longer hitches: the
+  Pokédex data that used to load at that moment loads with the save.
+
 ## 2.4.5 (2026-12-28)
 
 ### Added

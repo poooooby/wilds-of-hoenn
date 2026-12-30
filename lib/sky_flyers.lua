@@ -22,6 +22,7 @@ local FlightPath = V.require("flight_path")
 local PerchSpots = V.require("perch_spots")
 local SkyDraw = V.require("sky_draw")
 local PanelMarks = V.require("panel_marks")
+local PerchHeight = V.require("perch_height")
 local SpawnFx = V.require("spawn_fx")
 local SpriteSource = V.require("sprite_source")
 local FormSource = V.require("form_source")
@@ -51,7 +52,9 @@ function SkyFlyers.new(mod, deps)
     end,
     birds = {}, nextId = 1, taken = {}, allowed = false,
     pool = {}, seaPool = {}, timers = {},
+    heights = deps.heights or PerchHeight.new(mod),
   }, SkyFlyers)
+  SkyDraw.heights = self.heights
   return self
 end
 
@@ -153,6 +156,7 @@ end
 function SkyFlyers:onMapEntered(mapId)
   self:clear()
   self.mapId = mapId
+  self.heights.mapId = mapId
   self.allowed = Config.flyersOn(self.mod) and EnginePatch.skyAllowed(mapId) or false
   self.pool, self.seaPool, self.perches = {}, {}, nil
   if not self.allowed then return end
@@ -411,7 +415,7 @@ function SkyFlyers:planArrival(e)
   if self:_perches() and rng(1, 100) <= math.floor(cfg.perchChance * 100) then
     local near = {}
     for _, s in ipairs(self.perches:near(e.cellX, e.cellY, cfg.perchRange, self.taken)) do
-      if self:clearOfPlayer(s.x, s.y) then near[#near + 1] = s end
+      if self:clearOfPlayer(s.x, s.y) and self:_standable(s) then near[#near + 1] = s end
     end
     if #near > 0 then perch = near[rng(1, #near)] end
   end
@@ -429,7 +433,7 @@ function SkyFlyers:planArrival(e)
     phases = { self:_swoopIn({ x = tx, y = ty, h = 0 }, between(rng, cfg.flyTicks)) }
   end
   local view = SkyFlyers.newView(e.id, e.renderer, e.dex, self.mod)
-  view.perch = perch
+  view.perch, view.roof = perch, perch
   return { kind = "land", mode = "swoop", plan = FlightPath.plan(phases, rng), view = view }
 end
 
@@ -458,6 +462,7 @@ function SkyFlyers:planPounce(e, spot)
   local phases = { { type = "fly", from = { x = px, y = py, h = 0, lift = spot.lift }, to = { x = tx, y = ty, h = 0 },
     n = Config.FLYERS.perch.pounceTicks + d * 4, curve = self.rng(0, 1) == 0 and -6 or 6 } }
   local view = SkyFlyers.newView(e.id, e.renderer, e.dex, self.mod)
+  view.roof = spot
   return { kind = "land", mode = "swoop", plan = FlightPath.plan(phases, self.rng), view = view }
 end
 
@@ -528,6 +533,7 @@ function SkyFlyers:planFollow(lead, e, dx, dy, lag)
     phases[1].n = (phases[1].n or 1) + lag
   end
   local view = SkyFlyers.newView(e.id, e.renderer, e.dex, self.mod)
+  view.roof = lead.view and lead.view.roof
   return { kind = lead.kind, mode = "swoop", plan = FlightPath.plan(phases, rng), view = view }
 end
 
@@ -643,12 +649,16 @@ function SkyFlyers:_spawnPasser()
   return bird ~= nil
 end
 
--- the town's perch spots, or nil: none while a pipeline stands actors up as panels (Papermon),
--- whose roofs, trees and signs are solid models standing on the ground -- a perched bird's panel
--- would stand inside them
+-- the town's perch spots, or nil. In a 3D world roofs, trees and signs are solid models
+-- standing on the ground, and a bird on its flat tile stood inside them: there only while the
+-- pipeline can say how high their tops are (lib/perch_height.lua), and only spots it knows
 function SkyFlyers:_perches()
-  if PanelMarks.on() then return nil end
+  if PerchHeight.needed() and not self.heights:ready() then return nil end
   return self.perches
+end
+
+function SkyFlyers:_standable(spot)
+  return not PerchHeight.needed() or self.heights:at(spot) ~= nil
 end
 
 function SkyFlyers:_playerNear(x, y, radius)
@@ -666,7 +676,7 @@ function SkyFlyers:_spawnPercher()
   local cam = self.cam
   local spot = self.perches:pick(function(s)
     return inView(cam, vw, vh, s.x * 16, s.y * 16, 16) and not self:_playerNear(s.x, s.y, cfg.scatterRunning + 1)
-      and self:clearOfPlayer(s.x, s.y)
+      and self:clearOfPlayer(s.x, s.y) and self:_standable(s)
   end, self.taken, 24, rng)
   if not spot then return false end
   local px, py = spot.x * 16, spot.y * 16
@@ -677,7 +687,7 @@ function SkyFlyers:_spawnPercher()
     { type = "fly", lazy = true, from = { x = px, y = py, h = 0, lift = spot.lift }, n = between(rng, cfg.flyTicks) },
   })
   if not bird then return false end
-  bird.perch = spot
+  bird.perch, bird.roof = spot, spot
   self.taken[spot] = bird
   return true
 end

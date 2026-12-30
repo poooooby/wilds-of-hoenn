@@ -18,6 +18,7 @@ local Config = V.require("config")
 local FlightPath = V.require("flight_path")
 local HdField = V.require("hd_field")
 local PanelMarks = V.require("panel_marks")
+local PerchHeight = V.require("perch_height")
 
 local SkyDraw = {}
 
@@ -198,12 +199,36 @@ local function stateOf(bird)
       a.scale, a.dx, a.dy, a.sink, a.facing = nil, st.swayX, st.swayY - st.panelUp, bird.sink, bird.facing
       r.act, r.alpha = a, st.panelA
       if bird.silhouette ~= nil then r.silhouette = bird.silhouette end
-      r:draw(bird.x, bird.y, cX, cY, bird.facing or "down", bird.pose)
+      r:draw(st.px, st.py, cX, cY, bird.facing or "down", bird.pose)
+      r.act, r.alpha, r.silhouette = act, alpha, sil
+    end,
+  }
+  -- SuperVoxel69's 3D cards: a bird on (or flying to / from) a perch, drawn sharp on the ground
+  -- point under it; lib/voxel_cards.lua stands its card `svUp` px up, on the real roof
+  st.raised = {
+    kind = "sky_perch", elevation = 3,
+    draw = function(_, cX, cY)
+      local r = st.r
+      local act, alpha, sil = r.act, r.alpha, r.silhouette
+      r.act, r.alpha = nil, bird.alpha
+      if bird.silhouette ~= nil then r.silhouette = bird.silhouette end
+      r:draw(st.sx + cX, st.sy + cY, cX, cY, bird.facing or "down", bird.pose)
       r.act, r.alpha, r.silhouette = act, alpha, sil
     end,
   }
   bird._skyDraw = st
   return st
+end
+
+--- In a 3D world: how high the bird is over the ground there (px) and where over it (dx, dz px
+--- from its flat place), for one with a perch on its way (`bird.roof`, the spot). nil = no
+--- perch, or its height is not known. `heights` = SkyDraw.heights (lib/perch_height.lua).
+function SkyDraw.raise(bird)
+  local heights = SkyDraw.heights
+  local top = bird.roof and heights and heights:at(bird.roof)
+  if not top then return nil end
+  local k = PerchHeight.share(bird, bird.roof)
+  return k * top.up + (bird.hop or 0) + (bird.h or 0) * ((Config.PANEL_SKY or {}).height or 64), k * top.dx, k * top.dz
 end
 
 -- the panel way (SkyDraw.push while HdField.panels()): one sharp sprite, no blur / haze canvas
@@ -216,15 +241,19 @@ local function pushPanel(actors, bird, st, look, id)
   local artH = (r.headLift and r:headLift()) or 24
   local up = (bird.lift or 0) + (bird.hop or 0)
   if not bird.layers then up = up + (bird.h or 0) * (cfg.height or 64) end -- (a swimmer: depth, not height)
+  local k = r.panelFactor and r:panelFactor() or 1
+  local onRoof, dx, dz = SkyDraw.raise(bird)
+  if onRoof then up = onRoof / k end -- (the box is stood up at scale k)
+  dx, dz = dx or 0, dz or 0
   up = math.max(0, math.min(up, PanelMarks.MAX - room - artH))
+  st.px, st.py = bird.x + dx, bird.y + dz
   st.r, st.panelUp, st.panelA = r, up, alpha
   st.swayX, st.swayY = bird.swayX or 0, bird.swayY or 0
   local a = st.panel
-  a.x, a.y, a.sortY, a.i, a.facing = bird.x, bird.y, bird.y, 93500 + id, bird.facing or "down"
+  a.x, a.y, a.sortY, a.i, a.facing = st.px, st.py, st.py, 93500 + id, bird.facing or "down"
   actors[#actors + 1] = a
-  local k = r.panelFactor and r:panelFactor() or 1
   local w = math.ceil(((r.visualWidth and r:visualWidth()) or 32) + 16)
-  PanelMarks.mark(a, bird.x + 8, bird.y + 16, artH + up, k, true, math.max(48, w), room)
+  PanelMarks.mark(a, st.px + 8, st.py + 16, artH + up, k, true, math.max(48, w), room)
 end
 
 --- Appends the actors for one bird: `bird` = { id, renderer, x, y (world px of its
@@ -247,6 +276,19 @@ function SkyDraw.push(actors, bird, camX, camY, vw, vh)
   st.up = (bird.lift or 0) + (bird.hop or 0)
   st.swayX, st.swayY = bird.swayX or 0, bird.swayY or 0 -- a swimming fish's wiggle
   local wx, wy = sx + (camX or 0), sy + (camY or 0)
+  if HdField.cards and bird.renderer then
+    local up, dx, dz = SkyDraw.raise(bird)
+    if up then
+      if (bird.alpha or 1) <= 0.01 then return end
+      st.sx, st.sy, st.r = sx + dx, sy + dz, bird.renderer
+      local a = st.raised
+      a.x, a.y, a.sortY, a.i, a.facing = wx + dx, wy + dz, wy + dz, 93500 + id, bird.facing or "down"
+      a.fixedPriority, a.priority, a.subpriority = true, 1, sub
+      a.svRenderer, a.svUp, a.svShadow = bird.renderer, up, bird.sitting == true
+      actors[#actors + 1] = a
+      return
+    end
+  end
   if sharp > 0 then
     st.r, st.sharpA = bird.renderer, sharp
     local a = st.sharp

@@ -155,6 +155,27 @@ check(not VoxelCards.hand("img", nil, 0, 0, 8, 8, 1, false), "an erroring hook: 
 hooked:collect(actors, false)
 check(VoxelCards.api == nil and not VoxelCards.ready(mon.renderer), "3D off: no card")
 
+-- birds on a perch (lib/sky_draw.lua "sky_perch"): stood up on its top after the placing
+do
+  sv.exports.actors = nil
+  local perched = VoxelCards.new(mod)
+  local bird = { visualWidth = function() return 20 end, headLift = function() return 18 end }
+  perched:collect({ { kind = "sky_perch", x = 32, y = 48, svRenderer = bird, svUp = 40, svShadow = true, facing = "left" } }, true)
+  local k = VoxelCards.key(40, 64)
+  check(perched.w[k] == 20 and perched.h[k] == 18 and perched.up[k] == 40, "a perched bird's card: its size and height")
+  local width
+  local recs = { { wx = 40, wz = 64, kind = "card", gy = 7, card = {} }, { wx = 200, wz = 64, kind = "card", gy = 7, card = {} },
+    { wx = 40, wz = 64, kind = "player", gy = 7 } }
+  eq(perched:raise(recs, 3, function(_, _, w) width = w return 2, 1 end), 1, "one card raised")
+  check(recs[1].gy == 42 and recs[1].gz == 1 and recs[1].card.shadow == true and width == 0, "...on the ground there + its height, shadow while it sits")
+  check(recs[2].gy == 7 and recs[3].gy == 7, "...no other card, never the player")
+  perched:collect({ { kind = "sky_perch", x = 32, y = 48, svRenderer = bird, svUp = 60, svShadow = false } }, true)
+  perched:raise(recs, 1, nil)
+  check(recs[1].gy == 60 and recs[1].card.shadow == false, "flying off: no shadow")
+  perched:collect({}, true)
+  eq(perched:raise(recs, 3, nil), 0, "gone: nothing raised")
+end
+
 if failures > 0 then
   io.stderr:write(("voxel_cards_unit_test: %d failure(s)\n"):format(failures))
   os.exit(1)
