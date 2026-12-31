@@ -7,7 +7,7 @@
   "profile": "content",
   "category": "MECHANIC",
   "game_version": ">=0.0.0-0",
-  "games": ["gen3", "gen4"],
+  "games": ["gen3", "gen4", "gen5"],
   "priority": 80,
   "dependencies": [],
   "optional_dependencies": [
@@ -42,6 +42,6 @@
   "permissions": ["engine_internals", "background"],
   "affects_link": false,
   "options_schema": "options.lua",
-  "description": "Visible, reactive wild Pokemon that live like their kind, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, HeartGold and SoulSilver (formerly Wilds of Hoenn). Sister project to Wilds of Kanto Revival, built from scratch for Gen1Recomp.",
+  "description": "Visible, reactive wild Pokemon that live like their kind, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, HeartGold, SoulSilver, Black and White (formerly Wilds of Hoenn). Sister project to Wilds of Kanto Revival, built from scratch for Gen1Recomp.",
   "github": "poooooby/wilds-of-hoenn"
 }

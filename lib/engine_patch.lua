@@ -33,6 +33,7 @@ do
     and type(V) == "table" and type(V.require) == "function" then
     local okG, generation = pcall(GameVersion.generation)
     if okG and generation == 4 then return V.require("engine_hg") end
+    if okG and generation == 5 then return V.require("engine_bw") end
   end
 end
 

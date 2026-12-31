@@ -67,9 +67,7 @@ eq(EnginePatch.speciesNumber("NOT_A_POKEMON"), nil, "an unknown name: nothing")
 local Scene = require("src.core.game4.Scene")
 check(type(Scene.land) == "function" and type(Scene.height) == "function", "Scene.land / Scene.height exist")
 check(type(require("src.core.game4.World").renderCell) == "function", "World.renderCell exists")
-local OM = require("src.ui.OptionsMenu").new({}, { rows = {} })
-check(OM.sub and OM.view == OM.rows and OM.index == 1 and OM.scroll == 0 and getmetatable(OM).update,
-  "an Options sub-page is built as openOptionsPage builds one")
+check(type(require("src.core.ds.ModSettings").row) == "function", "the DS OPTIONS screen lists mod settings (no page of ours)")
 
 -- the tufts engine_hg puts at the feet of one standing off its tile: drawn once, then dropped
 do

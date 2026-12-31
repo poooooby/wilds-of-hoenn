@@ -141,7 +141,7 @@ return function(mod)
 
   local layout = EnginePatch.layoutName()
   if not layout then
-    mod.log:info("[wilds_of_hoenn] not a supported game (Ruby/Sapphire/Emerald/FireRed/LeafGreen/HeartGold/SoulSilver) -- installing nothing")
+    mod.log:info("[wilds_of_hoenn] not a supported game (Ruby/Sapphire/Emerald/FireRed/LeafGreen/HeartGold/SoulSilver/Black/White) -- installing nothing")
     return
   end
   mod.exports.layout = layout
@@ -184,7 +184,7 @@ return function(mod)
   -- shaking grass, dust clouds, rippling water, flying shadows (lib/phenomena.lua): a rare
   -- Pokemon is met through the normal wild battle, an item goes in the Bag
   local phenomena = Phenomena.new({
-    enabled = function() return Config.phenomenaOn(mod) end,
+    enabled = function() return not EnginePatch.isBw and Config.phenomenaOn(mod) end,
     badge = EnginePatch.hasBadge,
     mapType = EnginePatch.mapType,
     mapId = function() return spawnManager.mapId end,
@@ -242,23 +242,15 @@ return function(mod)
   mod.exports.phenomena = phenomena
   local companion = Companion.new(mod, { followLead = function() return Config.followLeadOn(mod) end })
   local partyRoles = PartyRoles.new(companion)
-  if EnginePatch.isHg then
+  if EnginePatch.isDs then
     mod.hooks:wrap("ui.party.submenu", function(next, game, items, mon, ctx)
       local list = next(game, items, mon, ctx)
       if not (type(ctx) == "table" and ctx.overworld) or EnginePatch.battleActive() then return list end
       return partyRoles:dsRows(list, mon)
     end)
   end
-  if EnginePatch.isHg then
-    -- VIVID WORLDS on the game's Options screen (lib/options_page.lua)
-    mod.hooks:wrap("ui.options.rows", function(next, game, rows)
-      local list = next(game, rows)
-      if type(list) ~= "table" then return list end
-      local entry = OptionsPage.entry(mod, function(title, own) EnginePatch.openOptionsPage(title, own) end)
-      entry.value = function() return ("%d OPTIONS"):format(#OptionsPage.rows(mod, game)) end -- (as its other pages)
-      list[#list + 1] = entry
-      return list
-    end)
+  if EnginePatch.isDs then
+    -- (settings: the DS games' own OPTIONS screen has a MODS row, src/core/ds/ModSettings.lua)
     -- the game is left for the launcher: let go of the engine (it keeps its DS modules)
     mod.events:on("session.ending", function() EnginePatch.uninstall() end)
   end
@@ -693,7 +685,7 @@ return function(mod)
   -- running ("Can't escape!", as the engine has it for any double); from the last one left it
   -- goes by a wild battle's odds (speed, plus 30 a failed try), against that one
   mod.hooks:wrap("battle.run", function(next, ctx)
-    if not EnginePatch.isHg and EnginePatch.wildDoubleActive and EnginePatch.wildDoubleActive() and type(ctx) == "table"
+    if not EnginePatch.isDs and EnginePatch.wildDoubleActive and EnginePatch.wildDoubleActive() and type(ctx) == "table"
         and type(ctx.battle) == "table" and ctx.battle.double then
       local st = ctx.battle
       if not WildDouble.canTryRun(EnginePatch.wildDoubleFoes()) then
@@ -709,6 +701,8 @@ return function(mod)
   end)
 
   mod.hooks:wrap("encounter.roll", function(next, tableForMap, ctx)
+    -- (the DS games ask here for Sweet Scent too: a move the player used, never a step)
+    if type(ctx) == "table" and ctx.kind == "sweet_scent" then return next() end
     if not Config.classicEncEnabled(mod) then return nil end
     -- the step onto a phenomenon is that phenomenon's (no classic encounter on top of it)
     local okP, blocks = pcall(phenomena.blocksRoll, phenomena)

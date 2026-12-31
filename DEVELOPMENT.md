@@ -83,6 +83,7 @@ for f in tests/*_unit_test.lua; do lua "$f" || echo "FAIL: $f"; done
 cd ../gen1recomp
 luajit mods/wilds_of_hoenn/tests/engine_patch_probe_test.lua
 luajit mods/wilds_of_hoenn/tests/engine_hg_probe_test.lua     # HeartGold / SoulSilver engine points
+luajit mods/wilds_of_hoenn/tests/engine_bw_probe_test.lua     # Black / White engine points
 luajit mods/wilds_of_hoenn/tests/modkit_boot_test.lua
 luajit mods/wilds_of_hoenn/tests/classic_encounters_test.lua
 luajit mods/wilds_of_hoenn/tests/forage_ndex_catalog_test.lua  # with national_dex_gen3 linked

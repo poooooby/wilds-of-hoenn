@@ -27,6 +27,7 @@ end
 local Config = V.require("config")
 
 local optionStore = {}
+modules.engine_patch = modules.engine_patch or {} -- (which engine runs: lib/engine_patch.lua)
 local definedSchema = nil
 -- hermetic: whether PMDCollab art is "installed" does not depend on a local bake
 local function newMod(pmdInstalled)

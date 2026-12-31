@@ -1011,7 +1011,7 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
     id = id,
     species = enc.species, dex = dex, level = enc.level,
     personality = enc.personality, ivs = enc.ivs, roamer = enc.roamer,
-    moves = enc.moves, shiny = enc.shiny,
+    moves = enc.moves, shiny = enc.shiny, form = enc.form,
     terrain = terrain, elevation = 3,
     cellX = cell.x, cellY = cell.y, px = cell.x * 16, py = cell.y * 16,
     facing = facings[math.random(1, 4)],

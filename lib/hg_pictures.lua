@@ -107,11 +107,31 @@ function HgPictures.depth(view, x, z, rise)
   return q > 0.25 and q < 4 and q or 1
 end
 
+--- The spot `by` world px closer to the camera that is seen in the very same place as the
+--- point x, z on the ground, y above it (all world px): its x, z, y and how much smaller a
+--- picture must be there to look the same. Nil without a camera. Pure (tested).
+function HgPictures.toward(view, x, z, y, by)
+  if not (view and view.inv and view.sin and view.cos and view.x and view.y and view.z) then return nil end
+  local s, c, rx, rz = view.sin, view.cos, view.rx or 1, view.rz or 0
+  local dx, dz, up = x - view.x, z - view.z, y - view.y
+  local side, along = dx * rx + dz * rz, -dx * rz + dz * rx
+  local down, depth = along * s - up * c, up * s + along * c
+  local q = 1 - depth * view.inv
+  if q < 0.2 then return nil end
+  local near = math.max(0.25 * q, q - by * view.inv)
+  local k = near / q
+  side, down, depth = side * k, down * k, (1 - near) / view.inv
+  along, up = down * s + depth * c, depth * s - down * c
+  return view.x + side * rx - along * rz, view.z + side * rz + along * rx, view.y + up, k, near
+end
+
 --- Draws one actor; `view` = the camera (Scene.view). Returns the scene's pose, scale and how
 --- much closer it stands (see near), or nil when it could not be drawn. The scene picks single pixels, so anything not shown at
 --- its own size loses some: a mark at size 1 is scaled back up for its distance (a label's
---- thin strokes stay whole), a resized picture is drawn twice as big and shown at half.
-function HgPictures:draw(a, view)
+--- thin strokes stay whole), a resized picture is drawn twice as big and shown at half (its
+--- share of a canvas pixel is the 4th answer). `plain`: a scene with pixels enough to need none
+--- of the first.
+function HgPictures:draw(a, view, plain)
   local g = love.graphics
   local w, artH, k = HgPictures.box(a.renderer, a.facing)
   local d = k == 1 and 1 or 2
@@ -151,12 +171,12 @@ function HgPictures:draw(a, view)
   g.pop()
   if not ok then return nil, err end
   local near = HgPictures.near(a)
-  if k == 1 and a.kind ~= "wild_mon" and a.kind ~= "follower" then
+  if k == 1 and not plain and a.kind ~= "wild_mon" and a.kind ~= "follower" then
     k = HgPictures.depth(view, a.x + 8, a.y + 8 + near, HgPictures.feetOf(0, 1, view, near))
   end
   local pose = slot.pose
   pose.image, pose.width, pose.height, pose.feet = slot.canvas, w, h, HgPictures.feetOf(h, k, view, near)
-  return pose, k / d, near
+  return pose, k / d, near, d
 end
 
 return HgPictures

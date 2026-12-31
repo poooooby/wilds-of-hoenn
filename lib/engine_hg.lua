@@ -10,7 +10,7 @@ local HgPictures = V.require("hg_pictures")
 local HgBattles = V.require("hg_battles")
 local load = HgMons.load
 
-local EnginePatch = { isHg = true }
+local EnginePatch = { isHg = true, isDs = true }
 local G = "src.core.game4."
 
 EnginePatch.TARGETS = {
@@ -1064,18 +1064,6 @@ function EnginePatch.setModOption(g, modId, key, value)
   local state = setmetatable({ game = host, notify = function() end }, { __index = ManagerState })
   local ok, result = pcall(ManagerState.setOption, state, modId, key, value)
   return ok and result ~= false
-end
-
---- Opens a page of `rows` in the game's own Options screen (Gen1Recomp's pages on the DS's
---- lower part, game.menu.recomp): false when that screen is not up.
-function EnginePatch.openOptionsPage(title, rows)
-  local screen = game and game.menu and game.menu.recomp
-  local top = screen and screen.push and screen.top and screen:top()
-  local Page = top and getmetatable(top) -- the kind of page the open one is (src/ui/OptionsMenu.lua)
-  if not (top and top.game and Page and Page.update) then return false end
-  local page = setmetatable({ game = top.game, title = title, rows = rows, view = rows,
-                              index = 1, scroll = 0, sub = true }, Page)
-  return (pcall(screen.push, screen, page))
 end
 
 -- ------- drawing ------------------------------------------------------------------

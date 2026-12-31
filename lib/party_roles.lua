@@ -186,8 +186,8 @@ function PartyRoles:dsRows(items, record)
   if type(items) ~= "table" or type(record) ~= "table" or record.egg then return items end
   local labels, out = PartyRoles.labels(), {}
   local function add(role)
-    out[#out + 1] = { label = labels[role], onSelect = function()
-      local mon = EnginePatch.partyChosen()
+    out[#out + 1] = { label = labels[role], onSelect = function(chosen)
+      local mon = EnginePatch.partyChosen(chosen)
       local done = self.companion:set(mon, role)
       EnginePatch.partyNotice(done and tr(LINES[role], EnginePatch.displayName(mon)) or tr("Nothing happened."))
     end }

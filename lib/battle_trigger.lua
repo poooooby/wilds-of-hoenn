@@ -253,6 +253,7 @@ function BattleTrigger:onPlayerBumped(entity)
   local enc = {
     species = entity.species, level = entity.level, personality = entity.personality,
     ivs = entity.ivs, roamer = entity.roamer, moves = entity.moves,
+    form = entity.form, -- (Black / White: the form the engine rolled)
   }
   if entity.roamer then
     -- the roaming legendary battles as the engine has it NOW: its current HP and status

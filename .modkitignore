@@ -16,6 +16,7 @@ tests/actor_renderer_unit_test.lua
 tests/ball_drop_unit_test.lua
 tests/battle_trigger_unit_test.lua
 tests/behavior_unit_test.lua
+tests/bw_mons_unit_test.lua
 tests/cell_path_unit_test.lua
 tests/classic_encounters_test.lua
 tests/companion_unit_test.lua
@@ -32,6 +33,7 @@ tests/eco_sleep_unit_test.lua
 tests/eco_unit_test.lua
 tests/eco_water_unit_test.lua
 tests/encounter_source_unit_test.lua
+tests/engine_bw_probe_test.lua
 tests/engine_hg_probe_test.lua
 tests/engine_patch_probe_test.lua
 tests/engine_patch_unit_test.lua

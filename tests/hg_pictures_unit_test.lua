@@ -58,5 +58,24 @@ do
   eq(Pictures.depth(view, 100, 1e6), 1, "behind the camera: nothing strange")
 end
 
+-- closer along the line of sight: the same place on the screen
+do
+  local view = { x = 100, y = 16, z = 200, sin = math.sin(0.6), cos = math.cos(0.6), inv = 0.0052, rx = 0.8, rz = 0.6 }
+  local function seen(x, z, y)
+    local dx, dz = x - view.x, z - view.z
+    local side, along, up = dx * view.rx + dz * view.rz, -dx * view.rz + dz * view.rx, y - view.y
+    local q = 1 - (up * view.sin + along * view.cos) * view.inv
+    return side / q, (along * view.sin - up * view.cos) / q, q
+  end
+  for _, p in ipairs({ { 40, 120, 16 }, { 190, 250, 40 }, { 100, 200, 16 } }) do
+    local x, z, y, k = Pictures.toward(view, p[1], p[2], p[3], 64)
+    local ax, ay, aq = seen(p[1], p[2], p[3])
+    local bx, by, bq = seen(x, z, y)
+    check(math.abs(ax - bx) < 1e-6 and math.abs(ay - by) < 1e-6, "seen in the very same place")
+    check(math.abs(aq - bq - 64 * view.inv) < 1e-9 and math.abs(k - bq / aq) < 1e-9, "...64 px closer, drawn that much smaller")
+  end
+  eq(Pictures.toward(nil, 0, 0, 0, 14), nil, "no camera yet: nothing")
+end
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("hg_pictures_unit_test: all passed")

@@ -12,8 +12,13 @@
   brings the fish it caught. Safari Zone, Bug-Catching Contest and roaming Pokémon are met on the
   map too, Sweet Scent and Honey draw wild Pokémon to you, and Fly Mount has your own Pokémon carry
   you. Sky birds, sea life and Phenomena are there as well, and birds land on the roofs and
-  treetops of towns. The options are in the game's own OPTIONS screen, under VIVID WORLDS, and
+  treetops of towns. The options are in the game's own OPTIONS screen, under MODS, and
   Species Sizes works there with the game's High Res Models option on.
+- Black and White support, as a **preview** too. Unova's wild Pokémon roam its routes, caves and
+  seas with the same lives and reactions, and touching one battles that exact Pokémon. Your lead
+  Pokémon walks behind you, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
+  party menu. Unova keeps its own phenomena, so the mod adds none there. Not there yet: group and
+  bird-and-catch battles, birds perched in towns, Fly Mount, and the places you cross on rails.
 
 ### Fixed
 

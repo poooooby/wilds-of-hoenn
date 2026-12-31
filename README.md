@@ -10,12 +10,13 @@
 *Formerly Wilds of Hoenn.*
 
 *The tall grass is alive. Wild Pokémon roam the overworld of Ruby, Sapphire, Emerald, FireRed,
-LeafGreen, HeartGold and SoulSilver. Walk up to one to battle it, and bring a partner along for the journey.*
+LeafGreen, HeartGold, SoulSilver, Black and White. Walk up to one to battle it, and bring a partner
+along for the journey.*
 
 </div>
 
 A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3 games, and for
-HeartGold and SoulSilver as a **preview**.
+HeartGold, SoulSilver, Black and White as a **preview**.
 
 <div align="center">
 
@@ -122,7 +123,8 @@ HeartGold and SoulSilver as a **preview**.
 
 ## ⚙️ Options
 
-Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
+Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS** (in the DS
+games: **OPTIONS → MODS**).
 
 | Option | Choices | Default | What it does |
 |---|---|---|---|
@@ -136,18 +138,18 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
 | **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
 | **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |
 | **Local Scenes** | ON / OFF | ON | Scenes in a few special places. |
-| **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). |
+| **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). Not shown in Black and White, which have their own. |
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
 | **Lead Follows** | ON / OFF | ON | Moving a Pokémon to the front of your party makes it your partner. Off: your partner stays until you pick another in the party menu. |
 | **Smooth Follow** | ON / OFF | ON | Your partner glides round turns instead of snapping. |
 | **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
 | **Type Aura** | ON / OFF | OFF | Your partner gives off puffs of its type now and then (a Pokémon with a signature effect shows that instead). |
-| **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. |
+| **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. Not in Black and White. |
 | **Portraits** | ON / OFF | ON | Your partner's portrait in its messages. |
 | **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
 | **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
-| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView, or **High Res Models** (in the game's OPTIONS) in HeartGold and SoulSilver. |
+| **Species Sizes** | ON / OFF | ON | Each species at its real relative size. Needs WoobleView, or **High Res Models** (in the game's OPTIONS) in the DS games. |
 
 ## 💾 Installation
 
@@ -198,9 +200,12 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   something to break after an update until the mod catches up. Wild Pokémon, their behaviour,
   group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, Sweet Scent, sky
   birds, sea life and Phenomena all work in the DS world, and birds perch on roofs and treetops.
-  Birds don't pass high overhead there. The options are in the game's OPTIONS screen, under
-  VIVID WORLDS. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
+  Birds don't pass high overhead there. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
   this mod.
+- **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
+  Pokémon you touch, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, landing birds
+  and sea life all work in Unova. Group battles, birds perched in towns, Fly Mount and the places
+  you cross on rails (like Skyarrow Bridge) are not covered.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they
@@ -213,7 +218,7 @@ Change these in the Mod Manager, or in game from **OPTIONS → VIVID WORLDS**.
   off and fading away.
 - **Pokémon your partner has been fighting** keep the HP it left them with when you battle them.
 - **Day and night:** the game's clock decides, or your computer's clock in FireRed,
-  LeafGreen, HeartGold and SoulSilver.
+  LeafGreen and the DS games.
 - **Japanese** is written in kana, and Portuguese shows ã / õ as a / o, because of the game's font.
 
 ## 🪪 Credits
