@@ -19,7 +19,9 @@
   Pokémon walks behind you, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
   party menu. Walk into a group and all of it shows up in the battle, a sea bird brings the fish it
   caught, and birds land on roofs and treetops. Unova keeps its own phenomena, so the mod adds none
-  there. Not there yet: Fly Mount, and the places you cross on rails.
+  there. Your partner walks along where the camera turns with the way too (Castelia City,
+  Skyarrow Bridge, the winding towers), and Fly Mount adds a short flight on your own Pokémon to
+  Fly, which otherwise only fades from town to town.
 - Ready for WoobleDex on HeartGold, SoulSilver, Black and White, once a version with their newer
   Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
   sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena.

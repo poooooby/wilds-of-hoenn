@@ -83,12 +83,23 @@ do
   end
   -- left out on purpose: features Black / White do without (their callers ask first)
   local without = {}
-  for n in ("flyStage flyCarrying"):gmatch("%S+") do without[n] = true end
   local hg, bw = names("engine_hg.lua"), names("engine_bw.lua")
   local gone = {}
   for n in pairs(hg) do if not (bw[n] or without[n] or n:sub(1, 1) == "_") then gone[#gone + 1] = n end end
   table.sort(gone)
   eq(table.concat(gone, " "), "", "everything engine_hg offers is here too, or left out on purpose")
+end
+
+-- what the partner on rails and the staged Fly ask of the engine
+do
+  local G5 = "src.core.game5."
+  for path, list in pairs({ ["field.RailCamera"] = "uses offset", ["field.Rails"] = "world step", ["field.League"] = "world",
+      ["field.Moves"] = "use", Services = "fly canUse user destinations", Scenes = "cover reveal timed active",
+      Field = "playerPoint step" }) do
+    local m = require(G5 .. path)
+    for n in list:gmatch("%S+") do check(type(m[n]) == "function", path .. "." .. n) end
+  end
+  check(require(G5 .. "Scenes").active("waterfall"), "a timed scene over the field")
 end
 
 local okI, why = EnginePatch.install({ blocks = function() end }, print)

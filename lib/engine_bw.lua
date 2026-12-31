@@ -5,11 +5,13 @@
 --
 -- A cell (x, y) is a tile of Unova's one big matrix, 16 px. Black / White have no walking
 -- partner of their own: the one that follows the player is moved here (see "the partner").
--- Places the player crosses on rails (Skyarrow Bridge, some Gyms ...) are no ground of ours.
+-- Places the player crosses on rails (Castelia City, Skyarrow Bridge ...) have no tiles, and no
+-- wild Pokemon either: only the partner comes along (see "rails").
 local V = ...
 local BwMons = V.require("bw_mons")
 local HgPictures = V.require("hg_pictures")
 local BwBattles = V.require("bw_battles")
+local BwFlight = V.require("bw_flight")
 local load = BwMons.load
 
 local EnginePatch = { isBw = true, isDs = true }
@@ -28,6 +30,8 @@ EnginePatch.TARGETS = {
 -- Wrapped where the engine has them; without one only that feature is left out.
 EnginePatch.OPTIONAL = {
   scent = { mod = G .. "field.Moves", field = "scent" },
+  moveUse = { mod = G .. "field.Moves", field = "use" },
+  fly = { mod = G .. "Services", field = "fly" },
 }
 EnginePatch.READONLY = {
   event = { mod = "src.core.Game5", field = "event" },
@@ -152,7 +156,78 @@ local function standing(x, y, surfing, upper)
   return probe
 end
 
-local onRails -- the player is on one of the engine's rail maps
+local onRails -- the player is on a rail
+
+-- ------- rails --------------------------------------------------------------------
+-- There a position is a rail, how far along it and which lane. The camera turns with the way, so
+-- what is up on the screen is no fixed way in the world: on such a map OUR px are laid out as
+-- the camera sees them, turned about the player (`turn`, set once a tick). All that asks for
+-- facings, spacing or marks then works as anywhere; `stand` turns the result back.
+
+local NO_PARTNER = { ["zone:121"] = true, ["zone:114"] = true } -- (Gyms of moving dragons and ice slides)
+local function railCam()
+  local p = player()
+  if not p or NO_PARTNER[p.map] then return false end
+  local ok, uses = pcall(load(G .. "field.RailCamera").uses, p)
+  return ok and uses == true
+end
+-- a position's middle in the world: x, z in tiles, height in px; nil = no such place
+local function worldAt(rail, x, y)
+  if rail == nil then return x + 0.5, y + 0.5, 0 end
+  local p = player()
+  local m = p.map == "zone:137" and load(G .. "field.League") or load(G .. "field.Rails")
+  local ok, wx, h, wz = pcall(m.world, game.field, p, x, y, rail)
+  if ok and wx then return wx, wz, h * 16 end
+  return nil
+end
+-- `t` of the way from one position to another, as the engine walks it
+local function between(a, b, t)
+  if a.rail == b.rail then
+    local x, z, h = worldAt(b.rail, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+    if x then return x, z, h end
+  end
+  local x, z, h = worldAt(b.rail, b.x, b.y)
+  local u, w, v = worldAt(a.rail, a.x, a.y)
+  if not (x and u) then return x or u, z or w, h or v end
+  return u + (x - u) * t, w + (z - w) * t, v + (h - v) * t
+end
+-- the place on `rail` nearest to world x, z, looked for from distance d, lane l; nil when that is
+-- off the rail
+local function onRail(rail, d, l, x, z)
+  for _ = 1, 4 do
+    local px, pz, h = worldAt(rail, d, l)
+    if not px then return nil end
+    local ex, ez = x - px, z - pz
+    if ex * ex + ez * ez < 0.0004 then return d, l, h end
+    local s, r = 0.25, 0.25
+    local ax, az = worldAt(rail, d + s, l)
+    if not ax then s = -s ax, az = worldAt(rail, d + s, l) end
+    local bx, bz = worldAt(rail, d, l + r)
+    if not bx then r = -r bx, bz = worldAt(rail, d, l + r) end
+    if not (ax and bx) then return nil end
+    ax, az, bx, bz = (ax - px) / s, (az - pz) / s, (bx - px) / r, (bz - pz) / r
+    local det = ax * bz - bx * az
+    if math.abs(det) < 1e-6 then return nil end
+    d, l = d + (ex * bz - bx * ez) / det, l + (ax * ez - ex * az) / det
+  end
+  return nil
+end
+local turn = { x = 0, z = 0, rx = 1, rz = 0 } -- the player's middle (world px) and the camera's right
+-- the world <-> our px (both the middle of a picture's tile)
+local function toOurs(x, z)
+  local dx, dz = x - turn.x, z - turn.z
+  return turn.x + dx * turn.rx + dz * turn.rz, turn.z + dz * turn.rx - dx * turn.rz
+end
+local function toWorld(x, z)
+  local dx, dz = x - turn.x, z - turn.z
+  return turn.x + dx * turn.rx - dz * turn.rz, turn.z + dx * turn.rz + dz * turn.rx
+end
+local function setTurn(x, z)
+  local view = game.field.scene and game.field.scene.view
+  turn.x, turn.z = x * 16, z * 16
+  turn.rx, turn.rz = view and view.rx or 1, view and view.rz or 0
+end
+
 local tiles = {} -- [x + y * 65536] = attribute + 65536 * flags, or false
 local function tileAt(x, y)
   local p = player()
@@ -597,7 +672,7 @@ local RESULTS = { win = "win", lose = "lose", caught = "caught" }
 local fighting -- from our start until the field is back
 local function roaming()
   return game.background == "field" and game.mode == "field" and not game.script and not game.battleStart
-    and game.player.royal == nil and not onRails and not game.menu.recomp
+    and game.player.royal == nil and not (onRails and NO_PARTNER[game.player.map]) and not game.menu.recomp
 end
 -- the very Pokemon of an encounter, or nil and why not
 local function wildMon(enc)
@@ -771,6 +846,12 @@ function EnginePatch.playerCell()
       p.y + (m.y > 0 and 1 or m.y < 0 and -1 or 0) * math.abs(m.y)
   end
   cellOut.facing, cellOut.moving = p.dir, game.motion ~= nil
+  if onRails then
+    local x, z = worldAt(p.rail, p.x, p.y)
+    if x then cellOut.x, cellOut.y = math.floor(x), math.floor(z) end
+    cellOut.targetX, cellOut.targetY = cellOut.x, cellOut.y
+    return cellOut
+  end
   cellOut.targetX, cellOut.targetY = p.x, p.y
   return cellOut
 end
@@ -778,6 +859,12 @@ function EnginePatch.playerPixel()
   local p = player()
   if not p then return 0, 0 end
   local m = motionNow()
+  if railCam() then
+    local x, z
+    if m and m.from then x, z = between(m.from, p, math.min(1, m.elapsed / m.duration))
+    else x, z = worldAt(p.rail, p.x, p.y) end
+    if x then return x * 16 - 8, z * 16 - 8 end
+  end
   if not m then return p.x * 16, p.y * 16 end
   local t = 1 - math.min(1, m.elapsed / m.duration)
   return (p.x + m.x * t) * 16, (p.y + m.y * t) * 16
@@ -794,9 +881,47 @@ function EnginePatch.playerSurfState()
   return surfState
 end
 function EnginePatch.playerBiking() local p = player() return p ~= nil and p.cycling == true end
-function EnginePatch.playerTraveling() return onRails == true end
+-- Fly, staged round the engine's own (lib/bw_flight.lua): { way, start, stage }
+local flight
+function EnginePatch.playerTraveling()
+  local p = player()
+  return flight ~= nil or onRails and p ~= nil and NO_PARTNER[p.map] == true
+end
 function EnginePatch.flyMoveId() return 19 end
-function EnginePatch.flyAnims(out) for i = #out, 1, -1 do out[i] = nil end return 0 end
+function EnginePatch.flyStage() return flight and flight.stage or nil end
+function EnginePatch.flyCarrying(s) return s.carrying == true end
+local stageBird = { bird = {} }
+function EnginePatch.flyAnims(out)
+  for i = #out, 1, -1 do out[i] = nil end
+  if flight and flight.stage then out[1] = stageBird end
+  return #out
+end
+-- where everything is this tick; the scene shows the player whenever nothing carries them
+local function tickFlight()
+  local p, field = player(), game.field
+  local view = field.scene and field.scene.view
+  local ok, x, y = pcall(field.playerPoint, field, p)
+  if not (ok and x) then x, y = 128, 96 end
+  flight.stage = BwFlight.set(flight.stage or BwFlight.new(), flight.way, game.time - flight.start, x, y,
+    0.83 * (view and view.scale or 2) / 2)
+  field.unseen = flight.stage.carrying and p.map or nil
+end
+local function endFlight()
+  if not flight then return end
+  flight = nil
+  if game and game.field then game.field.unseen = nil end
+end
+-- the player as they ride on the water: sitting, turned left
+local function drawRider(s)
+  local t, g = s.trainer, love.graphics
+  local scene = game.field.scene
+  if not t.shown or not scene then return end
+  local img, flip = scene:sprite(game.player.gender == "girl" and 11 or 8, "left", 0, EnginePatch.RIDER_POSE)
+  local w, h = img:getDimensions()
+  g.setColor(1, 1, 1, 1)
+  g.draw(img, t.x, t.y, 0, (flip and -1 or 1) * t.scale * 32 / h, t.scale * 32 / h, w / 2, h / 2)
+end
+EnginePatch.RIDER_POSE = 2 -- (field/Ride.lua: one picture a facing)
 function EnginePatch.healingActive() return false end
 --- A scene of the engine's is moving people about: the partner stays in its ball.
 function EnginePatch.leadingNpc()
@@ -814,42 +939,78 @@ function EnginePatch.viewSize() return 256, 224 end
 -- time the player's own step takes, and starts on the player's tile wherever they arrive.
 
 local npc
-local trail = {} -- where the player was, on which matrix
+local trail = {} -- where the player was, on which matrix, and the way they had stepped to get there
 local function matrixNow()
   local z = zoneOf()
   return z and z.matrix
 end
+local function samePlace(a, b) return a.rail == b.rail and a.x == b.x and a.y == b.y end
+local function placeOf(a) return { rail = a.rail, x = a.x, y = a.y } end
+local function cellOf(a)
+  if a.rail == nil then return a.x, a.y end
+  local x, z = worldAt(a.rail, a.x, a.y)
+  return x and math.floor(x) or 0, z and math.floor(z) or 0
+end
 local function place(p)
-  npc = { cellX = p.x, cellY = p.y, targetX = p.x, targetY = p.y, px = p.x * 16, py = p.y * 16, facing = p.dir,
-    elevation = 0, hidden = false, moving = false, progress = 0, stepFrames = 16, sprite = npc and npc.sprite }
+  local x, y = cellOf(p)
+  npc = { cellX = x, cellY = y, targetX = x, targetY = y, px = x * 16, py = y * 16, facing = p.dir,
+    elevation = 0, hidden = false, moving = false, progress = 0, stepFrames = 16, sprite = npc and npc.sprite,
+    _at = placeOf(p), _to = placeOf(p) }
+end
+-- more than a step and a ledge away: not walked there
+local function farOff(a, b)
+  if a.rail == nil and b.rail == nil then return math.abs(a.x - b.x) + math.abs(a.y - b.y) > 2 end
+  local x, z = worldAt(a.rail, a.x, a.y)
+  local u, w = worldAt(b.rail, b.x, b.y)
+  return not (x and u) or (x - u) ^ 2 + (z - w) ^ 2 > 7
 end
 local function tickPartner(dt)
   local p = player()
-  if not p or onRails then npc = nil return end
+  if not p or NO_PARTNER[p.map] and onRails then npc = nil return end
   local matrix = matrixNow()
-  if not npc or trail.matrix ~= matrix or math.abs(p.x - trail.x) + math.abs(p.y - trail.y) > 2 then
+  if not npc or trail.matrix ~= matrix or farOff(p, trail) then
     place(p)
-  elseif p.x ~= trail.x or p.y ~= trail.y then
+    trail.dir = p.dir
+  elseif not samePlace(p, trail) then
     -- (still on its way: it is where it was going)
-    npc.cellX, npc.cellY = npc.targetX, npc.targetY
-    npc.targetX, npc.targetY = trail.x, trail.y
-    if npc.targetX ~= npc.cellX or npc.targetY ~= npc.cellY then
+    npc._at, npc._to = npc._to, placeOf(trail)
+    npc.cellX, npc.cellY = cellOf(npc._at)
+    npc.targetX, npc.targetY = cellOf(npc._to)
+    if not samePlace(npc._at, npc._to) then
       local m = motionNow()
       npc.moving, npc._age, npc._time = true, m and m.elapsed or 0, math.max(1 / 60, m and m.duration or 16 / 60)
       npc.stepFrames = math.max(1, math.floor(npc._time * 60 + 0.5))
-      local dx, dy = npc.targetX - npc.cellX, npc.targetY - npc.cellY
-      npc.facing = math.abs(dx) > math.abs(dy) and (dx > 0 and "right" or "left") or dy > 0 and "down" or "up"
+      if npc._at.rail or npc._to.rail then
+        npc.facing = trail.dir -- (the very step the player took)
+      else
+        local dx, dy = npc.targetX - npc.cellX, npc.targetY - npc.cellY
+        npc.facing = math.abs(dx) > math.abs(dy) and (dx > 0 and "right" or "left") or dy > 0 and "down" or "up"
+      end
     end
+    trail.dir = p.dir
   elseif npc.moving then
     npc._age = npc._age + dt
   end
-  trail.matrix, trail.x, trail.y = matrix, p.x, p.y
-  if npc.moving then
-    local t = math.min(1, npc._age / npc._time)
-    npc.progress = math.floor(t * npc.stepFrames)
+  trail.matrix, trail.rail, trail.x, trail.y = matrix, p.rail, p.x, p.y
+  local t = npc.moving and math.min(1, npc._age / npc._time) or 1
+  if railCam() then
+    local px, py = EnginePatch.playerPixel()
+    setTurn(px / 16 + 0.5, py / 16 + 0.5)
+    local x, z, h = between(npc._at, npc._to, t)
+    if x then
+      npc.h = h
+      npc.px, npc.py = toOurs(x * 16, z * 16)
+      npc.px, npc.py = npc.px - 8, npc.py - 8
+    end
+  else
     npc.px = (npc.cellX + (npc.targetX - npc.cellX) * t) * 16
     npc.py = (npc.cellY + (npc.targetY - npc.cellY) * t) * 16
-    if t >= 1 then npc.moving, npc.cellX, npc.cellY, npc.progress = false, npc.targetX, npc.targetY, 0 end
+  end
+  if npc.moving then
+    npc.progress = math.floor(t * npc.stepFrames)
+    if t >= 1 then
+      npc.moving, npc._at, npc.cellX, npc.cellY, npc.progress = false, npc._to, npc.targetX, npc.targetY, 0
+    end
   end
 end
 --- The partner as Gen 3's follower table: one table for as long as it stays out.
@@ -859,6 +1020,11 @@ function EnginePatch.followerCurrent()
 end
 function EnginePatch.followerInFacingCell()
   local p, n = player(), EnginePatch.followerCurrent()
+  if n and onRails then
+    local ok, _, x, y, rail = pcall(game.field.step, game.field, p, p.dir)
+    if ok and not n.hidden and not n.moving and x == n._to.x and y == n._to.y and rail == n._to.rail then return n end
+    return nil
+  end
   local d = p and DELTA[p.dir]
   if d and n and not n.hidden and n.cellX == p.x + d[1] and n.cellY == p.y + d[2] then return n end
   return nil
@@ -1106,9 +1272,26 @@ local function covered(r)
 end
 
 local function groundAt(x, y) return groundOf(game.player, x, y) end
+-- on a rail map: the height of the way at world x, z (tiles), and the place on its rail
+local function wayAt(x, z)
+  local p = game.player
+  local best, height
+  for i = 1, 2 do
+    local at = i == 1 and npc and npc._to or i == 2 and p
+    if at then
+      local d, l, h
+      if at.rail ~= nil then d, l, h = onRail(at.rail, at.x, at.y, x, z) end
+      if d then return h, at.rail, d, l end
+      local u, w, v = worldAt(at.rail, at.x, at.y)
+      local far = u and (u - x) ^ 2 + (w - z) ^ 2
+      if far and (not best or far < best) then best, height = far, v end
+    end
+  end
+  return height or 0
+end
 
 -- One of our actors as an entry of the scene's cast; nil when it could not be drawn.
-local function stand(i, a, view)
+local function stand(i, a, view, rails)
   local pose, k, near, d = pictures:draw(a, view, true)
   if not pose then
     if k then warn("drawing " .. tostring(a.kind), k) end
@@ -1116,15 +1299,23 @@ local function stand(i, a, view)
   end
   local e = entryOf(i)
   local x, y, lift = a.x / 16, a.y / 16, tonumber(a.rise) or 0
-  local drop = 0
+  local drop, base = 0, nil
+  e.rail = nil
+  if rails then
+    x, y = toWorld(a.x + 8, a.y + 8)
+    x, y = x / 16 - 0.5, y / 16 - 0.5
+    local rail, along, lane
+    base, rail, along, lane = wayAt(x + 0.5, y + 0.5)
+    if rail and near == 0 and lift == 0 then e.rail, x, y = rail, along, lane end
+  end
   if near > 0 and view then
     -- (closer to the camera, along the line it is seen on: this camera stands close enough for
     -- anything simply moved forward to grow and drift off its place)
-    local base = groundAt(x, y)
-    local nx, nz, ny, share, depth = HgPictures.toward(view, a.x + 8, a.y + 8, base + 2 + lift, near)
+    local nx, nz, ny, share, depth = HgPictures.toward(view, x * 16 + 8, y * 16 + 8,
+      (base or groundAt(x, y)) + 2 + lift, near)
     if nx then
       x, y = (nx - 8) / 16, (nz - 8) / 16
-      lift = ny - 2 - groundAt(x, y)
+      lift = ny - 2 - (rails and 0 or groundAt(x, y))
       if lift == 0 then lift = 0.01 end -- (no shadow of its own)
       local m = a.mark
       if k * d == 1 and a.kind ~= "wild_mon" and a.kind ~= "follower" and not (m and m._pmBody) then
@@ -1136,8 +1327,10 @@ local function stand(i, a, view)
         k = k * share
       end
     end
+  elseif rails and not e.rail then
+    lift = base + lift -- (off the rails the scene counts from the bottom of the world)
   end
-  if lift > 0 then k = k * ON_GROUND / IN_AIR end
+  if lift > 0 then k = k * ON_GROUND / IN_AIR end -- (below 0 the scene uses the size on the ground)
   k = math.max(1, math.floor(k * STEP * 2 + 0.5)) / (STEP * 2)
   local out = e.pose
   out.image, out.width, out.height = pose.image, pose.width * k, pose.height * k
@@ -1157,7 +1350,7 @@ local function buildCast(hooks, cast, time)
   local camX, camY = px + 8 - vw / 2, py + 8 - vh / 2
   pictures:begin()
   local view = game.field.scene and game.field.scene.view
-  local count = 0
+  local count, rails = 0, railCam()
 
   -- the partner (not while it stands on the player's own spot)
   local n = EnginePatch.followerCurrent()
@@ -1168,8 +1361,8 @@ local function buildCast(hooks, cast, time)
     a.renderer, a.x, a.y, a.facing, a.walkPhase, a.kind = r, n.px, n.py, n.facing, 0, "follower"
     local moved = hooks.followerActor and hooks.followerActor(a) or a
     count = 1
-    cast[#cast + 1] = stand(count, moved, view)
-    if covered(r) then rustle("wohPartner", n.targetX, n.targetY, n.moving, time) end
+    cast[#cast + 1] = stand(count, moved, view, rails)
+    if covered(r) and not onRails then rustle("wohPartner", n.targetX, n.targetY, n.moving, time) end
   end
 
   for i = #actors, 1, -1 do actors[i] = nil end
@@ -1178,7 +1371,7 @@ local function buildCast(hooks, cast, time)
     local a = actors[i]
     if a.x and a.y and (a.renderer or a.draw) and EnginePatch.inScene(game.field, a.x - px, a.y - py) then
       count = count + 1
-      cast[#cast + 1] = stand(count, a, view)
+      cast[#cast + 1] = stand(count, a, view, rails)
       if a.kind == "wild_mon" and a.renderer and covered(a.renderer) then
         local x, y = math.floor(a.x / 16 + 0.5), math.floor(a.y / 16 + 0.5)
         rustle("woh" .. x .. "," .. y, x, y, a.x % 16 ~= 0 or a.y % 16 ~= 0, time)
@@ -1193,7 +1386,9 @@ end
 -- where the world goes on behind what is open
 local TICKS = { field = true, dialogue = true, confirm = true, closeText = true, fanfare = true, walkscene = true }
 local function worldRuns(g)
-  if not (g.player and g.background == "field") or g.menu.recomp then return false end
+  if not (g.player and g.background == "field") then return false end
+  if flight then return true end
+  if g.menu.recomp then return false end
   return TICKS[g.mode] == true or g.mode == "services" and message ~= nil and message.choice ~= nil
 end
 
@@ -1230,6 +1425,7 @@ function EnginePatch.install(hooks, log)
 
   local function adopt(self)
     if game ~= self then
+      endFlight()
       game, message, fighting, npc, waiting = self, nil, nil, nil, {}
     end
   end
@@ -1244,10 +1440,12 @@ function EnginePatch.install(hooks, log)
     if not self.player or self.done then return result end
     if fighting and not self.script then fighting = nil BwBattles.stop() end -- (its event is over, however it ended)
     if message and not self.script then message = nil end
+    if flight and not self.script then endFlight() end
     onRails = self.player.rail ~= nil
     if #waiting > 0 then runWaiting() end
     if notice then sayNotice() end
     if worldRuns(self) then
+      if flight then tickFlight() end
       tickPartner(dt)
       tickTops()
       local okT, err = pcall(hooks.followerTick, self)
@@ -1257,7 +1455,7 @@ function EnginePatch.install(hooks, log)
   end end)
   wrap("cast", function(orig) return function(self, p, time, ...)
     local cast = orig(self, p, time, ...)
-    if not (game and game.player == p and game.field == self and game.background == "field" and not onRails) then return cast end
+    if not (game and game.player == p and game.field == self and game.background == "field") then return cast end
     local list = {} -- (the engine keeps the one it hands out)
     for i = 1, #cast do list[i] = cast[i] end
     local count = #list
@@ -1288,6 +1486,14 @@ function EnginePatch.install(hooks, log)
   end end)
   -- the portrait over a message: drawn with the mods' own screens, last on the upper screen
   wrap("overlay", function(orig) return function(self, ...)
+    local s = self == game and flight and flight.stage
+    if s and hooks.flyMountActive and hooks.flyMountActive() then
+      love.graphics.push("all")
+      local okD, err = pcall(hooks.flyMountDraw, s)
+      if okD then okD, err = pcall(drawRider, s) end
+      love.graphics.pop()
+      if not okD then warn("Fly Mount", err) end
+    end
     if self == game and message and message.text and hooks.messageDraw then
       love.graphics.push("all")
       local okD, err = pcall(hooks.messageDraw)
@@ -1310,6 +1516,51 @@ function EnginePatch.install(hooks, log)
     return orig(g, ...)
   end end)
 
+  -- Fly from town to town is a plain fade here: with Fly Mount on, the flight is played round it
+  local chosen
+  wrap("moveUse", function(orig) return function(g, id, mon, ...)
+    chosen = id == 19 and mon or nil
+    local result, err = orig(g, id, mon, ...) -- (over once the flight is)
+    chosen = nil
+    return result, err
+  end end)
+  wrap("fly", function(orig) return function(g, id, ...)
+    local Services, Scenes = load(G .. "Services"), load(G .. "Scenes")
+    local function can()
+      local from = g.field:zone(g.player.map)
+      if not (Services.canUse(g.player, 19) and from and from.fly) then return false end
+      for _, to in ipairs(Services.destinations(g)) do if to.zone == id then return true end end
+      return false
+    end
+    local wanted = g == game and Scenes and g.script and coroutine.running() == g.script
+      and hooks.flyMountOn and hooks.flyMountOn()
+    if wanted then local ok, yes = pcall(can) wanted = ok and yes end
+    if not wanted then return orig(g, id, ...) end
+    local mon
+    for _, m in ipairs(g.player.party) do if m == chosen then mon = m end end
+    mon = mon or Services.user(g.player, 19)
+    if hooks.flyStarted then pcall(hooks.flyStarted, mon and BwMons.wrap(mon)) end
+    -- (the map it was chosen on has closed already: out of the black, into the field)
+    flight = { way = "out", start = g.time }
+    Scenes.reveal(g, 8)
+    if mon then pcall(EnginePatch.playCry, mon.id) end
+    Scenes.timed(g, "waterfall", BwFlight.OUT - 10 / 60)
+    Scenes.cover(g, "field", 10)
+    local landed, err = orig(g, id, ...)
+    -- (the Pokemon League plays its own arrival)
+    if landed and id ~= 136 and flight and g.player and g.background == "field" then
+      flight.way, flight.start = "in", g.time
+      g.field.unseen = g.player.map
+      Scenes.reveal(g, 10)
+      Scenes.timed(g, "waterfall", BwFlight.IN)
+      g.mode, g.banner = "field", g.time
+    else
+      Scenes.reveal(g, 8)
+    end
+    endFlight()
+    return landed, err
+  end end)
+
   EnginePatch._installed = true
   return true
 end
@@ -1318,6 +1569,7 @@ function EnginePatch.uninstall()
   if not EnginePatch._installed then return end
   if live then live[1] = false end
   BwBattles.stop()
+  endFlight()
   for name, pair in pairs(originals) do
     local spec = EnginePatch.TARGETS[name] or EnginePatch.OPTIONAL[name]
     local m = load(spec.mod)

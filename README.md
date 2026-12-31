@@ -145,7 +145,7 @@ games: **OPTIONS → MODS**).
 | **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
 | **Type Aura** | ON / OFF | OFF | Your partner gives off puffs of its type now and then (a Pokémon with a signature effect shows that instead). |
-| **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. Not in Black and White. |
+| **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. In Black and White, which only fade to the next town, it adds a short flight. |
 | **Portraits** | ON / OFF | ON | Your partner's portrait in its messages. |
 | **Sprite Style** | HGSS / PMD | PMD | Art for wild Pokémon and your partner. |
 | **Re-Extract PMD** | ON / OFF | OFF | Shown on PMD. Builds the sprites and portraits from your Explorers of Sky ROM again, if any look wrong or are missing; turns itself back OFF when done. |
@@ -204,8 +204,10 @@ games: **OPTIONS → MODS**).
   this mod.
 - **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
   Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,
-  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Fly Mount
-  and the places you cross on rails (like Skyarrow Bridge) are not covered.
+  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Your
+  partner also walks with you through Castelia City and over Skyarrow Bridge; it only waits
+  in its ball on the raised paths of Opelucid City's Gym and on the long ice slides of Icirrus
+  City's.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they

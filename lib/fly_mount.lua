@@ -195,7 +195,7 @@ function FlyMount:tick()
   end
   self:_lift(carrying)
   self.flapClock = self.flapClock + 1
-  if EnginePatch.isHg then self:_follow(EnginePatch.flyStage()) end
+  if EnginePatch.isDs then self:_follow(EnginePatch.flyStage()) end
   if r.isPmd then
     r.swimming = false
     -- its "mount" sheet (turned toward the camera, heading down-left, like FireRed's bird;
@@ -270,8 +270,8 @@ local function liftOf(r)
   return (r.headLift and r:headLift()) or CELL
 end
 
--- HeartGold / SoulSilver: the flight is drawn over the screen (field/CutIn.lua's stage: a
--- `flyer` and the player's `trainer` picture in DS px). Which way it heads: noted once a tick.
+-- The DS games: the flight is drawn over the screen (HeartGold's field/CutIn.lua stage, Black /
+-- White's lib/bw_flight.lua: a `flyer` and the player's `trainer` picture in DS px). Which way it heads: noted once a tick.
 function FlyMount:_follow(s)
   if not s then return end
   local f = s.flyer
@@ -302,7 +302,7 @@ function FlyMount:drawStage(s)
   local x, y
   if self.carrying then
     local okS, offX, offY = pcall(self.seatOffset, self, r, grow, "left")
-    if okS and offX then x, y = t.x - offX, t.y + FlyMount.RIDER_DROP * t.scale - offY end
+    if okS and offX then x, y = t.x - offX, t.y + (t.drop or FlyMount.RIDER_DROP) * t.scale - offY end
   end
   if not x then x, y = FlyMount.tileFor(f.x, f.y, liftOf(r), grow, 0) end
   self.look = self.look or {}
@@ -343,7 +343,7 @@ end
 
 --- Appends the mount for each live bird (`actors` = the field's list for this frame).
 function FlyMount:collectActors(actors)
-  if not self:active() or EnginePatch.isHg then return end
+  if not self:active() or EnginePatch.isDs then return end
   local r = self.renderer
   local playerPixel = self:_dep("playerPixel", EnginePatch.playerPixel)
   local px, py = playerPixel()

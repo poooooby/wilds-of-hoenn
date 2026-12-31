@@ -478,6 +478,7 @@ return function(mod)
     -- a pipeline standing the partner up as a panel (Papermon): the panel moved back instead
     followerActor = function(a) return followerAdapter:panelActor(a) end,
     flyStarted = function(mon) flyMount:onFlyStarted(mon) end,
+    flyMountOn = function() return flyMount:on() end, -- (Black / White: whether to play a flight at all)
     flyMountActive = function() return flyMount:active() end,
     flyMountDraw = function(stage) return flyMount:drawStage(stage) end, -- (HeartGold / SoulSilver)
     -- See lib/battle_trigger.lua's header: exceptLocalId == nil is the

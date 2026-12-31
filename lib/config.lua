@@ -949,11 +949,8 @@ function Config.defineOptions(mod)
   if not Config.hasPmdArt(mod) then Config.withoutPmdStyle(schema) Config.withoutRow(schema, "portraits") end
   -- nothing to re-extract without official-art recipes (an HGSS-only or development bake)
   if not Config.hasRipRecipes(mod) then Config.withoutRow(schema, "pmd_reextract") end
-  -- Black / White have their own phenomena, and Fly Mount does not cover them
-  if V.require("engine_patch").isBw then
-    Config.withoutRow(schema, "phenomena")
-    Config.withoutRow(schema, "fly_mount")
-  end
+  -- Black / White have their own phenomena
+  if V.require("engine_patch").isBw then Config.withoutRow(schema, "phenomena") end
   Config.translateSchema(schema)
   mod.options:define(schema)
 end

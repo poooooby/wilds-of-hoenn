@@ -16,6 +16,7 @@ tests/actor_renderer_unit_test.lua
 tests/ball_drop_unit_test.lua
 tests/battle_trigger_unit_test.lua
 tests/behavior_unit_test.lua
+tests/bw_flight_unit_test.lua
 tests/bw_mons_unit_test.lua
 tests/cell_path_unit_test.lua
 tests/classic_encounters_test.lua
