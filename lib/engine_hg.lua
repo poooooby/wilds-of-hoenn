@@ -577,9 +577,21 @@ function EnginePatch.rollSweetScent(id, terrain, cell)
       or Shiny.identity(game.cart, p, species, nil, true)
     local form
     if species == Unown.species then form = Unown.wild(game).form() end -- (its letter, by the engine's rules)
-    return { species = species, level = level, form = form, personality = who.pid, ivs = HgMons.ivsFromList(who.ivs) }
+    return { species = species, level = level, form = form, personality = who.pid, ivs = HgMons.ivsFromList(who.ivs),
+             wildKind = contest and "contest" or safari and "safari" or nil }
   end)
   if not ok then warn("encounter roll", enc) return nil end
+  return enc
+end
+--- An encounter whose species another mod changed: who it is is rolled anew for that species.
+function EnginePatch.identify(enc)
+  local ok, err = pcall(function()
+    local Unown = load(G .. "Unown")
+    local who = load(G .. "battle.Shiny").identity(game.cart, player(), enc.species, nil, true)
+    enc.personality, enc.ivs, enc.item = who.pid, HgMons.ivsFromList(who.ivs), nil
+    enc.form = enc.species == Unown.species and Unown.wild(game).form() or nil
+  end)
+  if not ok then warn("encounter identity", err) end
   return enc
 end
 

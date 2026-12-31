@@ -135,6 +135,17 @@ check(rx and type(rx.visible_if) == "table" and rx.visible_if.key == "sprite_sty
   "...shown only while Sprite Style is PMD")
 eq(Config.get(mod, "pmd_reextract"), false, "Re-Extract reads OFF when never set")
 
+-- the DS games: no Local Scenes yet, and Show Wild Mons does not speak of them
+do
+  check(rowOf("local_scenes") ~= nil, "Gen 3: a Local Scenes row")
+  modules.engine_patch.isDs = true
+  Config.defineOptions(mod)
+  check(rowOf("local_scenes") == nil, "the DS games: no Local Scenes row")
+  check(rowOf("phenomena") ~= nil, "...Phenomena stays (Black / White alone go without)")
+  check(not rowOf("enabled").description:find("Local Scenes", 1, true), "...nor a word of them on Show Wild Mons")
+  modules.engine_patch.isDs = nil
+end
+
 -- ------- options.lua loads and defines cleanly
 optionStore = {}
 Config.defineOptions(mod)

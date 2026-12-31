@@ -46,6 +46,8 @@ return {
   -- options: descriptions
   ["The language of Vivid Worlds' own text: these options, your partner's words, its menus and the labels over it. The game's own text is not changed. Japanese is written in kana, like the original Japanese games."] =
     "O idioma dos textos do Vivid Worlds: estas opções, as falas do seu parceiro, os menus dele e as legendas acima dele. Os textos do próprio jogo não mudam. O japonês é escrito em kana, como nos jogos japoneses originais.",
+  ["Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons and Water Life."] =
+    "Mostra Pokémon selvagens visíveis nas áreas de grama e água onde eles aparecem. Desligado também para Voadores e Vida aquática.",
   ["Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons, Water Life and Local Scenes."] =
     "Mostra Pokémon selvagens visíveis nas áreas de grama e água onde eles aparecem. Desligado também para Voadores, Vida aquática e Cenas locais.",
   ["How many wild Pokemon are out at once, for grass and water each, growing with the size of the area. Low: about half (up to 4). Normal: up to 8. High: about one and a half times (up to 12)."] =

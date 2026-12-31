@@ -20,6 +20,9 @@ for _, row in ipairs(schema) do
   if head then add(head, "description") add(tail, "description") else add(d, "description") end
 end
 
+-- Show Wild Mons' description on the DS games (Config.defineOptions)
+add(assert(io.open("lib/config.lua", "rb")):read("*a"):match('DS_ENABLED_TEXT = "(.-)"'), "description")
+
 -- the dialogue tables (every string in them that is a line)
 local function bareV() local V = {} V.require = function(n) return assert(loadfile("lib/" .. n .. ".lua"))(V) end return V end -- (lib/tr.lua and what it loads)
 local Dialogue = assert(loadfile("lib/follower_dialogue.lua"))(bareV())

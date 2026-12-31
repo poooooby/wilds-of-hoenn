@@ -28,6 +28,14 @@
   Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
   sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena. A partner on
   FORAGE can also dig up the newer items: evolution items, held items, Gems and TMs.
+- A wild Pokémon on the map already has the look it was born with, such as Vivillon's wing pattern,
+  so the battle shows the same one (needs a WoobleDex newer than 1.27.7). Deerling and Sawsbuck
+  from WoobleSpawns wear the season's coat in Black and White.
+- On Gen 3, WoobleDex's Shiny Charm works on the Pokémon you see on the map, instead of turning one
+  shiny as its battle opens (needs a WoobleDex newer than 1.27.7).
+- WoobleSpawns works on the DS games' map as well, with a version of it made for this (newer than
+  0.27.0): the wild Pokémon you see come from its tables, its rare legendaries turn up, and shiny
+  chains count, with their better shiny odds and stats.
 - In HeartGold and SoulSilver, the HGSS / PokeMMO style shows the game's own partner sprites, read
   from your game, for wild Pokémon and partners up to #493, with the female look of the twelve
   species that have one. The mod's own art covers newer Pokémon and swimming.

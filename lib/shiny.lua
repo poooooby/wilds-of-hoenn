@@ -122,4 +122,23 @@ function Shiny.rollForEncounter(enc, bonus, rng)
   return Shiny.ivFloor(enc, bonus.perfectIvs, rng)
 end
 
+--- The Shiny Charm's extra tries (WoobleDex, lib/ndex_bridge.lua) for an encounter whose own
+--- roll is done: each is one more 1 in 8192. An Unown is left alone, as in its own rule: its
+--- letter is its personality.
+Shiny.ODDS = 8192
+function Shiny.charmTries(enc, tries, rng)
+  if type(enc) ~= "table" or enc.shiny or not enc.personality then return enc end
+  rng = rng or math.random
+  local hit = false
+  for _ = 1, tonumber(tries) or 0 do hit = hit or rng(1, Shiny.ODDS) == 1 end
+  if not hit then return enc end
+  local EnginePatch = V.require("engine_patch")
+  if EnginePatch.nationalFor and EnginePatch.nationalFor(enc.species) == 201 then return enc end
+  local ids = EnginePatch.trainerIds() or { otId = 0, otSecretId = 0 }
+  local p = Shiny.boostedPersonality(enc.personality, ids.otId, ids.otSecretId,
+    function(x) return EnginePatch.genderOf(enc.species, x) end)
+  if p then enc.personality, enc.shiny = p, true end
+  return enc
+end
+
 return Shiny

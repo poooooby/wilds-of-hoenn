@@ -74,6 +74,7 @@ tests/modern_spawns_bridge_unit_test.lua
 tests/modkit_boot_test.lua
 tests/mon_mood_unit_test.lua
 tests/mood_fx_unit_test.lua
+tests/ndex_bridge_unit_test.lua
 tests/options_page_unit_test.lua
 tests/overworld_battle_unit_test.lua
 tests/ow_combat_unit_test.lua

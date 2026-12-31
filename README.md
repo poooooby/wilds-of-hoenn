@@ -139,7 +139,7 @@ games: **OPTIONS → MODS**).
 | **Classic Enc** | ON / OFF | ON | Random step encounters in grass and while surfing. |
 | **Flying Mons** | ON / OFF | ON | Birds in the sky, and wild Flying types swooping in and out. |
 | **Water Life** | ON / OFF | ON | Leaping fish, spouting whales, Finizen and fish under the sea. |
-| **Local Scenes** | ON / OFF | ON | Scenes in a few special places. |
+| **Local Scenes** | ON / OFF | ON | Scenes in a few special places. Not in the DS games. |
 | **Phenomena** | ON / OFF | ON | Shaking grass, dust clouds, rippling water and flying shadows with rare Pokémon and items (after your first Badge). Not shown in Black and White, which have their own. |
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
 | **Lead Follows** | ON / OFF | ON | Moving a Pokémon to the front of your party makes it your partner. Off: your partner stays until you pick another in the party menu. |
@@ -180,7 +180,8 @@ games: **OPTIONS → MODS**).
   WoobleDex v1.23.0+) your partner shows the form it is in: Arceus's and Silvally's types, Genesect's Drives, Burmy's cloak,
   Deerling's and Sawsbuck's season, Furfrou's trim and more.
 - [WoobleSpritePack](https://github.com/poooooby/g9-battle-sprites-gen3): battle sprites for the new species.
-- [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains.
+- [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains. In the DS games
+  this needs a WoobleSpawns newer than 0.27.0.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
   its 3D world at their full size and detail (version 0.1.10 or newer), and birds perch on its

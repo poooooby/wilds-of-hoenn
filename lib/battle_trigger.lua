@@ -254,6 +254,7 @@ function BattleTrigger:onPlayerBumped(entity)
     species = entity.species, level = entity.level, personality = entity.personality,
     ivs = entity.ivs, roamer = entity.roamer, moves = entity.moves,
     form = entity.form, -- (Black / White: the form the engine rolled)
+    shinyRolled = entity.shinyRolled, -- (WoobleDex's Shiny Charm: its tries were made on the map)
   }
   if entity.roamer then
     -- the roaming legendary battles as the engine has it NOW: its current HP and status

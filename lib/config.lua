@@ -932,6 +932,8 @@ Config.PORTRAIT_Y = 0
 --- "options_schema" field is a hint for external tooling, not something
 --- the engine auto-registers for a mod -- the mod must call
 --- mod.options:define itself.
+-- (Show Wild Mons without Local Scenes, which the DS games do not offer yet)
+Config.DS_ENABLED_TEXT = "Spawn visible wild Pokemon in eligible grass/water encounter areas. Off also stops Flying Mons and Water Life."
 function Config.defineOptions(mod)
   local source = mod:read("options.lua")
   if not source then
@@ -951,6 +953,11 @@ function Config.defineOptions(mod)
   if not Config.hasRipRecipes(mod) then Config.withoutRow(schema, "pmd_reextract") end
   -- Black / White have their own phenomena
   if V.require("engine_patch").isBw then Config.withoutRow(schema, "phenomena") end
+  -- no scenes made for Johto, Kanto's DS maps or Unova yet
+  if V.require("engine_patch").isDs then
+    Config.withoutRow(schema, "local_scenes")
+    for _, row in ipairs(schema) do if row.key == "enabled" then row.description = Config.DS_ENABLED_TEXT end end
+  end
   Config.translateSchema(schema)
   mod.options:define(schema)
 end

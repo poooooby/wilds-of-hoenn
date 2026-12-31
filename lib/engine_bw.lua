@@ -659,10 +659,25 @@ function EnginePatch.rollSweetScent(id, terrain, cell)
     local species, level, form = b.data:wildSlot(math.random(100), z.encounter, method, seasonNow())
     if not species or species < 1 then return nil end
     local mon = load(G .. "Identity").wild(b, p, species, level, form, { dark = method == 2 })
-    return { species = species, level = level, form = form, personality = mon.pid,
-             ivs = BwMons.ivsFromList(mon.ivs), item = mon.item }
+    -- (mon.id: WoobleDex answers with the look one is born with, a species number of its own)
+    return { species = mon.id or species, level = level, form = form, personality = mon.pid,
+             ivs = BwMons.ivsFromList(mon.ivs), item = mon.item,
+             wildTable = method == 4 and "water" or method == 2 and "darkGrass" or "grass" }
   end)
   if not ok then warn("encounter roll", enc) return nil end
+  return enc
+end
+--- An encounter whose species another mod changed: who it is, and what it holds, is rolled anew
+--- for that species. Deerling and Sawsbuck wear the season's coat.
+function EnginePatch.identify(enc)
+  local ok, err = pcall(function()
+    local coat = (enc.species == 585 or enc.species == 586) and seasonNow() - 1 or nil
+    local mon = load(G .. "Identity").wild(game.battle, player(), enc.species, enc.level, coat,
+      { dark = enc.wildTable == "darkGrass" })
+    enc.species = mon.id or enc.species
+    enc.personality, enc.ivs, enc.item, enc.form = mon.pid, BwMons.ivsFromList(mon.ivs), mon.item, mon.form
+  end)
+  if not ok then warn("encounter identity", err) end
   return enc
 end
 

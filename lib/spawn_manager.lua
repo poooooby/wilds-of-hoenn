@@ -17,6 +17,7 @@ local GrassCover = V.require("grass_cover")
 local HotSprings = V.require("hot_springs")
 local ModernSpawns = V.require("modern_spawns_bridge")
 local SpawnFilters = V.require("spawn_filters")
+local NdexBridge = V.require("ndex_bridge")
 local SweetScentHearts = V.require("sweet_scent_hearts")
 local ForageSparkle = V.require("forage_sparkle")
 local SpawnFx = V.require("spawn_fx")
@@ -330,9 +331,7 @@ function SpawnManager:sweetScent()
       local enc = EnginePatch.rollSweetScent(self.mapId, c.terrain, c)
       if enc and not (enc.roamer and self:_roamerOut(enc.species)) then
         if enc.personality == nil then enc.personality = EnginePatch.randomPersonality() end
-        enc = ModernSpawns.apply(self.mapId, c.terrain, enc)
-        -- other mods' species swaps (lib/spawn_filters.lua): see what you fight
-        enc = SpawnFilters.apply(self.mapId, c.terrain, enc, true)
+        enc = self:_swapSpecies(c.terrain, enc, true)
         local id = self.nextId
         if self:_place(c.terrain, c, enc) then
           local e = self.entities[id]
@@ -386,10 +385,7 @@ function SpawnManager:_spawnOne(terrain, cell)
   -- FireRed / LeafGreen's rules roll no personality: draw it now so the sprite
   -- (shiny, gender) and the battle Pokemon are the same one
   if enc.personality == nil then enc.personality = EnginePatch.randomPersonality() end
-  -- Modern Spawns' species for the slot the engine rolled (no-op without it)
-  enc = ModernSpawns.apply(self.mapId, terrain, enc)
-  -- other mods' species swaps (lib/spawn_filters.lua): see what you fight
-  enc = SpawnFilters.apply(self.mapId, terrain, enc, false)
+  enc = self:_swapSpecies(terrain, enc, false)
   if not EnginePatch.repelAllows(enc.level) then return false end
   local ok, e = self:_place(terrain, cell, enc)
   -- now and then (Config.ECO.group.chance %) a pack / school species comes as a group:
@@ -972,6 +968,18 @@ function SpawnManager:_tickRider(e, ctx)
   end
 end
 
+--- The encounter the engine rolled, with the species other mods give it.
+function SpawnManager:_swapSpecies(terrain, enc, lured)
+  local rolled = enc.species
+  -- Modern Spawns' species for the slot the engine rolled (no-op without it)
+  enc = ModernSpawns.apply(self.mapId, terrain, enc)
+  -- other mods' species swaps (lib/spawn_filters.lua): see what you fight
+  enc = SpawnFilters.apply(self.mapId, terrain, enc, lured)
+  -- (the DS games roll a Pokemon whole: its form, item and gender were the other species')
+  if enc.species ~= rolled and not enc.roamer and EnginePatch.identify then enc = EnginePatch.identify(enc) end
+  return enc
+end
+
 --- Whether the roaming legendary is already out on this map (live, or its battle starting).
 --- `species`: that one (Raikou and Entei can share a Route in HeartGold / SoulSilver).
 function SpawnManager:_roamerOut(species)
@@ -986,13 +994,21 @@ end
 function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
   local dex = FormSource.artKeyFor(self.mod, enc.species, enc.form, enc.personality)
   if not dex then return false end
-  -- the engine's own shiny, plus a shiny chain's bonus (Modern Spawns); never a bonus for
-  -- the roamer, whose personality is the engine's saved one
+  -- the engine's own shiny, plus a shiny chain's bonus (Modern Spawns) and the Shiny Charm's
+  -- tries (WoobleDex); never a bonus for the roamer, whose personality is the engine's saved one
+  local shinyRolled
   if not keepShiny then
     enc = Shiny.rollForEncounter(enc, not enc.roamer and ModernSpawns.chainBonus(enc.species) or nil)
-    -- (a chain's shiny is another personality: another letter for an Unown)
-    dex = FormSource.artKeyFor(self.mod, enc.species, enc.form, enc.personality) or dex
+    local tries = not enc.roamer and NdexBridge.shinyTries(self.mod)
+    if tries then
+      Shiny.charmTries(enc, tries)
+      shinyRolled = true -- (the battle makes none of its own: BattleTrigger)
+    end
   end
+  -- the look its personality gives it (a species number of its own), as its battle will show it
+  if not enc.roamer then enc.species = NdexBridge.lookOf(self.mod, enc.species, enc.personality) end
+  -- (a shiny made now is another personality: another letter for an Unown)
+  dex = FormSource.artKeyFor(self.mod, enc.species, enc.form, enc.personality) or dex
 
   local id = self.nextId
   self.nextId = id + 1
@@ -1013,7 +1029,7 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
     id = id,
     species = enc.species, dex = dex, level = enc.level,
     personality = enc.personality, ivs = enc.ivs, roamer = enc.roamer,
-    moves = enc.moves, shiny = enc.shiny, form = enc.form,
+    moves = enc.moves, shiny = enc.shiny, form = enc.form, shinyRolled = shinyRolled,
     terrain = terrain, elevation = 3,
     cellX = cell.x, cellY = cell.y, px = cell.x * 16, py = cell.y * 16,
     facing = facings[math.random(1, 4)],

@@ -36,7 +36,7 @@ function Bridge.api()
   if not (okActive and active) then return nil end
   -- Gen 3 table shape: { rate, slots = { { species, minLevel, maxLevel } } }
   local okGen, gen = pcall(api.generation)
-  if not (okGen and gen == 3) then return nil end
+  if not (okGen and (gen == 3 or EnginePatch.isDs and (gen == 4 or gen == 5))) then return nil end
   return api
 end
 
@@ -114,6 +114,21 @@ function Bridge.isRoamingSpecies(species)
   return ok and type(now) == "table" and tonumber(now.species) == tonumber(species)
 end
 
+-- The DS games: Modern Spawns answers a whole roll itself (`speciesFor`, its own
+-- encounter.species hook: legendaries, the chain, the slot by time of day or season), so no
+-- slot is matched here. nil = not one of the map's own slots, the game's Pokemon stands.
+local function dsApply(api, mapId, terrain, enc)
+  if type(api.speciesFor) ~= "function" then return enc end
+  local ok, id, level, number = pcall(api.speciesFor, mapId, { species = enc.species, level = enc.level },
+    { terrain = kindOf(terrain), table = enc.wildTable, kind = enc.wildKind })
+  if not ok or id == nil then return enc end
+  local species = tonumber(number) or internalFor(api, id)
+  if not species or species ~= enc.species and Bridge.isRoamingSpecies(species) then return enc end
+  local out = withSpecies(enc, species)
+  out.level = tonumber(level) or enc.level
+  return out
+end
+
 --- `enc` (from EnginePatch.rollSweetScent) with its species replaced by the
 --- one Modern Spawns generated for that slot, or `enc` itself when there is
 --- nothing to change. Roamers are never touched. Never throws.
@@ -121,6 +136,7 @@ function Bridge.apply(mapId, terrain, enc)
   if type(enc) ~= "table" or enc.roamer or mapId == nil then return enc end
   local api = Bridge.api()
   if not api then return enc end
+  if EnginePatch.isDs then return dsApply(api, mapId, terrain, enc) end
   local kind = kindOf(terrain)
 
   -- the LEGENDARIES roll: a rare hosted legendary/mythical in place of the slot --

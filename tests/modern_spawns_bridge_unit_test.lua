@@ -239,6 +239,42 @@ do
   other = makeOther()
 end
 
+-- ------- the DS games: Modern Spawns answers a whole roll itself
+do
+  other = makeOther()
+  generation = 5
+  eq(Bridge.apply("ZONE_317", "land", enc(504, 5)).species, 504, "generation 5 on a Gen 3 engine: nothing")
+  fakeEngine.isDs = true
+  local before = #calls
+  eq(Bridge.apply("ZONE_317", "land", enc(504, 5)).species, 504, "a Modern Spawns without speciesFor: the game's own")
+  local asked
+  local answer = { "PIDGEY", 7 }
+  other.exports.speciesFor = function(mapId, rolled, ctx)
+    asked = { mapId, rolled, ctx }
+    return answer[1], answer[2], answer[3]
+  end
+  local rolled = enc(504, 5, { wildTable = "darkGrass", form = 2 })
+  local got = Bridge.apply("ZONE_317", "land", rolled)
+  check(got.species == 1016 and got.level == 7 and rolled.species == 504, "its species and level, in a copy")
+  check(asked[1] == "ZONE_317" and asked[2].species == 504 and asked[2].level == 5, "asked with the engine's roll")
+  check(asked[3].terrain == "grass" and asked[3].table == "darkGrass", "...and the table it came from")
+  answer = { "GEODUDE_ALOLA", nil, 1150 }
+  got = Bridge.apply("ZONE_317", "land", enc(504, 5))
+  check(got.species == 1150 and got.level == 5, "the engine number it names wins (a form), the level stays")
+  answer = {}
+  eq(Bridge.apply("ZONE_317", "land", enc(504, 5)).species, 504, "nil: not one of the map's own slots")
+  answer = { "NOPE", 5 }
+  eq(Bridge.apply("ZONE_317", "land", enc(504, 5)).species, 504, "a species this game does not have: the game's own")
+  answer = { "PIDGEY", 7 }
+  eq(Bridge.apply("ZONE_317", "land", enc(641, 40, { roamer = true })).species, 641, "a roamer is left alone")
+  other.exports.speciesFor = function() error("boom") end
+  eq(Bridge.apply("ZONE_317", "land", enc(504, 5)).species, 504, "a failing export: the game's own")
+  eq(#calls, before, "the Gen 3 way is never asked")
+  other.exports.chainBonus = function(species) return species == 504 and { shiny = 0.1, perfectIvs = 1 } or nil end
+  check(Bridge.chainBonus(504), "shiny chains answer there too")
+  fakeEngine.isDs, generation = nil, 3
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)
