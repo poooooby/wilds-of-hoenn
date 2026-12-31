@@ -723,7 +723,8 @@ local function dispOf(mon, role)
   return {
     mon = mon, role = role, species = mon and tonumber(mon.species) or nil,
     shiny = monShiny(mon),
-    id = id .. ":" .. tostring(mon and mon.species),
+    form = mon and tonumber(mon.form) or nil, -- (the DS games' own forms: lib/form_source.lua)
+    id = id .. ":" .. tostring(mon and mon.species) .. ":" .. tostring(mon and mon.form or 0),
     key = id .. ":" .. tostring(role),
   }
 end
@@ -849,12 +850,12 @@ function FollowerAdapter:tick()
   local last = self._lastTarget
   local target
   if last and last.mon == mon and last.role == role and mon and last.pid == mon.personality
-      and last.sp == mon.species then
+      and last.sp == mon.species and last.form == mon.form then
     target = last.target
   else
     target = dispOf(mon, role)
     self._lastTarget = { mon = mon, role = role, pid = mon and mon.personality, sp = mon and mon.species,
-                         target = target }
+                         form = mon and mon.form, target = target }
   end
   -- the Follower option off: it stays in its ball (_tickRecall), and a new companion
   -- (party order, the party menu) changes over unseen -- no swap scene, no field lock
@@ -889,10 +890,11 @@ function FollowerAdapter:tick()
   self:_tickReady()
   local style = Config.spriteStyle(self.mod)
   local shiny = self.disp.shiny == true
-  if species ~= self.leadSpecies or style ~= self.style or shiny ~= self.leadShiny
+  local form = self.disp.form
+  if species ~= self.leadSpecies or form ~= self.leadForm or style ~= self.style or shiny ~= self.leadShiny
       or npc.sprite ~= self.renderer then
-    self.leadSpecies, self.style, self.leadShiny = species, style, shiny
-    local dex = species and FormSource.artKeyFor(self.mod, species) or nil
+    self.leadSpecies, self.leadForm, self.style, self.leadShiny = species, form, style, shiny
+    local dex = species and FormSource.artKeyFor(self.mod, species, form, self.mon and self.mon.personality) or nil
     if not dex then
       self.renderer = nil
       npc.sprite = nil

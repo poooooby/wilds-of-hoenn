@@ -64,17 +64,75 @@ function FormSource.keyOf(baseDex, form)
   return string.format("%03d-%s", baseDex, tostring(form):lower())
 end
 
+-- The DS games keep their own forms as a NUMBER beside the species (`form` of a party record
+-- or an encounter; 0 or nil = the first), not as a slot: [national dex] = names from 1 up, as
+-- tools/form_art_map.py spells them. The numbers are the cartridges' (HeartGold's checked
+-- against its own partner sprites, lib/hg_sheets.lua).
+local letters = {}
+for i = 1, 25 do letters[i] = string.char(97 + i) end
+letters[26], letters[27] = "exclamation", "question"
+local TYPES = { "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel",
+                "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark" }
+local PLATES = {} -- (Gen 4 counts its ??? type, 9; Gen 5 does not)
+for i, name in ipairs(TYPES) do PLATES[i <= 8 and i or i + 1] = name end
+local SEASONS = { "summer", "autumn", "winter" }
+local NATIVE = {
+  [172] = { "spiky_eared" },
+  [201] = letters,
+  [386] = { "attack", "defense", "speed" },
+  [412] = { "sandy", "trash" }, [413] = { "sandy", "trash" },
+  [422] = { "east" }, [423] = { "east" },
+  [479] = { "heat", "wash", "frost", "fan", "mow" },
+  [487] = { "origin" },
+  [492] = { "sky" },
+  [550] = { "blue_striped" },
+  [585] = SEASONS, [586] = SEASONS,
+  [649] = { "douse", "shock", "burn", "chill" },
+}
+local function namesOf(dex)
+  if dex == 493 then return EnginePatch.isBw and TYPES or PLATES end
+  return NATIVE[dex]
+end
+
+--- The name of a DS game's form number, or nil (the first form, or none we know).
+function FormSource.nativeForm(dex, form)
+  form = tonumber(form)
+  if not form or form < 1 then return nil end
+  -- numbers of older Black / White saves (the engine's Data.formIndex)
+  if (dex == 585 or dex == 586) and (form == 4 or form == 6) or dex == 550 and form == 2 then form = form / 2 end
+  local names = namesOf(dex)
+  return names and names[form] or nil
+end
+
+--- The number of a form's name, or nil.
+function FormSource.numberOf(dex, name)
+  for n, s in pairs(namesOf(dex) or {}) do
+    if s == name then return n end
+  end
+  return nil
+end
+
 --- The art key for an engine species id (slot): a form key when the slot is a
 --- registered alternate form, else the national dex number. nil when the engine
---- has no dex number for the slot (egg placeholder ...).
-function FormSource.artKeyFor(mod, slot)
+--- has no dex number for the slot (egg placeholder ...). `form`: the DS games' own form
+--- number (a slot that is a form itself comes first: the number means nothing for it);
+--- `personality`: HeartGold / SoulSilver draw the women of a few species apart ("025-female").
+function FormSource.artKeyFor(mod, slot, form, personality)
   local dex = EnginePatch.nationalFor(slot)
   if not dex then return nil end
   local state = formsFor(mod)
-  if not state then return dex end
-  local okId, id = pcall(state.api.idOfSlot, slot)
-  local row = okId and id and state.byId[id] or nil
-  if row then return FormSource.keyOf(tonumber(row.baseDex or row.dex) or dex, row.form) end
+  if state then
+    local okId, id = pcall(state.api.idOfSlot, slot)
+    local row = okId and id and state.byId[id] or nil
+    if row then return FormSource.keyOf(tonumber(row.baseDex or row.dex) or dex, row.form) end
+  end
+  if not EnginePatch.isDs then return dex end
+  local name = FormSource.nativeForm(dex, form)
+  if name then return FormSource.keyOf(dex, name) end
+  if EnginePatch.isHg and personality and V.require("hg_sheets").WOMEN[dex]
+      and EnginePatch.genderOf(slot, personality) == "F" then
+    return FormSource.keyOf(dex, "female")
+  end
   return dex
 end
 

@@ -25,6 +25,14 @@
 - Ready for WoobleDex on HeartGold, SoulSilver, Black and White, once a version with their newer
   Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
   sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena.
+- In HeartGold and SoulSilver, the HGSS / PokeMMO style shows the game's own partner sprites, read
+  from your game, for wild Pokémon and partners up to #493, with the female look of the twelve
+  species that have one. The mod's own art covers newer Pokémon and swimming.
+- Forms show in the four DS games, in both styles: every Unown letter, Deoxys, Rotom, Giratina,
+  Shaymin, Arceus's plates, Burmy's cloaks, Shellos's seas, Spiky-eared Pichu, Deerling's and
+  Sawsbuck's seasons, blue-striped Basculin and Genesect's Drives. The Unown you walk into is the
+  letter you battle. If you use PMDCollab with your own Explorers of Sky, its art rebuilds once
+  after this update to add the new forms.
 
 ### Fixed
 

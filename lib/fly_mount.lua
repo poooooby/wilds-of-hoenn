@@ -146,7 +146,7 @@ function FlyMount:_renderer()
   local key, shiny = nil, false
   if mon then
     local artKeyFor = self:_dep("artKeyFor", FormSource and FormSource.artKeyFor)
-    key = artKeyFor and artKeyFor(self.mod, tonumber(mon.species)) or nil
+    key = artKeyFor and artKeyFor(self.mod, tonumber(mon.species), mon.form, mon.personality) or nil
     local isShiny = self:_dep("isShiny", function(m)
       return m.personality ~= nil and EnginePatch.isShiny(m.personality, tonumber(m.otId), tonumber(m.otSecretId)) == true
     end)

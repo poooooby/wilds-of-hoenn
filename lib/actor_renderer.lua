@@ -27,6 +27,7 @@
 local V = ...
 local SpriteSource = V.require("sprite_source")
 local SpriteAtlas = V.require("sprite_atlas")
+local HgSheets = V.require("hg_sheets") -- (HeartGold / SoulSilver's own sprites)
 local PmdRip = V.require("pmd_rip")
 local Config = V.require("config")
 local RecallMath = V.require("recall_math")
@@ -270,6 +271,7 @@ local function decodeWaits(mod, path, pixels, quietly)
   local now = clock()
   if now - loadWin.at > ActorRenderer.LOAD_WINDOW then startWindow(now) end
   if decodeCount() == loadWin.decodes0 then return false end
+  if HgSheets.serves(path) then return false end
   if not ((SpriteAtlas.only() and SpriteAtlas.needsDecode(path, pixels)) or PmdRip.needsDecode(path)) then
     return false
   end
@@ -290,9 +292,17 @@ local function loadImage(mod, path)
     local ok, loaded = pcall(PmdRip.image, mod, path)
     if ok then img = loaded end
   end
+  -- HeartGold / SoulSilver draw their own sprites, from the cartridge
+  if HgSheets.serves(path) then img = HgSheets.image(path) end
+  local other = not img and HgSheets.standIn(path)
+  if other then
+    img = loadImage(mod, other)
+    if img then cachePut(path, img) end
+    return img
+  end
   -- a release ZIP has no per-file sheets: the atlas first (two failing file loads
   -- per new sheet otherwise, each building an error string)
-  local atlased = not ripped and mod and SpriteAtlas.only() and SpriteAtlas.has(path)
+  local atlased = not img and not ripped and mod and SpriteAtlas.only() and SpriteAtlas.has(path)
   if atlased then
     local ok, loaded = pcall(SpriteAtlas.image, mod, path)
     if ok then img = loaded end
@@ -482,6 +492,11 @@ end
 --- decodeWaits): ask again next frame, and keep no answer meanwhile.
 function ActorRenderer.sheetData(mod, path)
   if not (love and love.image and love.image.newImageData) then return nil end
+  if HgSheets.serves(path) then
+    local d = HgSheets.imageData(path)
+    if d then return d end
+  end
+  path = HgSheets.standIn(path) or path
   if decodeWaits(mod, path, true) then return nil, "later" end
   if mod and PmdRip.serves(path) then
     local okR, r = pcall(PmdRip.imageData, mod, path)

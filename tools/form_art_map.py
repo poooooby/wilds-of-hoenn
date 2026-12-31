@@ -18,6 +18,17 @@ baked sheets are <dex3>-<form>-<normal|shiny>.png.
 A form not listed here simply draws its base species.
 """
 
+
+class RawGrid:
+    """A raw grid whose variant is not a plain number (Unown's are "01".."27")."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __str__(self):
+        return self.name
+
+
 FORM_ART = [
     (554, "galar", '0001', "DARUMAKA_2.png"),  # DARUMAKA_GALAR
     (555, "galar_standard", '0002', "DARMANITAN_2.png"),  # DARMANITAN_GALAR_STANDARD
@@ -235,6 +246,42 @@ FORM_ART = [
     (855, "antique", None, None),  # POLTEAGEIST_ANTIQUE
     (1012, "artisan", None, None),  # POLTCHAGEIST_ARTISAN
     (1013, "masterpiece", None, None),  # SINISTCHA_MASTERPIECE
+    # Forms the DS games keep as a form NUMBER of the species, not as a slot of its own
+    # (lib/form_source.lua NATIVE): Unown B-Z ! ? (no suffix is A), Deoxys, blue-striped Basculin,
+    # Spiky-eared Pichu. SpriteCollab folders and the Wilds raw grids both count as the games do,
+    # checked by eye. No raw grid has the Pichu; HeartGold / SoulSilver draw it from the cartridge.
+    (201, "b", '0001', RawGrid("01")),
+    (201, "c", '0002', RawGrid("02")),
+    (201, "d", '0003', RawGrid("03")),
+    (201, "e", '0004', RawGrid("04")),
+    (201, "f", '0005', RawGrid("05")),
+    (201, "g", '0006', RawGrid("06")),
+    (201, "h", '0007', RawGrid("07")),
+    (201, "i", '0008', RawGrid("08")),
+    (201, "j", '0009', RawGrid("09")),
+    (201, "k", '0010', RawGrid("10")),
+    (201, "l", '0011', RawGrid("11")),
+    (201, "m", '0012', RawGrid("12")),
+    (201, "n", '0013', RawGrid("13")),
+    (201, "o", '0014', RawGrid("14")),
+    (201, "p", '0015', RawGrid("15")),
+    (201, "q", '0016', RawGrid("16")),
+    (201, "r", '0017', RawGrid("17")),
+    (201, "s", '0018', RawGrid("18")),
+    (201, "t", '0019', RawGrid("19")),
+    (201, "u", '0020', RawGrid("20")),
+    (201, "v", '0021', RawGrid("21")),
+    (201, "w", '0022', RawGrid("22")),
+    (201, "x", '0023', RawGrid("23")),
+    (201, "y", '0024', RawGrid("24")),
+    (201, "z", '0025', RawGrid("25")),
+    (201, "exclamation", '0026', RawGrid("26")),
+    (201, "question", '0027', RawGrid("27")),
+    (386, "attack", '0001', 1),  # DEOXYS_ATTACK
+    (386, "defense", '0002', 2),  # DEOXYS_DEFENSE
+    (386, "speed", '0003', 3),  # DEOXYS_SPEED
+    (550, "blue_striped", '0001', 1),  # BASCULIN_BLUE_STRIPED
+    (172, "spiky_eared", '0001', None),  # PICHU_SPIKY_EARED
     # Not a form a Pokemon is met in: Wishiwashi's School Form, drawn as the big dark shape a
     # Wishiwashi school gathers into under the water (lib/eco_water.lua "school"; PMD art only)
     (746, "school", '0001', None),  # WISHIWASHI_SCHOOL

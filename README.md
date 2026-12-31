@@ -200,11 +200,13 @@ games: **OPTIONS → MODS**).
   something to break after an update until the mod catches up. Wild Pokémon, their behaviour,
   group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, Sweet Scent, sky
   birds, sea life and Phenomena all work in the DS world, and birds perch on roofs and treetops.
-  Birds don't pass high overhead there. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
+  In HGSS / PokeMMO style, Pokémon up to #493 wear the game's own partner sprites, forms and Unown
+  letters included. Birds don't pass high overhead there. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
   this mod.
 - **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
   Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,
-  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Your
+  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Deerling's
+  seasons, Basculin's stripes and other forms show as they are. Your
   partner also walks with you through Castelia City and over Skyarrow Bridge; it only waits
   in its ball on the raised paths of Opelucid City's Gym and on the long ice slides of Icirrus
   City's.

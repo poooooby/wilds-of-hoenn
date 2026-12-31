@@ -53,6 +53,7 @@ local V = ...
 -- ships the HGSS sheets only as atlas shards, never as loose files.
 -- (V is nil in the standalone tests that load this file bare.)
 local SpriteAtlas = V and V.require("sprite_atlas") or nil
+local HgSheets = V and V.require("hg_sheets") or nil
 
 local SpriteSource = {}
 
@@ -98,12 +99,19 @@ function SpriteSource.isForm(key)
   return type(key) == "string" and key:find("^%d+%-.") ~= nil
 end
 
+--- true for a woman's key ("025-female"; lib/form_source.lua).
+function SpriteSource.isFemale(key)
+  return type(key) == "string" and key:find("%-female$") ~= nil
+end
+
 local function validKey(key)
   local base = SpriteSource.baseOf(key)
   return base ~= nil and base >= 1 and base <= MAX_DEX
 end
 
 local function fileExists(mod, rel)
+  -- HeartGold / SoulSilver's own partner sprites (lib/hg_sheets.lua)
+  if HgSheets and HgSheets.serves(rel) then return true end
   -- baked into the atlas (a release ZIP has no loose per-species sheets)
   if SpriteAtlas and SpriteAtlas.installed() and SpriteAtlas.has(rel) then return true end
   if mod and mod.assets and type(mod.assets.exists) == "function" then

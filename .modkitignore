@@ -58,6 +58,7 @@ tests/health_bar_unit_test.lua
 tests/hg_battles_unit_test.lua
 tests/hg_mons_unit_test.lua
 tests/hg_pictures_unit_test.lua
+tests/hg_sheets_unit_test.lua
 tests/hg_tops_unit_test.lua
 tests/hit_effect_unit_test.lua
 tests/holder_ready_unit_test.lua

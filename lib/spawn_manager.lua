@@ -438,7 +438,7 @@ function SpawnManager:_spawnGroup(leader, escort)
   for _ = 1, want do
     local level = math.max(2, (tonumber(leader.level) or 5) + math.random(levelBy[1], levelBy[2]))
     if EnginePatch.repelAllows(level) then
-      local enc = { species = species, level = level, shiny = false,
+      local enc = { species = species, level = level, shiny = false, form = not escort and leader.form or nil,
         personality = EnginePatch.randomPersonality and EnginePatch.randomPersonality()
           or math.random(0, 0x7fffffff) }
       -- (never shiny: a member is never battled -- touching the group meets its leader -- so a
@@ -984,7 +984,7 @@ end
 -- Puts an already rolled encounter on `cell` as a visible wild Pokemon.
 -- `keepShiny` skips the shiny roll (the encounter's own `shiny` stands).
 function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
-  local dex = FormSource.artKeyFor(self.mod, enc.species)
+  local dex = FormSource.artKeyFor(self.mod, enc.species, enc.form, enc.personality)
   if not dex then return false end
   -- the engine's own shiny, plus a shiny chain's bonus (Modern Spawns); never a bonus for
   -- the roamer, whose personality is the engine's saved one

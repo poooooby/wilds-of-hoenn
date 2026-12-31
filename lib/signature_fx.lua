@@ -54,6 +54,7 @@ function SignatureFx.specFor(key)
     local own = Species[("%03d-%s"):format(base, form)]
     if own then return own end
     local b = Species[base]
+    if form == "female" then return b end
     return (b and b.forms) and b or nil
   end
   return Species[base]

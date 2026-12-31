@@ -575,7 +575,9 @@ function EnginePatch.rollSweetScent(id, terrain, cell)
     -- (both make up to four for one with a perfect IV)
     local who = (contest or safari) and load(G .. "field.BugContest").identity(game.cart, species, nil, p)
       or Shiny.identity(game.cart, p, species, nil, true)
-    return { species = species, level = level, personality = who.pid, ivs = HgMons.ivsFromList(who.ivs) }
+    local form
+    if species == Unown.species then form = Unown.wild(game).form() end -- (its letter, by the engine's rules)
+    return { species = species, level = level, form = form, personality = who.pid, ivs = HgMons.ivsFromList(who.ivs) }
   end)
   if not ok then warn("encounter roll", enc) return nil end
   return enc
@@ -643,7 +645,9 @@ function EnginePatch.startWild(_, enc, opts)
     how = { id = { pid = enc.personality, ivs = ivs,
                    gender = GENDERS[HgMons.gender(enc.species, enc.personality)] or 2 } }
     if not how.id.pid then how = nil end
-    if how and enc.species == 201 then
+    if how and enc.form then
+      how.form = enc.form
+    elseif how and enc.species == 201 then
       local ok, w = pcall(function() return load(G .. "Unown").wild(game) end)
       how.form = ok and w and w.form or nil
     end
@@ -727,6 +731,14 @@ local scentFailed = false -- (nobody was near enough: the engine says so itself)
 function EnginePatch.sweetScentFail() scentFailed = true return true end
 
 -- ------- the Pokemon (lib/hg_mons.lua) --------------------------------------------
+
+--- One picture of a partner the cartridge draws: { width, height, rgba }, or nil. `pose` 0 / 1.
+function EnginePatch.partnerPicture(dex, form, gender, dir, pose, shiny)
+  local Actors = load(G .. "Actors")
+  local actors = game and game.scene and game.scene.actors
+  if not (Actors and actors) then return nil end
+  return actors:frame(Actors.follower(dex, form, gender), dir, pose, nil, shiny)
+end
 
 EnginePatch.nationalFor = HgMons.national
 EnginePatch.speciesForNational = HgMons.speciesFor

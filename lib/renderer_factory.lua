@@ -31,8 +31,9 @@ function RendererFactory.new(mod, dex, shiny, style, presentation)
     local renderer
     if info then
       renderer = PmdRenderer.new(mod, dex, shiny, info)
-    elseif SpriteSource.isForm(dex) and not SpriteSource.hasOwnArt(mod, dex) then
-      -- a form with no PMD art and no HGSS art either: its base species' PMD sheet
+    elseif SpriteSource.isForm(dex) and (SpriteSource.isFemale(dex) or not SpriteSource.hasOwnArt(mod, dex)) then
+      -- a form with no PMD art and no HGSS art either (or a woman, whom only HeartGold /
+      -- SoulSilver's own sprites tell apart): its base species' PMD sheet
       local base = SpriteSource.baseOf(dex)
       local baseInfo = SpriteSource.pmdInfo(mod, base)
       if baseInfo then renderer = PmdRenderer.new(mod, base, shiny, baseInfo) end

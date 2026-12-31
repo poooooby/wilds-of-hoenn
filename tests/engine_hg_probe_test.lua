@@ -90,6 +90,12 @@ for name, spec in pairs(EnginePatch.OPTIONAL) do
   local okM, m = pcall(require, spec.mod)
   check(okM and type(m) == "table" and type(m[spec.field]) == "function", "optional " .. name .. ": " .. spec.mod .. "." .. spec.field)
 end
+-- the cartridge's own partner sprites (lib/hg_sheets.lua) and Unown's letters
+do
+  local Actors = require("src.core.game4.Actors")
+  check(type(Actors.follower) == "function" and type(Actors.frame) == "function", "Actors.follower / :frame: the partner sprites")
+  check(type(require("src.core.game4.Unown").wild) == "function", "Unown.wild: the letters of the ruins")
+end
 -- what lib/hg_battles.lua bends into the group battle and the two-on-one
 do
   local B = "src.core.game4.battle."
