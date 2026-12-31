@@ -203,9 +203,9 @@ games: **OPTIONS → MODS**).
   Birds don't pass high overhead there. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
   this mod.
 - **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
-  Pokémon you touch, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, landing birds
-  and sea life all work in Unova. Group battles, birds perched in towns, Fly Mount and the places
-  you cross on rails (like Skyarrow Bridge) are not covered.
+  Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,
+  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Fly Mount
+  and the places you cross on rails (like Skyarrow Bridge) are not covered.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they

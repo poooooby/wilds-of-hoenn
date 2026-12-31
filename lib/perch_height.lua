@@ -66,7 +66,7 @@ end
 
 -- the source for the pipeline drawing now: { sv = lib } | { top = fn }, or nil
 function PerchHeight:_source()
-  if EnginePatch.perchTop then -- (HeartGold / SoulSilver: read from the game's own models)
+  if EnginePatch.perchTop then -- (the DS games: read from the game's own models)
     self.source = self.source or { top = EnginePatch.perchTop }
     return self.source
   end

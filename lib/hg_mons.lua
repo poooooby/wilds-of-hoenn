@@ -26,16 +26,65 @@ local function host()
   if game then return game, game.cart, game.player end
 end
 
-HgMons.MAX_SPECIES = 493
 
 -- ------- species ------------------------------------------------------------------
+
+local LAST = 493 -- the cartridge's own; one a mod adds (WoobleDex) has a number past 551
+
+--- Is there such a species here: the cartridge's, or one a mod added?
+function HgMons.known(species)
+  species = tonumber(species)
+  if not species or species < 1 then return false end
+  if species <= LAST then return true end
+  local Species = load(G .. "Species")
+  return Species ~= nil and type(Species.known) == "function" and Species.known(species) == true
+end
+
+--- Its National Pokedex number (a form has its base's), or nil.
+function HgMons.national(species)
+  species = tonumber(species)
+  if not HgMons.known(species) then return nil end
+  if species <= LAST then return species end
+  local _, cart = host()
+  local ok, dex = pcall(load(G .. "Species").national, cart, species)
+  return ok and tonumber(dex) or species
+end
+
+--- The added species by National number, from `list` (the Pokedex's order, where a species comes
+--- before its forms). Pure but for `national(id)` (tested).
+function HgMons.byNational(list, national)
+  local out = {}
+  for _, id in ipairs(list) do
+    local dex = national(id)
+    if dex and not out[dex] then out[dex] = id end
+  end
+  return out
+end
+
+local byDex, byDexCart
+--- The species with this National Pokedex number: the cartridge's own, or one a mod added.
+function HgMons.speciesFor(dex)
+  dex = tonumber(dex)
+  if not dex or dex < 1 then return nil end
+  if dex <= LAST then return dex end
+  local Species = load(G .. "Species")
+  local _, cart, player = host()
+  if not (Species and type(Species.list) == "function" and cart) then return nil end
+  if byDexCart ~= cart then
+    local ok, map = pcall(function() return HgMons.byNational(Species.list(cart), HgMons.national) end)
+    if not ok then return nil end
+    if not player then return map[dex] end -- (mods may still be adding theirs)
+    byDex, byDexCart = map, cart
+  end
+  return byDex[dex]
+end
 
 local personals = {}
 --- The species' personal data (a/0/0/2): byte 1 HP, Attack, Defense, Speed, Sp. Atk, Sp. Def;
 --- 7, 8 types; 13-16 held items; 17 gender ratio; 21, 22 egg groups; 23, 24 abilities.
 local function personal(species)
   species = tonumber(species)
-  if not species or species < 1 or species > HgMons.MAX_SPECIES then return nil end
+  if not HgMons.known(species) then return nil end
   local hit = personals[species]
   if hit then return hit end
   local _, cart = host()
@@ -70,7 +119,7 @@ end
 local TYPES = {
   [0] = "NORMAL", "FIGHTING", "FLYING", "POISON", "GROUND", "ROCK", "BUG", "GHOST", "STEEL",
   [10] = "FIRE", [11] = "WATER", [12] = "GRASS", [13] = "ELECTRIC", [14] = "PSYCHIC",
-  [15] = "ICE", [16] = "DRAGON", [17] = "DARK",
+  [15] = "ICE", [16] = "DRAGON", [17] = "DARK", [18] = "FAIRY", -- (the last one: WoobleDex's)
 }
 function HgMons.typeName(t)
   if type(t) == "string" then
@@ -83,8 +132,9 @@ end
 local heights
 --- Decimetres, from the Pokedex's own table (one u32 a species).
 function HgMons.heightDm(species)
-  species = tonumber(species)
-  if not species or species > HgMons.MAX_SPECIES then return nil end
+  species = HgMons.national(species)
+  if not species then return nil end
+  if species > LAST then return V.require("newer_heights")(species) end
   if not heights then
     local _, cart = host()
     if not cart then return nil end

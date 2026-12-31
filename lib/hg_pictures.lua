@@ -125,6 +125,19 @@ function HgPictures.toward(view, x, z, y, by)
   return view.x + side * rx - along * rz, view.z + side * rz + along * rx, view.y + up, k, near
 end
 
+--- Where the point x, z on the ground, y above it (world px) is seen on the DS's 256 x 192
+--- screen. Nil without a camera, or behind it. Pure (tested).
+function HgPictures.screen(view, x, z, y)
+  if not (view and view.inv and view.sin and view.cos and view.x and view.y and view.z) then return nil end
+  local s, c, rx, rz = view.sin, view.cos, view.rx or 1, view.rz or 0
+  local dx, dz, up = x - view.x, z - view.z, y - view.y
+  local side, along = dx * rx + dz * rz, -dx * rz + dz * rx
+  local q = 1 - (up * s + along * c) * view.inv
+  if q < 0.2 then return nil end
+  local k = (view.scale or 2) / 2 / q
+  return 128 + side * k, 96 + (along * s - up * c) * k
+end
+
 --- Draws one actor; `view` = the camera (Scene.view). Returns the scene's pose, scale and how
 --- much closer it stands (see near), or nil when it could not be drawn. The scene picks single pixels, so anything not shown at
 --- its own size loses some: a mark at size 1 is scaled back up for its distance (a label's

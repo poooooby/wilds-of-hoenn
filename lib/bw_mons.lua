@@ -41,17 +41,21 @@ function BwMons.national(species)
   local ok, dex = pcall(Species.national, species)
   return ok and dex or species
 end
+local byDex, byDexCart
 --- The species with this National Pokedex number: the cartridge's own, or one a mod added.
 function BwMons.speciesFor(dex)
   dex = tonumber(dex)
   local Species = load(G .. "Species")
   if not (dex and Species) then return nil end
   if dex >= 1 and dex <= Species.LAST then return dex end
-  local ok, list = pcall(Species.list)
-  for _, id in ipairs(ok and list or NOTHING) do
-    if BwMons.national(id) == dex then return id end
+  local game = BwMons.host()
+  if not (game and byDexCart == game.cart) then
+    local ok, map = pcall(function() return HgMons.byNational(Species.list(), BwMons.national) end)
+    if not ok then return nil end
+    if not (game and game.cart and game.player) then return map[dex] end -- (mods may still be adding theirs)
+    byDex, byDexCart = map, game.cart
   end
-  return nil
+  return byDex[dex]
 end
 
 function BwMons.types(species)

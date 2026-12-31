@@ -674,13 +674,15 @@ function SkyFlyers:_spawnPercher()
   if not entry then return false end
   local vw, vh = self.viewSize()
   local cam = self.cam
-  -- (HeartGold: a roof stands well above its tile on the screen, so its top is what must be
+  -- (the DS games: a roof stands well above its tile on the screen, so its top is what must be
   -- in view; and a town's spots are a whole piece of the region, so more of them are tried)
   local lifted = EnginePatch.liftsActors
   local function seen(s)
     if not lifted then return inView(cam, vw, vh, s.x * 16, s.y * 16, 16) end
     if not inView(cam, vw, vh + PerchHeight.MAX_UP, s.x * 16, s.y * 16, 16) then return false end
     local top = self.heights:at(s)
+    local on = top and EnginePatch.onScreen and EnginePatch.onScreen(s.x, s.y, top.up, 20)
+    if on ~= nil then return on end
     return top ~= nil and inView(cam, vw, vh, s.x * 16, s.y * 16 - top.up, 24)
   end
   local spot = self.perches:pick(function(s)

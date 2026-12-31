@@ -9,6 +9,7 @@
 local V = ...
 local BwMons = V.require("bw_mons")
 local HgPictures = V.require("hg_pictures")
+local BwBattles = V.require("bw_battles")
 local load = BwMons.load
 
 local EnginePatch = { isBw = true, isDs = true }
@@ -212,6 +213,83 @@ function EnginePatch.isWater(x, y)
   local _, _, water = tileAt(x, y)
   return water == true
 end
+
+-- ------- perches (lib/hg_tops.lua, as in HeartGold) -------------------------------
+
+--- Could something a bird can sit on stand here? (Whether it does, perchTop answers.)
+function EnginePatch.perchable(x, y)
+  local attr, wall, water = tileAt(x, y)
+  return attr ~= nil and wall and not water
+end
+
+-- the scene's own models round a tile: its block of the matrix and what is built on it
+local function landAt(_, x, y)
+  local p, field = player(), game.field
+  local cx, cy = math.floor(x / 32), math.floor(y / 32)
+  local index, owner = field:cell(p, cx, cy)
+  if not index then return nil end
+  return index .. "/" .. cx .. "/" .. cy, function()
+    local area = field:zone(field:mapName(owner)) or field:zone(p.map)
+    local list = {}
+    for _, model in ipairs(field.scene:block(index, area, p)) do
+      -- (what turns or only shows now and then is nothing to sit on)
+      if not (model.scripted or model.smoke or model.parts.model) then
+        local c, s = math.cos(model.angle), math.sin(model.angle)
+        for _, part in ipairs(model.parts) do
+          list[#list + 1] = { mesh = part.mesh, cos = c, sin = s,
+            x = cx * 512 + 256 + model.x, y = model.y, z = cy * 512 + 256 + model.z }
+        end
+      end
+    end
+    return list
+  end
+end
+
+-- the height of the land under a spot, as the scene stands its people
+local function groundOf(p, x, y)
+  local ok, h = pcall(load(G .. "field.Forest").height, game.field, p, x, y)
+  return ok and tonumber(h) or 0
+end
+
+local tops, topsMap, topsSeason
+--- How high what stands on tile (x, y) is: tiles over the ground there, false = no perch, nil =
+--- not known yet (asked again later). lib/perch_height.lua's `field.top`.
+function EnginePatch.perchTop(x, y)
+  local p, scene = player(), game and game.field and game.field.scene
+  -- (the scene keeps the models of the map it last drew)
+  if not (p and scene and scene.block and scene.season and scene.map == p.map) or onRails then return nil end
+  if not tops then
+    tops = V.require("hg_tops").new(landAt)
+    tops.sight = 0.69 -- (the camera looks down at 35 degrees)
+  end
+  if topsMap ~= p.map or topsSeason ~= scene.season then
+    topsMap, topsSeason = p.map, scene.season
+    tops:reset()
+  end
+  local up = tops:perch(p.map, x, y, groundOf(p, x, y))
+  return up and up / 16 or up
+end
+--- Is a point `up` world px over the ground of tile (x, y) on the screen, `margin` px inside its
+--- edges? Nil: no camera to tell by.
+function EnginePatch.onScreen(x, y, up, margin)
+  local p = player()
+  local view = p and game.field.scene and game.field.scene.view
+  local sx, sy = HgPictures.screen(view, x * 16 + 8, y * 16 + 8, groundOf(p, x, y) + up)
+  if not sx then return nil end
+  return sx >= margin and sx <= 256 - margin and sy >= margin and sy <= 192 - margin
+end
+--- Has the models round the player read (a slice a tick), so the heights are there when asked.
+function EnginePatch.readTops()
+  local p = player()
+  if not p then return end
+  for dy = -10, 10, 10 do
+    for dx = -8, 8, 8 do EnginePatch.perchTop(p.x + dx, p.y + dy) end
+  end
+end
+local function tickTops()
+  if tops and not pcall(tops.tick, tops) then tops:reset() end -- (a model let go of meanwhile)
+end
+
 function EnginePatch.isGrass(x, y)
   local attr, wall = tileAt(x, y)
   return attr ~= nil and not wall and (attr == 4 or attr == 6)
@@ -521,10 +599,8 @@ local function roaming()
   return game.background == "field" and game.mode == "field" and not game.script and not game.battleStart
     and game.player.royal == nil and not onRails and not game.menu.recomp
 end
-function EnginePatch.startWild(_, enc, opts)
-  local p = player()
-  if not p or fighting or not roaming() or game.motion then return nil, "the field is busy" end
-  local z = zoneOf()
+-- the very Pokemon of an encounter, or nil and why not
+local function wildMon(enc)
   -- the very Pokemon on screen: its nature follows from the engine, its gender, IVs and a shiny
   -- one's sparkle from its own number
   local ivs = enc.ivs
@@ -535,6 +611,20 @@ function EnginePatch.startWild(_, enc, opts)
   mon.item = item and item ~= 0 and item or nil
   if tonumber(enc.hp) then mon.hp = math.max(1, math.min(mon.maxHp, math.floor(enc.hp))) end
   if enc.status then BwMons.wrap(mon).status = enc.status end
+  return mon
+end
+
+-- `prepare(battle)` (the mod's own battles) changes the battle that is about to begin
+local function startBattle(enc, opts, prepare)
+  local p = player()
+  if not p or fighting or not roaming() or game.motion then return nil, "the field is busy" end
+  local z = zoneOf()
+  local mon, err = wildMon(enc)
+  if not mon then return nil, err end
+  if prepare then
+    local made, why = prepare(game.battle)
+    if not made then return nil, why or "no battle of ours" end
+  end
   local water = EnginePatch.isWater(p.x, p.y)
   local method = water and 4 or DARK[(tileAt(p.x, p.y))] and 2 or 1
   local options = { mon = mon, species = enc.species, level = enc.level, form = enc.form, area = z and z.encounter,
@@ -544,16 +634,36 @@ function EnginePatch.startWild(_, enc, opts)
   local ok, why = pcall(game.event, game, load(G .. "Story").wild, options)
   if not ok or not game.script then
     fighting = nil
+    BwBattles.stop()
     return nil, why or "no battle"
   end
   game.pending, game.pendingTap = nil, nil
   game.afterEvent = function()
     if fighting == mine then fighting = nil end
+    BwBattles.stop()
     local result = RESULTS[game.battle.result] or "run"
     if opts and opts.done then later(opts.done, result) end
   end
   return true
 end
+
+function EnginePatch.startWild(_, enc, opts) return startBattle(enc, opts) end
+
+--- A wild group's leader with the rest of the group on screen (see lib/wild_herd.lua).
+function EnginePatch.startWildHerd(_, enc, herd, opts, WildHerd)
+  return startBattle(enc, opts, function(b) return BwBattles.herd(b, herd, opts, WildHerd) end)
+end
+EnginePatch.endWildHerd = BwBattles.stop
+
+--- Two wild Pokemon at once (see lib/wild_double.lua). `encs` = { first, second }.
+function EnginePatch.startWildDouble(_, encs, opts, WildDouble)
+  local second, err = wildMon(encs[2])
+  if not second then return nil, err end
+  return startBattle(encs[1], opts, function(b) return BwBattles.pair(b, second, opts, WildDouble) end)
+end
+function EnginePatch.wildDoubleActive() return BwBattles.double() ~= nil end
+EnginePatch.wildDoubleFoes = BwBattles.foes
+EnginePatch.endWildDouble = BwBattles.stop
 
 function EnginePatch.battleActive()
   return game ~= nil and (game.mode == "battle" or game.cover ~= nil and game.cover.view == "battle")
@@ -995,12 +1105,7 @@ local function covered(r)
   return not (act and ((tonumber(act.sink) or 0) > 0.5 or (tonumber(act.dy) or 0) < -4))
 end
 
--- the height of the land under a spot, as the scene stands its people
-local function groundAt(x, y)
-  local Forest = load(G .. "field.Forest")
-  local ok, h = pcall(Forest.height, game.field, game.player, x, y)
-  return ok and tonumber(h) or 0
-end
+local function groundAt(x, y) return groundOf(game.player, x, y) end
 
 -- One of our actors as an entry of the scene's cast; nil when it could not be drawn.
 local function stand(i, a, view)
@@ -1095,6 +1200,7 @@ end
 function EnginePatch.install(hooks, log)
   if EnginePatch._installed then return true end
   modLog = log
+  BwBattles.onError(warn)
   local ok, missing = EnginePatch.probe()
   if not ok then return false, missing end
   EnginePatch._blocks = hooks.blocks
@@ -1136,13 +1242,14 @@ function EnginePatch.install(hooks, log)
     adopt(self)
     local result = orig(self, dt)
     if not self.player or self.done then return result end
-    if not self.script then fighting = nil end -- (its event is over, however it ended)
+    if fighting and not self.script then fighting = nil BwBattles.stop() end -- (its event is over, however it ended)
     if message and not self.script then message = nil end
     onRails = self.player.rail ~= nil
     if #waiting > 0 then runWaiting() end
     if notice then sayNotice() end
     if worldRuns(self) then
       tickPartner(dt)
+      tickTops()
       local okT, err = pcall(hooks.followerTick, self)
       if not okT then warn("tick", err) end
     end
@@ -1210,6 +1317,7 @@ end
 function EnginePatch.uninstall()
   if not EnginePatch._installed then return end
   if live then live[1] = false end
+  BwBattles.stop()
   for name, pair in pairs(originals) do
     local spec = EnginePatch.TARGETS[name] or EnginePatch.OPTIONAL[name]
     local m = load(spec.mod)

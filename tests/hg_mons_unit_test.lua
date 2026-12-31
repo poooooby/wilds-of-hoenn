@@ -29,6 +29,23 @@ do
   eq(HgMons.ivsToList(nil), nil, "none stays none")
 end
 
+-- species a mod adds (WoobleDex): a number of their own, the National one beside it
+do
+  local dexOf = { [565] = 501, [970] = 906, [1180] = 37, [1181] = 906 }
+  local map = HgMons.byNational({ 1180, 565, 970, 1181 }, function(id) return dexOf[id] end)
+  check(map[501] == 565 and map[906] == 970 and map[37] == 1180, "found by National number, a species before its forms")
+  check(HgMons.known(1) and HgMons.known(493) and not HgMons.known(0) and not HgMons.known(nil), "the cartridge's own")
+  check(not HgMons.known(501) and HgMons.national(501) == nil and HgMons.speciesFor(501) == nil, "none added: nothing past 493")
+  check(HgMons.national(25) == 25 and HgMons.speciesFor(25) == 25, "the cartridge's own keep their number")
+  local heights = assert(loadfile("lib/newer_heights.lua"))(V)
+  check(heights(494) == 4 and heights(643) == 32 and heights(890) == 200 and heights(1025) == 3, "newer heights in decimetres")
+  check(heights(493) == nil and heights(1026) == nil and heights(nil) == nil, "...none outside them")
+  local all = true
+  for dex = 494, 1025 do all = all and heights(dex) ~= nil end
+  check(all, "...and one for every species")
+  eq(HgMons.typeName(18), "FAIRY", "the type WoobleDex adds")
+end
+
 -- the stand-in
 do
   local rec = { species = 25, level = 15, pid = 99, status = "poison", moves = { 33 }, ivs = { 9, 8, 7, 6, 5, 4 }, nickname = "ZAP" }

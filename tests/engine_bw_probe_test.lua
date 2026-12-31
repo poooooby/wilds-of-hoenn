@@ -36,6 +36,37 @@ for name, spec in pairs(EnginePatch.OPTIONAL) do
   check(okM and type(m) == "table" and type(m[spec.field]) == "function", "optional " .. name .. ": " .. spec.mod .. "." .. spec.field)
 end
 check(type(require("src.core.game5.field.Forest").height) == "function", "the scene's own ground height is there")
+-- the group battle and the bird-and-catch double (lib/bw_battles.lua), and the roofs birds sit on
+do
+  local B = "src.core.game5.battle."
+  for _, w in ipairs({ { B .. "Art", "background" }, { B .. "Art", "shadow" }, { B .. "Art", "sprite" },
+      { B .. "Rules", "enter" }, { B .. "Formation", "configure" }, { B .. "Camera", "project" },
+      { B .. "Motion", "camera" }, { B .. "Motion", "sink" } }) do
+    check(type(require(w[1])[w[2]]) == "function", w[1] .. "." .. w[2] .. " is there")
+  end
+  local Battle = require("src.core.game5.Battle")
+  for _, n in ipairs({ "msg", "useItem", "choose", "say", "label" }) do
+    check(type(Battle[n]) == "function", "Battle:" .. n .. " is there")
+  end
+  do -- (field/Scene.lua needs a window to load)
+    local f = io.open("src/core/game5/field/Scene.lua", "rb")
+    local text = f and f:read("*a") or ""
+    if f then f:close() end
+    check(text:find("function Scene:block(index", 1, true) ~= nil, "the field scene's own land and buildings")
+  end
+  local Camera = require(B .. "Camera")
+  local rest = Camera.project(Camera.action)
+  check(rest and rest.foeW and rest.right and rest.back, "the battle camera's resting view")
+  local Bw = V.require("bw_battles")
+  local x, y, z = Bw.place({ 0, 0 }, rest)
+  local sx, sy, unit = rest.at(x, y, z)
+  check(math.abs(unit - rest.foeW) < 1e-6 * unit + 1e-6, "a member with no offset stands where the leader does")
+  local lx, ly = rest.at(Bw.place({ -20, -10 }, rest))
+  check(lx < sx and ly < sy, "...one to the left and behind is seen left of it and farther up")
+  local r1, r2 = rest.at(Bw.place({ 32, 0 }, rest)), rest.at(Bw.place({ 56, 0 }, rest))
+  check(r2 > r1 and r2 - r1 < 12, "...and the right-hand ones close up at the edge of the screen")
+  check(Bw.dusk(0) == 0.25 and Bw.dusk(60) == 1, "dark as they come in, lit when they are there")
+end
 eq(EnginePatch.playerCell(), nil, "no game running: no player")
 check(EnginePatch.fieldBusy(), "...and the field is busy")
 eq(EnginePatch.partyChosen({ native = { pid = 1, id = 1 } }), nil, "...and nobody to choose")
@@ -52,8 +83,7 @@ do
   end
   -- left out on purpose: features Black / White do without (their callers ask first)
   local without = {}
-  for n in ("startWildHerd endWildHerd startWildDouble wildDoubleSupported wildDoubleActive endWildDouble "
-    .. "wildDoubleFoes perchable perchTop readTops flyStage flyCarrying"):gmatch("%S+") do without[n] = true end
+  for n in ("flyStage flyCarrying"):gmatch("%S+") do without[n] = true end
   local hg, bw = names("engine_hg.lua"), names("engine_bw.lua")
   local gone = {}
   for n in pairs(hg) do if not (bw[n] or without[n] or n:sub(1, 1) == "_") then gone[#gone + 1] = n end end

@@ -193,12 +193,24 @@ local tops, topsMatrix
 function EnginePatch.perchTop(x, y)
   local p = player()
   if not (p and game.scene and game.scene.land) then return nil end
-  if not tops then tops = V.require("hg_tops").new(landAt) end
+  if not tops then
+    tops = V.require("hg_tops").new(landAt)
+    tops.cut = true
+  end
   local row = load(G .. "Maps").all[p.map]
   local matrix = row and row.matrix
   if topsMatrix ~= matrix then topsMatrix = matrix tops:reset() end
   local up = tops:perch(p.map, x, y, game.scene:height(p.map, x, y, p.y))
   return up and up / 16 or up
+end
+--- Is a point `up` world px over the ground of tile (x, y) on the screen, `margin` px inside its
+--- edges? Nil: no camera to tell by.
+function EnginePatch.onScreen(x, y, up, margin)
+  local p = player()
+  local view = p and game.scene and game.scene.view
+  local sx, sy = HgPictures.screen(view, x * 16 + 8, y * 16 + 8, game.scene:height(p.map, x, y, p.y) + up)
+  if not sx then return nil end
+  return sx >= margin and sx <= 256 - margin and sy >= margin and sy <= 192 - margin
 end
 --- Has the models round the player read (a slice a tick), so the heights are there when asked.
 function EnginePatch.readTops()
@@ -716,11 +728,8 @@ function EnginePatch.sweetScentFail() scentFailed = true return true end
 
 -- ------- the Pokemon (lib/hg_mons.lua) --------------------------------------------
 
-function EnginePatch.nationalFor(id)
-  id = tonumber(id)
-  return id and id >= 1 and id <= HgMons.MAX_SPECIES and id or nil
-end
-EnginePatch.speciesForNational = EnginePatch.nationalFor
+EnginePatch.nationalFor = HgMons.national
+EnginePatch.speciesForNational = HgMons.speciesFor
 
 --- The species number behind what a hook hands a mod: a number, or (mod API 3) its name
 --- ("PIDGEY"). nil when unknown.

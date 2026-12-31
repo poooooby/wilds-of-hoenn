@@ -22,6 +22,18 @@ do
   check(w == 48 and h == 48 and k == 1, "a renderer that fails: the plain box")
 end
 
+-- where a point of the world is on the screen
+do
+  local view = { x = 100, y = 0, z = 200, sin = 0.6, cos = 0.8, inv = 0.002, scale = 2 }
+  local x, y = Pictures.screen(view, 100, 200, 0)
+  check(x == 128 and y == 96, "what the camera looks at: the middle")
+  local _, up = Pictures.screen(view, 100, 200, 50)
+  check(up < 96, "a roof is seen higher up than its tile")
+  local x2, y2 = Pictures.screen(view, 150, 260, 0)
+  check(x2 > 128 and y2 > 96, "nearer and to the right: lower, to the right")
+  check(Pictures.screen(nil, 0, 0, 0) == nil and Pictures.screen(view, 100, 900, 0) == nil, "no camera, or behind it: nowhere")
+end
+
 -- tufts of grass at the feet
 check(Pictures.tufts(20) == 1 and Pictures.tufts(32) == 1 and Pictures.tufts(38) == 2 and Pictures.tufts(500) == 2
   and Pictures.tufts(nil) == 1, "wide ones stand behind several tufts of grass")

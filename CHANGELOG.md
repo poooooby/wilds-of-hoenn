@@ -17,8 +17,12 @@
 - Black and White support, as a **preview** too. Unova's wild Pokémon roam its routes, caves and
   seas with the same lives and reactions, and touching one battles that exact Pokémon. Your lead
   Pokémon walks behind you, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
-  party menu. Unova keeps its own phenomena, so the mod adds none there. Not there yet: group and
-  bird-and-catch battles, birds perched in towns, Fly Mount, and the places you cross on rails.
+  party menu. Walk into a group and all of it shows up in the battle, a sea bird brings the fish it
+  caught, and birds land on roofs and treetops. Unova keeps its own phenomena, so the mod adds none
+  there. Not there yet: Fly Mount, and the places you cross on rails.
+- Ready for WoobleDex on HeartGold, SoulSilver, Black and White, once a version with their newer
+  Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
+  sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena.
 
 ### Fixed
 
