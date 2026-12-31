@@ -96,7 +96,7 @@ end
 local function drawTuft(a, camX, camY)
   local g = love.graphics
   local r, gg, b, al = g.getColor()
-  g.setColor(1, 1, 1, 1)
+  g.setColor(1, 1, 1, a.alpha or 1)
   local copy = copies[a.quad]
   if copy and hdOn() then
     g.draw(copy, a.x - camX, a.y - camY)
@@ -154,6 +154,19 @@ local function tuft(key)
   return a
 end
 
+--- How much of its grass a sprite still has at its feet, 0..1: a tuft goes with whoever stands
+--- in it -- it fades with a fading one, over the last half of a sinking one, and as the partner
+--- goes back into its ball. (It used to stay whole to the end and then be gone at once.) Pure.
+function GrassCover.shown(r)
+  if not r then return 1 end
+  local a = tonumber(r.alpha) or 1
+  local sink = r.act and tonumber(r.act.sink)
+  if sink then a = a * math.min(1, (1 - sink) * 2) end
+  local out = tonumber(r.recall)
+  if out then a = a * math.min(1, out * 2 - 1) end
+  return math.max(0, math.min(1, a))
+end
+
 --- A new map: forget the tiles and the actors.
 function GrassCover.reset()
   tiles, pool, pooled = {}, {}, 0
@@ -171,7 +184,8 @@ end
 --- subpriority deterministic across frames and collision-free against
 --- other callers -- lib/spawn_manager.lua uses each entity's own id,
 --- lib/follower_adapter.lua uses a fixed 0, which no wild-mon id is).
-function GrassCover.append(actors, cellX, cellY, py, elevation, idBase)
+function GrassCover.append(actors, cellX, cellY, py, elevation, idBase, alpha)
+  if alpha and alpha <= 0 then return end
   if type(cellX) ~= "number" or type(cellY) ~= "number" or type(py) ~= "number" then return end
   local feetY = py + CELL
   local grassTop = cellY * CELL
@@ -184,7 +198,7 @@ function GrassCover.append(actors, cellX, cellY, py, elevation, idBase)
   local a = tuft(id * 4)
   a.elevation, a.sortY = elevation or 3, py + 0.5
   a.x, a.y, a.i = cellX * CELL, cellY * CELL + (CELL - FEET_H), 90000 + id
-  a.sheet, a.quad = sheet, qStatic
+  a.sheet, a.quad, a.alpha = sheet, qStatic, alpha
   actors[#actors + 1] = a
 end
 
@@ -194,8 +208,10 @@ end
 --- width of the feet -- one tuft per grass tile they touch, in front of the body's
 --- lower edge. Every tuft stays snapped to its tile, never between tiles, so
 --- the grass is where the grass is and the sprite is covered only by grass it
---- stands in. For a sprite on its own tile this is exactly GrassCover.append.
-function GrassCover.appendFeet(actors, fx, fy, width, py, elevation, idBase)
+--- stands in. `py` = the row it is sorted on: where it is DRAWN, or grass it stands in behind the
+--- player lies over the player. `alpha`: GrassCover.shown. For a sprite on its own tile this is exactly GrassCover.append.
+function GrassCover.appendFeet(actors, fx, fy, width, py, elevation, idBase, alpha)
+  if alpha and alpha <= 0 then return end
   if type(fx) ~= "number" or type(fy) ~= "number" or type(py) ~= "number" then return end
   local row = math.floor((fy - FEET_H) / CELL)
   if fy < row * CELL + FEET_H or fy > row * CELL + CELL + 2 then return end
@@ -209,7 +225,7 @@ function GrassCover.appendFeet(actors, fx, fy, width, py, elevation, idBase)
       local a = tuft(id * 4 + 1 + (col - first))
       a.elevation, a.sortY = elevation or 3, py + 0.5
       a.x, a.y, a.i = col * CELL, row * CELL + (CELL - FEET_H), 90000 + id
-      a.sheet, a.quad = sheet, qStatic
+      a.sheet, a.quad, a.alpha = sheet, qStatic, alpha
       actors[#actors + 1] = a
     end
   end

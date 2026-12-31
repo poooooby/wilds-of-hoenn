@@ -21,10 +21,13 @@
   caught, and birds land on roofs and treetops. Unova keeps its own phenomena, so the mod adds none
   there. Your partner walks along where the camera turns with the way too (Castelia City,
   Skyarrow Bridge, the winding towers), and Fly Mount adds a short flight on your own Pokémon to
-  Fly, which otherwise only fades from town to town.
+  Fly, which otherwise only fades from town to town. When a storm is on a route, Tornadus (Black) or
+  Thundurus (White) can be met there on the map, one at a time. It keeps the damage you did to it and
+  still runs from battle, and a partner on FIGHT leaves it to you.
 - Ready for WoobleDex on HeartGold, SoulSilver, Black and White, once a version with their newer
   Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
-  sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena.
+  sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena. A partner on
+  FORAGE can also dig up the newer items: evolution items, held items, Gems and TMs.
 - In HeartGold and SoulSilver, the HGSS / PokeMMO style shows the game's own partner sprites, read
   from your game, for wild Pokémon and partners up to #493, with the female look of the twelve
   species that have one. The mod's own art covers newer Pokémon and swimming.
@@ -37,8 +40,16 @@
   you then battle, and so does one that follows you. Your Deoxys has the form of its game: Attack
   in FireRed, Defense in LeafGreen, Speed in Emerald.
 
+### Changed
+
+- In Papermon's 3D view, wild Pokémon leaving through tall grass fade out. The 3D grass hid them
+  sinking into it, so they seemed to vanish. In every view, the grass at a Pokémon's feet now fades
+  away with it.
+
 ### Fixed
 
+- The grass around your partner no longer covers you while it fights in tall grass and you stand
+  beside it.
 - Papermon: a partner off on its FIGHT or FORAGE role is no longer cut off away from its tile.
 
 - Sleeping groups lie still. The Pokémon around a sleeping leader used to slide and circle about in

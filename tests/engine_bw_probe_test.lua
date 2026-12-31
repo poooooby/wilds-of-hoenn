@@ -102,6 +102,20 @@ do
   check(require(G5 .. "Scenes").active("waterfall"), "a timed scene over the field")
 end
 
+-- the roaming pair: what the mod reads of the engine's own list
+do
+  local Roamers = require("src.core.game5.field.Roamers")
+  for _, n in ipairs({ "encounter", "met", "start", "finished" }) do check(type(Roamers[n]) == "function", "Roamers." .. n) end
+  local f = assert(io.open("src/core/game5/field/Roamers.lua", "rb"))
+  local theirs = f:read("*a"):match("local routes=(%b{})")
+  f:close()
+  f = assert(io.open(root .. "lib/engine_bw.lua", "rb"))
+  local ours = f:read("*a"):match("STORM_ROUTES = (%b{})")
+  f:close()
+  eq((ours or ""):gsub("%s", ""), (theirs or "-"):gsub("%s", ""), "the storm's routes are the engine's")
+  eq(EnginePatch.roamerNow(641), nil, "no game: no roamer")
+end
+
 local okI, why = EnginePatch.install({ blocks = function() end }, print)
 check(okI, "install() " .. tostring(why))
 local Game5 = require("src.core.Game5")

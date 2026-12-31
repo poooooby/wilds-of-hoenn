@@ -1164,7 +1164,12 @@ local function coverFeet(e, a, r)
   e.followFrom = cell -- (no shadow on the grass)
   for i = 1, n do
     local x = e.x + (i - (n + 1) / 2)
-    local kind = tileAt(math.floor(x + 0.5), cell.z)
+    -- (a tuft is a tile wide: one reaching over the patch's edge stood in front of whoever is
+    -- beside the grass -- the player next to a partner fighting in it. Kept inside the patch.)
+    local left, right = math.floor(x), math.ceil(x)
+    local kind, other = tileAt(left, cell.z), tileAt(right, cell.z)
+    if kind ~= 2 and kind ~= 3 then kind, x = other, right
+    elseif other ~= 2 and other ~= 3 then x = left end
     if kind == 2 or kind == 3 then
       tiles[#tiles + 1] = { map = p.map, x = x, z = e.z, kind = kind, occupied = true, wohTuft = true }
     end

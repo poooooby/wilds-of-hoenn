@@ -84,11 +84,11 @@ function SpawnFx.rustleActor(sheet, frames, age, gx, gy, py, elevation, id)
     sortY = py + 0.6,
     x = x, y = y,
     i = 91600 + (tonumber(id) or 0),
-    draw = function(_, camX, camY)
+    draw = function(self, camX, camY)
       local g = love and love.graphics
       if not (g and g.draw) then return end
       local r, gg, b, a = g.getColor()
-      g.setColor(1, 1, 1, 1)
+      g.setColor(1, 1, 1, self.alpha or 1) -- (`alpha`: the blades fade with whoever left through them)
       g.draw(sheet.image, q, x - camX, y - camY)
       g.setColor(r, gg, b, a)
     end,

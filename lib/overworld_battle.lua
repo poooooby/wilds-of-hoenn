@@ -246,6 +246,12 @@ function OverworldBattle:_findTarget(env, fromX, fromY)
 end
 
 function OverworldBattle:_engage(env, e, path)
+  -- never a roaming legendary, however it got here: worn down or knocked out in a skirmish, the
+  -- one there is would be lost (SpawnManager:fightTargets leaves it out already)
+  if e.roamer then
+    e.noFight = true
+    return false
+  end
   local c = self.combatDeps
   -- one fighter per wild Pokemon, kept on it (`owWild`): a second skirmish picks up its HP
   -- where the last left it, and walking into it starts the real battle with that HP and

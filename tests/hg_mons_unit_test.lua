@@ -87,5 +87,21 @@ do
   eq(#HgMons.party({}), 0, "no game: nobody")
 end
 
+-- the items other mods registered: past the cartridge's last, in order, own uses told apart
+do
+  local records = { { id = "POTION", index = 17 }, { id = "GEM", index = 1429 }, { id = "ICE_STONE", index = 904 }, { id = "ODD" } }
+  local mod = { content = { items = { each = function()
+    local i = 0
+    return function() i = i + 1 if records[i] then return records[i].id, records[i] end end
+  end } } }
+  local seen = {}
+  HgMons.addedItems(mod, 536, function(n, r) seen[#seen + 1] = r.id .. n end)
+  eq(table.concat(seen, " "), "ICE_STONE904 GEM1429", "added items, by number")
+  HgMons.addedItems(nil, 536, function() error("none") end)
+  HgMons.addedItems({}, 536, function() error("none") end)
+  check(HgMons.ownUse({ id = "MINT", effect = {} }) and HgMons.ownUse({ id = "EXP_CANDY_XS" }), "a use of its own")
+  check(not HgMons.ownUse({ id = "NORMAL_GEM" }), "...a held item has none")
+end
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("hg_mons_unit_test: all passed")

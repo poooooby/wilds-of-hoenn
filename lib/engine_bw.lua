@@ -618,6 +618,28 @@ function EnginePatch.tableFor(id)
   return out
 end
 
+-- ROAMERS: Tornadus and Thundurus, each on one route at a time with its storm. Where they are is
+-- a number into this list (field/Roamers.lua, overlay 10 0x021711c6), 16 = nowhere.
+local STORM_ROUTES = { [0] = 319, 321, 326, 329, 331, 337, 345, 348, 355, 365, 368, 370, 374, 378, 383, 387 }
+local function roamerEncounter(entry)
+  local mon = entry.mon
+  return { species = mon.id, level = mon.level, form = mon.form, personality = mon.pid,
+           ivs = BwMons.ivsFromList(mon.ivs), roamer = true, record = mon, entry = entry }
+end
+--- The roaming one of `species` (any, without it) as it is now, while it is on this route.
+function EnginePatch.roamerNow(species)
+  local ok, enc = pcall(function()
+    local p, z = player(), zoneOf()
+    for _, entry in ipairs(p and z and p.services and p.services.roamers or NOBODY) do
+      if entry.state == 1 and entry.mon and STORM_ROUTES[entry.at] == z.id
+          and (species == nil or entry.mon.id == species) then
+        return roamerEncounter(entry)
+      end
+    end
+  end)
+  return ok and enc or nil
+end
+
 local DARK = { [6] = true, [34] = true, [7] = true, [9] = true }
 --- A whole encounter by the engine's own rules, without the step chance. `cell`: where it is
 --- to stand (dark grass has its own, stronger Pokemon).
@@ -630,6 +652,9 @@ function EnginePatch.rollSweetScent(id, terrain, cell)
     local method = terrain == "water" and 4 or 1
     if method == 1 and cell and DARK[(tileAt(cell.x, cell.y))] then method = 2 end
     local b = game.battle
+    -- the engine's own rule: half of the encounters on a storm's route are the storm's
+    local roamer = load(G .. "field.Roamers").encounter(game)
+    if roamer then return roamerEncounter(roamer) end
     local species, level, form = b.data:wildSlot(math.random(100), z.encounter, method, seasonNow())
     if not species or species < 1 then return nil end
     local mon = load(G .. "Identity").wild(b, p, species, level, form, { dark = method == 2 })
@@ -639,7 +664,6 @@ function EnginePatch.rollSweetScent(id, terrain, cell)
   if not ok then warn("encounter roll", enc) return nil end
   return enc
 end
-function EnginePatch.roamerNow() return nil end -- (Tornadus and Thundurus keep to the storm)
 
 function EnginePatch.randomPersonality()
   return math.random(0, 65535) * 65536 + math.random(0, 65535)
@@ -676,6 +700,7 @@ local function roaming()
 end
 -- the very Pokemon of an encounter, or nil and why not
 local function wildMon(enc)
+  if enc.roamer then return enc.record, "the roamer is gone" end -- (the engine's own: HP, status and all)
   -- the very Pokemon on screen: its nature follows from the engine, its gender, IVs and a shiny
   -- one's sparkle from its own number
   local ivs = enc.ivs
@@ -703,7 +728,8 @@ local function startBattle(enc, opts, prepare)
   local water = EnginePatch.isWater(p.x, p.y)
   local method = water and 4 or DARK[(tileAt(p.x, p.y))] and 2 or 1
   local options = { mon = mon, species = enc.species, level = enc.level, form = enc.form, area = z and z.encounter,
-    method = method, season = seasonNow(), cave = z and z.indoor and z.encounter and true or nil, paired = false }
+    method = method, season = seasonNow(), cave = z and z.indoor and z.encounter and true or nil, paired = false,
+    flees = enc.roamer and true or nil }
   local mine = {}
   fighting = mine
   local ok, why = pcall(game.event, game, load(G .. "Story").wild, options)
@@ -712,6 +738,7 @@ local function startBattle(enc, opts, prepare)
     BwBattles.stop()
     return nil, why or "no battle"
   end
+  if enc.roamer then pcall(load(G .. "field.Roamers").met, game, enc.entry) end
   game.pending, game.pendingTap = nil, nil
   game.afterEvent = function()
     if fighting == mine then fighting = nil end
@@ -1340,6 +1367,8 @@ local function stand(i, a, view, rails)
   return e
 end
 
+local function awayOf(r, axis) return r.act and tonumber(r.act[axis]) or 0 end
+
 local function buildCast(hooks, cast, time)
   local p = player()
   local HdField = V.require("hd_field")
@@ -1356,13 +1385,21 @@ local function buildCast(hooks, cast, time)
   local n = EnginePatch.followerCurrent()
   local r = n and n.sprite
   if r and r.drawSize and not n.hidden and (tonumber(r.recall) or 1) > 0.02
-      and (math.abs(n.px - px) > 4 or math.abs(n.py - py) > 4) then
+      and (math.abs(n.px + awayOf(r, "dx") - px) > 4 or math.abs(n.py + awayOf(r, "dy") - py) > 4) then
     local a = partnerActor
     a.renderer, a.x, a.y, a.facing, a.walkPhase, a.kind = r, n.px, n.py, n.facing, 0, "follower"
     local moved = hooks.followerActor and hooks.followerActor(a) or a
     count = 1
     cast[#cast + 1] = stand(count, moved, view, rails)
-    if covered(r) and not onRails then rustle("wohPartner", n.targetX, n.targetY, n.moving, time) end
+    if covered(r) and not onRails then
+      -- (away from its tile on a job: the grass where it is, not on the tile it left)
+      local ax, ay = awayOf(r, "dx"), awayOf(r, "dy")
+      if math.abs(ax) >= 8 or math.abs(ay) >= 8 then
+        rustle("wohPartner", math.floor((n.px + ax) / 16 + 0.5), math.floor((n.py + ay) / 16 + 0.5), true, time)
+      else
+        rustle("wohPartner", n.targetX, n.targetY, n.moving, time)
+      end
+    end
   end
 
   for i = #actors, 1, -1 do actors[i] = nil end

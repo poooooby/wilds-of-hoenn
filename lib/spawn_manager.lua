@@ -1589,6 +1589,12 @@ function SpawnManager:tick(game)
     end
     if e and e.wakes then self:_ageWakes(e) end
     if e and e.ecoFx then EcoWater.ageFx(e) end
+    -- the roaming legendary goes on to another route now and then: so does the one on screen
+    if e and e.roamer and not e.fx and e.state == Config.STATE.AVAILABLE and self.ticks % 60 == 0
+        and EnginePatch.roamerNow and not EnginePatch.roamerNow(e.species) then
+      gone = gone or {}
+      gone[#gone + 1] = { leave = id }
+    end
     -- an ecology activity ends the moment the Battler engages it or its battle starts
     if e and e.eco and (e.engaged or e.state ~= Config.STATE.AVAILABLE) then Eco.abort(e, self) end
     if e and e.rustle then -- a landing / take-off's rustle, on its own clock too
@@ -1867,7 +1873,7 @@ function SpawnManager:collectActors(actors, camX, camY)
       -- "Sinking into grass" overlay -- see lib/grass_cover.lua. A water
       -- spawn's cell is never grass, so this is a no-op for those without
       -- needing its own terrain check here.
-      GrassCover.append(actors, e.cellX, e.cellY, e.py, e.elevation, id)
+      GrassCover.append(actors, e.cellX, e.cellY, e.py, e.elevation, id, GrassCover.shown(e.renderer))
       local fxStart = #actors + 1 -- (its effects drawn in code: panels below)
       if e.ecoFx then EcoWater.collectFx(e, actors) end
       if e.eco and e.eco.shadow then EcoWater.collectSchool(e, actors) end -- a school's big shape
@@ -1880,7 +1886,10 @@ function SpawnManager:collectActors(actors, camX, camY)
       if e.fx and e.fx.rustle then
         local a = SpawnFx.rustleActor(e.fx.rustle.sheet, e.fx.rustle.frames, e.fx.t,
           e.cellX * 16, e.cellY * 16, e.py, e.elevation, id)
-        if a then actors[#actors + 1] = a end
+        if a then
+          if e.fx.kind == "leave" then a.alpha = GrassCover.shown(e.renderer) end
+          actors[#actors + 1] = a
+        end
       end
       if e.rustle then
         local a = SpawnFx.rustleActor(e.rustle.sheet, e.rustle.frames, e.rustle.age,
@@ -2300,7 +2309,10 @@ function SpawnManager:_startFx(e, kind)
   if not e then return end
   local cfg = Config.SPAWN_FX or {}
   local mode = self:_fxMode(e)
-  local fx = SpawnFx.new(kind, mode, kind == "leave" and cfg.leaveTicks or cfg.appearTicks)
+  -- (stood up in a 3D world -- Papermon, the DS games -- its blades hide a Pokemon sinking into
+  -- them: it seemed to be gone at once. There it fades, and the grass still rustles.)
+  local fades = mode == "grass" and (EnginePatch.isDs == true or SpawnFx.flatHidden())
+  local fx = SpawnFx.new(kind, fades and "fade" or mode, kind == "leave" and cfg.leaveTicks or cfg.appearTicks)
   if mode == "grass" and EnginePatch.grassRustle then
     local sheet, frames = EnginePatch.grassRustle(e.cellX, e.cellY)
     if sheet then fx.rustle = { sheet = sheet, frames = frames } end

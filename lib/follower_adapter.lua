@@ -1142,7 +1142,13 @@ end
 --- instead and the renderer draws as if pushed nowhere. nil = the engine's own actor.
 function FollowerAdapter:panelActor(a)
   local r = self.renderer
-  if not (r and a.renderer == r and HdField.panels()) then return nil end
+  if not (r and a.renderer == r) then return nil end
+  if not HdField.panels() then
+    -- (away from its tile on a job: in front of or behind the player by where it is drawn)
+    local away = r.act and tonumber(r.act.dy) or 0
+    if not self.cards and math.abs(away) >= 8 then a.sortY = (a.sortY or a.y) + away return a end
+    return nil
+  end
   -- (away from its tile on a job or in a scene: the panel goes along, or it is cut off)
   local act = r.act
   local dx = (r.pushX or 0) + (act and act.dx or 0)
@@ -1383,7 +1389,7 @@ function FollowerAdapter:collectActors(actors)
   -- the grass goes on the tiles under the sprite's real feet: it is spaced away
   -- from its own tile (and a scene may slide it), and a big one is wider than a tile
   local r = self.renderer
-  if r and (r.recall or 1) < 0.5 then return end -- inside the player: no grass
+  local shown = GrassCover.shown(r) -- (0 once it is inside the player: no grass)
   local act = r and r.act
   local offX = (r and r.pushX or 0) + (r and r.squeezeDx or 0) + (act and act.dx or 0)
   local offY = (r and r.pushY or 0) + (act and act.dy or 0)
@@ -1397,7 +1403,7 @@ function FollowerAdapter:collectActors(actors)
   end
   local npx, npy = npc.px or npc.cellX * CELL, npc.py or npc.cellY * CELL
   GrassCover.appendFeet(actors, npx + CELL / 2 + offX, npy + ground + offY,
-    width * 0.6, npy, npc.elevation, 0)
+    width * 0.6, npy + (act and act.dy or 0), npc.elevation, 0, shown)
   -- Lavaridge's hot spring: the engine's water band over its lower half, as on the player
   if not npc.hidden then
     local toX = npc.moving and npc.targetX or npc.cellX

@@ -457,27 +457,31 @@ function BwMons.itemName(id)
   return ok and type(name) == "string" and name ~= "" and name or tostring(id)
 end
 
-function BwMons.itemCatalog()
+function BwMons.itemCatalog(mod)
   local Inventory = load(G .. "Inventory")
   local _, game = data()
   local out = {}
   if not (Inventory and game) then return out end
-  for id = 1, LAST_ITEM do
+  -- `added`: another mod's item (it answers with the use of the cartridge's item it is based on)
+  local function add(id, added)
     local ok, info = pcall(Inventory.info, game.cart, id)
-    local name = ok and info and BwMons.itemName(id)
+    local name = ok and info and (added and added.name or BwMons.itemName(id))
     if name and not name:find("^%?") and name ~= "None" and not name:find("Mail$") then
       local pocket, use = POCKETS[info.pocket] or "ITEMS", "none"
       if isBall(id) then pocket = "POKE_BALLS"
+      elseif info.candy then use = "level" -- (first: a Rare Candy brings a fainted one round too)
       elseif info.revive or info.reviveAll then use = "revive"
-      elseif info.candy then use = "level"
       elseif (info.hp or 0) > 0 then use = "heal"
       elseif (info.cure or 0) > 0 or (info.pp or 0) > 0 then use = "status"
       elseif info.effort or info.ppUps then use = "vitamin" end
+      if added and HgMons.ownUse(added) then use = "level" end -- (a use of its own: never found)
       local evo = info.stone and true or EVO_HELD[id] or false
-      out[#out + 1] = { id = id, name = name, pocket = pocket, price = info.price or 0, use = evo and "evo" or use,
-        isTm = info.machine ~= nil and id < FIRST_HM, isHm = id >= FIRST_HM and id <= 425, isEvo = evo }
+      out[#out + 1] = { id = id, name = name, pocket = pocket, price = added and tonumber(added.price) or info.price or 0, use = evo and "evo" or use,
+        isTm = info.machine ~= nil and (added ~= nil or id < FIRST_HM), isHm = id >= FIRST_HM and id <= 425, isEvo = evo }
     end
   end
+  for id = 1, LAST_ITEM do add(id) end
+  HgMons.addedItems(mod, LAST_ITEM, add)
   return out
 end
 
@@ -486,6 +490,12 @@ function BwMons.bagCanAdd(id, n)
   local ok, count = pcall(function() return Inventory.count(p, id) end)
   if not ok then return false end
   local machine = id >= 328 and id <= 425 or id >= 618 and id <= 620
+  if not machine and id > LAST_ITEM then
+    local _, game = data()
+    local okI, info = pcall(Inventory.info, game and game.cart, id)
+    if not (okI and info) then return false end
+    machine = info.machine ~= nil
+  end
   return (count or 0) + (n or 1) <= (machine and 1 or 999)
 end
 function BwMons.bagAdd(id, n)

@@ -565,12 +565,38 @@ function HgMons.itemName(id)
   return ok and type(name) == "string" and name ~= "" and name or tostring(id)
 end
 
-function HgMons.itemCatalog()
+--- The items other mods registered (WoobleDex's newer ones), by the game's own number for
+--- each: calls `visit(number, record)` for every one past the cartridge's `last`. Shared with
+--- Black / White (lib/bw_mons.lua).
+function HgMons.addedItems(mod, last, visit)
+  local items = mod and mod.content and mod.content.items
+  if not (items and type(items.each) == "function") then return end
+  pcall(function()
+    local list = {}
+    for _, value in items:each() do
+      local number = type(value) == "table" and tonumber(value.index)
+      if number and number > last then list[#list + 1] = value end
+    end
+    table.sort(list, function(a, b) return a.index < b.index end) -- (each() has no order)
+    for _, value in ipairs(list) do pcall(visit, tonumber(value.index), value) end
+  end)
+end
+
+--- An added item with a use of its own (Exp. Candies, Dynamax Candy ...): progression, never
+--- a find. (Black / White's registry keeps no `effect`, so the candies are known by their id.)
+function HgMons.ownUse(record)
+  return record.effect ~= nil or tostring(record.id):find("^EXP_CANDY") ~= nil
+end
+
+local LAST_ITEM = 536
+function HgMons.itemCatalog(mod)
   local Inventory = load(G .. "Inventory")
   local _, cart = host()
   local out = {}
   if not (Inventory and cart) then return out end
-  for id = 1, 536 do
+  local ItemList = load("src.core.game4.ItemList")
+  -- `added`: another mod's item, with the use and pocket of the cartridge's item it is based on
+  local function add(id, added)
     local pocket = Inventory.pocket(id)
     if pocket then
       local ok, row = pcall(function()
@@ -582,15 +608,20 @@ function HgMons.itemCatalog()
         elseif med.cure or med.pp then use = "status"
         elseif kind == "candy" or id == 50 then use = "level"
         elseif kind == "train" then use = "vitamin" end
-        local evo = STONES[id] or EVO_HELD[id] or false
-        return { id = id, name = Inventory.name(cart, id), pocket = POCKETS[pocket], price = Inventory.price(cart, id),
-                 use = evo and "evo" or use, isTm = pocket == 4 and id < 420, isHm = pocket == 4 and id >= 420, isEvo = evo }
+        if added and HgMons.ownUse(added) then use = "level" end -- (a use of its own: never found)
+        local evo = STONES[id] or EVO_HELD[id] or added and ItemList and STONES[ItemList.base(id)] or false
+        return { id = id, name = added and added.name or Inventory.name(cart, id), pocket = POCKETS[pocket],
+                 price = added and tonumber(added.price) or Inventory.price(cart, id),
+                 use = evo and "evo" or use, isTm = pocket == 4 and (added ~= nil or id < 420),
+                 isHm = pocket == 4 and not added and id >= 420, isEvo = evo }
       end)
       if ok and type(row.name) == "string" and row.name ~= "" and not row.name:find("^%?") and row.pocket ~= "MAIL" then
         out[#out + 1] = row
       end
     end
   end
+  for id = 1, LAST_ITEM do add(id) end
+  HgMons.addedItems(mod, LAST_ITEM, add)
   return out
 end
 

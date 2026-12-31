@@ -59,7 +59,8 @@ HeartGold, SoulSilver, Black and White as a **preview**.
 - 🍂 **Forager:** on routes and in caves it digs up items as you walk. Friendlier partners find
   more and rarer items, and a partner with **Pickup** is a natural: it finds them sooner and
   turns up rare ones more often. **Honey Gather** turns up Honey, **Harvest**, **Cud Chew**,
-  **Ripen** and **Gluttony** Berries, and **Ball Fetch** Poké Balls.
+  **Ripen** and **Gluttony** Berries, and **Ball Fetch** Poké Balls. With WoobleDex it also
+  finds newer evolution items, held items, Gems and TMs.
 - 🧬 **Abilities at your side:** your partner's ability shows on the field. With **Frisk** it
   spots wild Pokémon holding an item (a twinkle over them), and that is the item they hold in
   battle. A Battler with **Super Luck** or **Compound Eyes** knocks a held item loose more often,
@@ -206,7 +207,8 @@ games: **OPTIONS → MODS**).
 - **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
   Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,
   landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Deerling's
-  seasons, Basculin's stripes and other forms show as they are. Your
+  seasons, Basculin's stripes and other forms show as they are. When a storm is on a route,
+  Tornadus or Thundurus can be met on the map. Your
   partner also walks with you through Castelia City and over Skyarrow Bridge; it only waits
   in its ball on the raised paths of Opelucid City's Gym and on the long ice slides of Icirrus
   City's.

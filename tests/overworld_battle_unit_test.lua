@@ -1007,6 +1007,17 @@ do
   eq(b.mode, "emerge", "...then grows back out")
 end
 
+-- ------- a roaming legendary is never fought, even handed over as a target
+do
+  reset()
+  local b = newBattler()
+  local mon = newMon({ hp = 60, maxHp = 60 })
+  local e = wildEntity(7, 1, 0)
+  e.roamer = true
+  check(b:_engage(env(mon), e, {}) == false, "the roamer: no skirmish")
+  check(not e.engaged and e.owWild == nil and e.noFight, "...untouched, and never tried again")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

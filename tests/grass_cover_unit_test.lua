@@ -151,6 +151,26 @@ do
   love = savedLove
 end
 
+-- ------- the grass goes with whoever stands in it (GrassCover.shown)
+do
+  eq(GrassCover.shown(nil), 1, "no renderer: whole")
+  eq(GrassCover.shown({}), 1, "just standing: whole")
+  eq(GrassCover.shown({ alpha = 0.25 }), 0.25, "fading: as much as the sprite")
+  eq(GrassCover.shown({ act = { sink = 0.5 } }), 1, "half sunk: still whole (it sinks into it)")
+  eq(GrassCover.shown({ act = { sink = 0.75 } }), 0.5, "...then it fades over the last half")
+  eq(GrassCover.shown({ act = { sink = 1 } }), 0, "...and is gone with it")
+  eq(GrassCover.shown({ recall = 0.4 }), 0, "back in its ball: none")
+  fakeEngine.isGrass = function() return true end
+  GrassCover.reset()
+  local list = {}
+  GrassCover.append(list, 2, 3, 48, 3, 1, 0)
+  GrassCover.appendFeet(list, 40, 64, 16, 48, 3, 0, 0)
+  eq(#list, 0, "nothing is drawn at 0")
+  -- a partner fighting a row above the player, its own tile a row below: sorted where it is drawn
+  GrassCover.appendFeet(list, 40, 64, 16, 48, 3, 0, 0.5)
+  check(#list == 1 and list[1].sortY < 64 and list[1].alpha == 0.5, "sorted on the row handed in, at its alpha")
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
