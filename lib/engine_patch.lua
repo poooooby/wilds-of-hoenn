@@ -279,6 +279,13 @@ function EnginePatch.layoutName()
   return nil
 end
 
+--- The running game's id ("firered", "emerald" ...), or nil.
+function EnginePatch.gameId()
+  local GameVersion = loadModule(EnginePatch.READONLY.gameVersionGet.mod)
+  local ok, id = pcall(function() return GameVersion.get() end)
+  return ok and id or nil
+end
+
 --- True on Ruby / Sapphire / Emerald (layout "rse").
 function EnginePatch.isRse()
   return EnginePatch.layoutName() == "rse"

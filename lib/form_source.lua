@@ -104,6 +104,29 @@ function FormSource.nativeForm(dex, form)
   return names and names[form] or nil
 end
 
+-- Gen 3 keeps no form number: an Unown's letter comes from its personality
+-- (GetUnownLetterByPersonality, src/core/game3/pokemon.lua unownLetter), and a player's own
+-- Deoxys has the form of the game it is in. A wild Deoxys battles in its Normal picture
+-- (HandleLoadSpecialPokePic_DontHandleDeoxys), so it walks the map as that.
+local DEOXYS = { firered = 1, leafgreen = 2, emerald = 3 }
+
+--- An Unown's letter (0 = A ... 25 = Z, 26 = !, 27 = ?) by its Gen 3 personality. Pure.
+function FormSource.unownLetter(personality)
+  local p = (tonumber(personality) or 0) % 4294967296
+  local function bits(shift) return math.floor(p / 2 ^ shift) % 4 end
+  return (bits(24) * 64 + bits(16) * 16 + bits(8) * 4 + bits(0)) % 28
+end
+
+--- The form number of a party Pokemon: its own on the DS games, else what Gen 3 makes of it.
+function FormSource.formOf(mon)
+  if type(mon) ~= "table" then return nil end
+  if EnginePatch.isDs then return tonumber(mon.form) end
+  local dex = EnginePatch.nationalFor and EnginePatch.nationalFor(tonumber(mon.species or mon.speciesId))
+  if dex == 201 then return FormSource.unownLetter(mon.personality) end
+  if dex == 386 then return EnginePatch.gameId and DEOXYS[EnginePatch.gameId()] or nil end
+  return nil
+end
+
 --- The number of a form's name, or nil.
 function FormSource.numberOf(dex, name)
   for n, s in pairs(namesOf(dex) or {}) do
@@ -114,8 +137,8 @@ end
 
 --- The art key for an engine species id (slot): a form key when the slot is a
 --- registered alternate form, else the national dex number. nil when the engine
---- has no dex number for the slot (egg placeholder ...). `form`: the DS games' own form
---- number (a slot that is a form itself comes first: the number means nothing for it);
+--- has no dex number for the slot (egg placeholder ...). `form`: its form number (formOf;
+--- a slot that is a form itself comes first: the number means nothing for it);
 --- `personality`: HeartGold / SoulSilver draw the women of a few species apart ("025-female").
 function FormSource.artKeyFor(mod, slot, form, personality)
   local dex = EnginePatch.nationalFor(slot)
@@ -126,7 +149,7 @@ function FormSource.artKeyFor(mod, slot, form, personality)
     local row = okId and id and state.byId[id] or nil
     if row then return FormSource.keyOf(tonumber(row.baseDex or row.dex) or dex, row.form) end
   end
-  if not EnginePatch.isDs then return dex end
+  if not EnginePatch.isDs and dex == 201 and personality then form = FormSource.unownLetter(personality) end
   local name = FormSource.nativeForm(dex, form)
   if name then return FormSource.keyOf(dex, name) end
   if EnginePatch.isHg and personality and V.require("hg_sheets").WOMEN[dex]

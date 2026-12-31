@@ -570,6 +570,18 @@ do
     "EnginePatch.hasBadge / isBridge")
 end
 
+-- Unown's letter (lib/form_source.lua works it out itself: it runs on the DS games too)
+do
+  local okP, Pokemon = pcall(require, "src.core.game3.pokemon")
+  local wrong = 0
+  local FormSource = assert(loadfile((io.open("lib/i18n.lua", "rb") and "lib/" or "mods/wilds_of_hoenn/lib/") .. "form_source.lua"))({ require = function() return EnginePatch end })
+  for i = 0, 2000 do
+    local p = (i * 2654435761) % 4294967296
+    if FormSource.unownLetter(p) ~= Pokemon.unownLetter(p) then wrong = wrong + 1 end
+  end
+  check(okP and wrong == 0, "FormSource.unownLetter = the engine's Pokemon.unownLetter")
+end
+
 print("")
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")

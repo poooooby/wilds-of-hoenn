@@ -33,6 +33,9 @@
   Sawsbuck's seasons, blue-striped Basculin and Genesect's Drives. The Unown you walk into is the
   letter you battle. If you use PMDCollab with your own Explorers of Sky, its art rebuilds once
   after this update to add the new forms.
+- Unown and Deoxys forms in the Gen 3 games too. Every wild Unown wears its own letter, the one
+  you then battle, and so does one that follows you. Your Deoxys has the form of its game: Attack
+  in FireRed, Defense in LeafGreen, Speed in Emerald.
 
 ### Fixed
 

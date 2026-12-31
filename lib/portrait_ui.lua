@@ -57,7 +57,7 @@ end
 --- derived one (e.g. "Determined" for a Play action). Returns false when the
 --- mon has no national dex number to look art up by.
 function PortraitUI:showMon(mon, emotion)
-  local dex = type(mon) == "table" and FormSource.artKeyFor(self.mod, mon.species or mon.speciesId, mon.form) or nil
+  local dex = type(mon) == "table" and FormSource.artKeyFor(self.mod, mon.species or mon.speciesId, FormSource.formOf(mon)) or nil
   if not dex then return false end
   local shiny = false
   if mon.personality ~= nil then

@@ -63,7 +63,20 @@ eq(FormSource.artKeyFor(MOD, 585, 6), "585-winter", "...an older save's number")
 eq(FormSource.artKeyFor(MOD, 550, 1), "550-blue_striped", "Basculin")
 eq(FormSource.artKeyFor(MOD, 550, 2), "550-blue_striped", "...an older save's")
 Engine.isBw, Engine.isDs = nil, nil
-eq(FormSource.artKeyFor(MOD, 201, 1), 201, "Gen 3 has no form numbers")
+-- Gen 3: no form numbers. Unown's letter is its personality's, a player's Deoxys the game's
+eq(FormSource.artKeyFor(MOD, 201), 201, "Gen 3, nothing known of it: Unown A")
+eq(FormSource.unownLetter(0x01020301), (64 + 32 + 12 + 1) % 28, "a letter from two bits of each byte")
+eq(FormSource.artKeyFor(MOD, 201, nil, 0x00000001), "201-b", "...B")
+eq(FormSource.artKeyFor(MOD, 201, nil, 0x00010203), "201-question", "...?")
+eq(FormSource.artKeyFor(MOD, 386, nil, 5), 386, "a wild Deoxys is the Normal one, as in its battle")
+eq(FormSource.formOf({ species = 201, personality = 2 }), 2, "a partner's letter")
+for id, key in pairs({ firered = "386-attack", leafgreen = "386-defense", emerald = "386-speed" }) do
+  Engine.gameId = function() return id end
+  eq(FormSource.artKeyFor(MOD, 386, FormSource.formOf({ species = 386, form = 1 })), key, "your Deoxys in " .. id)
+end
+Engine.gameId = function() return "ruby" end
+eq(FormSource.artKeyFor(MOD, 386, FormSource.formOf({ species = 386 })), 386, "...Normal in Ruby")
+Engine.gameId = nil
 
 -- every form name has a row in the art map
 local map = assert(io.open("tools/form_art_map.py")):read("*a")

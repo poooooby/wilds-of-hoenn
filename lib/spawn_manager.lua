@@ -990,6 +990,8 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
   -- the roamer, whose personality is the engine's saved one
   if not keepShiny then
     enc = Shiny.rollForEncounter(enc, not enc.roamer and ModernSpawns.chainBonus(enc.species) or nil)
+    -- (a chain's shiny is another personality: another letter for an Unown)
+    dex = FormSource.artKeyFor(self.mod, enc.species, enc.form, enc.personality) or dex
   end
 
   local id = self.nextId

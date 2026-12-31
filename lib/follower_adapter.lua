@@ -720,11 +720,12 @@ end
 
 local function dispOf(mon, role)
   local id = tostring(mon and (mon.personality or ("species" .. tostring(mon.species))))
+  local form = FormSource.formOf(mon) -- (Unown's letter, Deoxys, the DS games' forms)
   return {
     mon = mon, role = role, species = mon and tonumber(mon.species) or nil,
     shiny = monShiny(mon),
-    form = mon and tonumber(mon.form) or nil, -- (the DS games' own forms: lib/form_source.lua)
-    id = id .. ":" .. tostring(mon and mon.species) .. ":" .. tostring(mon and mon.form or 0),
+    form = form,
+    id = id .. ":" .. tostring(mon and mon.species) .. ":" .. tostring(form or 0),
     key = id .. ":" .. tostring(role),
   }
 end
