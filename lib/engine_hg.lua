@@ -945,8 +945,15 @@ end
 
 local message -- { stay } while a message of ours is up
 -- Gen 3's pen codes (0xFC, command, argument) mean nothing to the DS font, which has other arrows
+-- and only some of the full-width signs Japanese is written with (the rest came out as "?")
+local SIGNS = { ["！"] = "!", ["？"] = "?", ["："] = ":", ["「"] = "“", ["」"] = "”" }
+local function known(text)
+  if not text:find("[\227\239]") then return text end
+  return (text:gsub("[\227\239][\128-\191][\128-\191]", SIGNS))
+end
+EnginePatch._known = known -- (tests/engine_hg_probe_test.lua)
 local function dsText(text)
-  return (tostring(text):gsub("\252\19.", " "):gsub("\252..", ""):gsub("▶", "→"):gsub("◀", "←"))
+  return known((tostring(text):gsub("\252\19.", " "):gsub("\252..", ""):gsub("▶", "→"):gsub("◀", "←")))
 end
 function EnginePatch.showMessage(text, opts)
   if not player() then return false end
@@ -991,14 +998,14 @@ function EnginePatch.dialogueWindow() return { left = 2, top = 19, w = 27, h = 4
 
 function EnginePatch.fontLayout() return "hg" end
 function EnginePatch.measureText(text)
-  local ok, w = pcall(function() return game.hud.regular:width(text) end)
+  local ok, w = pcall(function() return game.hud.regular:width(known(text)) end)
   return ok and w or #tostring(text) * 6
 end
 local WHITE_INK = { color = { 1, 1, 1 }, shadow = false }
 local DARK_INK = { shadow = false }
 function EnginePatch.drawText(text, x, y, opts)
   local ink = opts and opts.colorName == "WHITE" and WHITE_INK or DARK_INK
-  pcall(function() game.hud.regular:draw(text, x, y, ink) end)
+  pcall(function() game.hud.regular:draw(known(text), x, y, ink) end)
   return EnginePatch.measureText(text)
 end
 

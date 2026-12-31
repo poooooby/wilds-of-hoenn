@@ -143,7 +143,13 @@ local function state(self, env, t)
   t.dx, t.dy = self.wx - env.fpx, self.wy - env.fpy
   self.dx, self.dy = t.dx, t.dy
   t.facing = t.facing or self.facing
-  if self.popup then t.popup = { text = self.popup, age = self.popupAge } end
+  if self.popup then
+    local p = self.popupOut or {}
+    self.popupOut = p
+    p.text, p.age, p.kind = self.popup, self.popupAge, "found"
+    p.left = (self.popupFor or self.cfg.popupTicks) - self.popupAge
+    t.popup = p
+  end
   return t
 end
 

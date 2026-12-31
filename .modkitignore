@@ -52,6 +52,7 @@ tests/forage_source_unit_test.lua
 tests/forage_sparkle_unit_test.lua
 tests/forager_unit_test.lua
 tests/form_source_unit_test.lua
+tests/fx_art_unit_test.lua
 tests/grass_cover_unit_test.lua
 tests/hd_field_unit_test.lua
 tests/health_bar_unit_test.lua
@@ -60,7 +61,6 @@ tests/hg_mons_unit_test.lua
 tests/hg_pictures_unit_test.lua
 tests/hg_sheets_unit_test.lua
 tests/hg_tops_unit_test.lua
-tests/hit_effect_unit_test.lua
 tests/holder_ready_unit_test.lua
 tests/hot_springs_unit_test.lua
 tests/i18n_coverage_unit_test.lua

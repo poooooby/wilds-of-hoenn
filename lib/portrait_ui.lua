@@ -126,6 +126,22 @@ local function quadFor(path, image, column, size)
   return q
 end
 
+local LINE, RIM, LIT = { 0.13, 0.14, 0.22 }, { 0.93, 0.95, 1.0 }, { 0.66, 0.72, 0.86 }
+local BACK, BACK2 = { 0.36, 0.42, 0.58 }, { 0.28, 0.33, 0.48 }
+--- The frame round a `size`-px portrait at (x, y): a dark outline with its corners cut, a pale
+--- rim, and a plain backing so the face reads on any map.
+function PortraitUI.drawFrame(g, x, y, size)
+  local function box(c, bx, by, w, h) g.setColor(c[1], c[2], c[3], 1) g.rectangle("fill", bx, by, w, h) end
+  box(LINE, x - 1, y - 2, size + 2, size + 4)
+  box(LINE, x - 2, y - 1, size + 4, size + 2)
+  box(RIM, x - 1, y - 1, size + 2, size + 2)
+  box(LIT, x, y + size, size + 1, 1)
+  box(LIT, x + size, y, 1, size + 1)
+  box(BACK, x, y, size, size / 2)
+  box(BACK2, x, y + size / 2, size, size / 2)
+  g.setColor(1, 1, 1, 1)
+end
+
 --- Called by the messageDraw hook after every Message.draw(). Draws nothing
 --- without a portrait, an open message or art.
 function PortraitUI:draw()
@@ -146,9 +162,7 @@ function PortraitUI:draw()
   if not quad then return end
 
   local x, y = PortraitUI.placement(EnginePatch.dialogueWindow(), size)
-  love.graphics.setColor(0, 0, 0, 0.85) -- plate, so the face reads on any map
-  love.graphics.rectangle("fill", x - 1, y - 1, size + 2, size + 2)
-  love.graphics.setColor(1, 1, 1, 1)
+  PortraitUI.drawFrame(love.graphics, x, y, size)
   love.graphics.draw(image, quad, x, y)
 end
 

@@ -31,7 +31,6 @@ local CellPath = V.require("cell_path")
 local OwCombat = V.require("ow_combat")
 local ActorRenderer = V.require("actor_renderer")
 local HealthBar = V.require("health_bar")
-local HitEffect = V.require("hit_effect")
 local PopupText = V.require("popup_text")
 local ForageSparkle = V.require("forage_sparkle")
 local PartnerFx = V.require("partner_fx")
@@ -82,6 +81,7 @@ function OverworldBattle:reset()
   self.drop = nil
   self.levelAge = nil
   self.hits = {}
+  self.barA, self.barW = {}, {} -- the health bars' own state (HealthBar.track)
   self.finisher = nil
   self.awarded = nil -- (false from a knockout until its EXP is given: OverworldBattle:_award)
   self.barRaise = 0
@@ -266,6 +266,7 @@ function OverworldBattle:_engage(env, e, path)
   self.target, self.wild = e, wild
   self.fight = OwCombat.new(env.mon, wild, c)
   self.shownAlly, self.shownWild = env.mon.hp, wild.hp
+  self.barA, self.barW = {}, {}
   self.path, self.pathIdx = path, 1
   self.baseX, self.baseY = env.fx * CELL, env.fy * CELL
   self.mode, self.t = "chase", 0
@@ -300,7 +301,12 @@ local function state(self, env, t)
   t.dx, t.dy = self.wx - env.fpx, self.wy - env.fpy
   t.facing = t.facing or self.facing
   t.away = self.away
-  if self.popup then t.popup = { text = self.popup, age = self.popupAge } end
+  if self.popup then
+    local p = self.popupOut or {}
+    self.popupOut = p
+    p.text, p.age, p.kind, p.left = self.popup, self.popupAge, self.popupKind, self.cfg.popupTicks - self.popupAge
+    t.popup = p
+  end
   if self.flash > 0 then t.flash = self.flash / self.cfg.flashTicks end
   return t
 end
@@ -330,7 +336,7 @@ function OverworldBattle:step(env)
   end
   for i = #self.hits, 1, -1 do
     self.hits[i].age = self.hits[i].age + 1
-    if self.hits[i].age >= math.max(HitEffect.LIFE, FinisherFx.HIT_TICKS) then table.remove(self.hits, i) end
+    if self.hits[i].age >= FinisherFx.HIT_TICKS then table.remove(self.hits, i) end
   end
   for i = #self.marks, 1, -1 do
     local m = self.marks[i]
@@ -348,6 +354,10 @@ function OverworldBattle:step(env)
     if fin.age >= FinisherFx.TICKS then self.finisher = nil end
   end
   self.dx, self.dy = self.wx - env.fpx, self.wy - env.fpy
+  if self.fight and self.wild then
+    HealthBar.track(self.barA, self.shownAlly, env.mon.maxHp)
+    HealthBar.track(self.barW, self.shownWild, self.wild.maxHp)
+  end
   self:_tickBarRaise(env)
 
   -- a skirmish whose wild Pokemon vanished (the player started their own battle
@@ -442,6 +452,7 @@ function OverworldBattle:_mode_fight(env)
     if not ev then
       return self:_finishFight(env)
     end
+    self.turnCount = (self.turnCount or 0) + 1
     self.turn = { ev = ev, t = 0 }
     -- the move's look while it is used (lib/finisher_fx.lua moveParticles): its type, and
     -- whether it makes contact (a lunge with a trail) or not (a projectile)
@@ -483,13 +494,13 @@ function OverworldBattle:_mode_fight(env)
       local defenderIsWild = attackerIsAlly
       local hx, hy = self.baseX, self.baseY
       if defenderIsWild then hx, hy = e.px, e.py end
-      -- the plain impact, plus a small spark of the move's type sized by how well it
-      -- landed, and the real battle's hit sound for it (lib/finisher_fx.lua)
+      -- a burst of the move's type sized by how well it landed, and the real battle's hit
+      -- sound for it (lib/finisher_fx.lua)
       local c = self.combatDeps
       local row = c.moveRow and ev.moveId and c.moveRow(ev.moveId)
       local power = FinisherFx.powerFor(ev.effectiveness)
       self.hits[#self.hits + 1] = { x = hx, y = hy, age = 0, level = self:_levelOf(attackerIsAlly),
-        heavy = (ev.effectiveness or 1) > 1 or ev.critical or false,
+        seed = self.turnCount,
         kind = FinisherFx.kindFor(row and row.type), power = power, crit = ev.critical == true }
       local se = FinisherFx.hitSound(ev.effectiveness)
       if se and self.deps.playSe then pcall(self.deps.playSe, se) end
@@ -507,6 +518,12 @@ function OverworldBattle:_mode_fight(env)
   local allyLeanX, allyLeanY, wildLeanX, wildLeanY = 0, 0, 0, 0
   if attackerIsAlly then allyLeanX, allyLeanY = leanOffset(toWild, lean)
   else wildLeanX, wildLeanY = leanOffset(toAlly, lean) end
+  -- ... and the one hit is knocked back
+  if ev.hit and not ev.skipped and turn.t >= cfg.windup then
+    local back = FinisherFx.recoil(turn.t - cfg.windup, (ev.effectiveness or 1) > 1 or ev.critical)
+    if attackerIsAlly then wildLeanX, wildLeanY = leanOffset(toWild, back)
+    else allyLeanX, allyLeanY = leanOffset(toAlly, back) end
+  end
   self.wx, self.wy = self.baseX + allyLeanX, self.baseY + allyLeanY
 
   local allyAnim, wildAnim
@@ -591,14 +608,14 @@ function OverworldBattle:_pickUpDrop()
   local ok, added = pcall(self.deps.bagAdd, drop.item, 1)
   if not (ok and added) then return end
   local name = self.deps.itemName and self.deps.itemName(drop.item) or tr("an item")
-  self.popupQueue[#self.popupQueue + 1] = { text = tr("Found %s!", tostring(name)), sound = true }
+  self.popupQueue[#self.popupQueue + 1] = { text = tr("Found %s!", tostring(name)), sound = true, kind = "found" }
 end
 
 -- Shows the first queued label (its sound, if it has one). False when none is waiting.
 function OverworldBattle:_nextPopup()
   local nxt = table.remove(self.popupQueue, 1)
   if not nxt then return false end
-  self.popup, self.popupAge = nxt.text, 0
+  self.popup, self.popupAge, self.popupKind = nxt.text, 0, nxt.kind
   if nxt.sound and self.deps.playFound then pcall(self.deps.playFound) end
   return true
 end
@@ -654,7 +671,7 @@ function OverworldBattle:_award(env)
       elseif levelled then
         -- a holder grew a level: its own label after the Battler's
         local name = self.deps.displayName and self.deps.displayName(part.mon) or "?"
-        self.popupQueue[#self.popupQueue + 1] = { text = tr("%s Lv.%d!", tostring(name), math.floor(result.toLevel)) }
+        self.popupQueue[#self.popupQueue + 1] = { text = tr("%s Lv.%d!", tostring(name), math.floor(result.toLevel)), kind = "up" }
       end
     end
   end
@@ -708,7 +725,7 @@ function OverworldBattle:_mode_win(env)
     self:_release()
     if self.deps.defeat then self.deps.defeat(id) end
     self.fight, self.wild = nil, nil
-    self.popup, self.popupAge = text, 0
+    self.popup, self.popupAge, self.popupKind = text, 0, "exp"
     self:_pickUpDrop()
     -- no EXP label of its own: the next one waiting shows at once
     if not self.popup then self:_nextPopup() end
@@ -807,7 +824,7 @@ end
 --- fighters side by side at about the same height would draw their bars over each other,
 --- so the Battler's goes on top, a row of air between. 0 when they do not touch.
 --- (ax, ay) / (wx, wy) = the fighters' tiles (world px), lifts from `barLift`. Pure.
-local BAR_W, BAR_H = HealthBar.WIDTH + 2, 5
+local BAR_W, BAR_H = HealthBar.WIDTH + 4, HealthBar.HEIGHT
 function OverworldBattle.barRaise(ax, ay, aLift, wx, wy, wLift)
   if not (ax and ay and wx and wy) then return 0 end
   local aTop, wTop = ay - aLift, wy - wLift
@@ -819,7 +836,7 @@ end
 function OverworldBattle:_tickBarRaise(env)
   local e = self.target
   local goal = 0
-  if self.fight and e and (self.mode == "fight" or self.mode == "chase") then
+  if self.fight and e and (self.mode == "fight" or self.mode == "chase" or self.mode == "win") then
     goal = OverworldBattle.barRaise(self.wx, self.wy, OverworldBattle.barLift(env.renderer),
       e.px, e.py, OverworldBattle.barLift(e.renderer))
   end
@@ -848,7 +865,7 @@ function OverworldBattle:collectActors(actors)
     local a = actors[i]
     if type(a) == "table" and a.draw and a._ow then
       local o = a._ow
-      PanelMarks.mark(a, o[1] + 8, o[2] + 16, o[3], o[4], o[5], o[6])
+      PanelMarks.mark(a, o[1] + 8, o[2] + 16, o[3], o[4], o[5], o[6], o[7])
     end
   end
   -- the rest (sparkles, ground marks, hits) over the target's feet, or the Battler's
@@ -856,28 +873,32 @@ function OverworldBattle:collectActors(actors)
   PanelMarks.markAll(actors, from, ox + 8, oy + 16, 40, panelK(e and e.renderer), 96)
 end
 
-local function noteOwner(a, x, y, lift, k, body, width)
-  if a and PanelMarks.on() then a._ow = a._ow or {} local o = a._ow o[1], o[2], o[3], o[4], o[5], o[6] = x, y, lift, k, body, width end
+local UNDER = PanelMarks.UNDER
+local function noteOwner(a, x, y, lift, k, body, width, room)
+  if a and PanelMarks.on() then a._ow = a._ow or {} local o = a._ow o[1], o[2], o[3], o[4], o[5], o[6], o[7] = x, y, lift, k, body, width, room end
   return a
 end
 
 function OverworldBattle:_collectActors(actors)
   local env = self.env
-  local fighting = self.fight ~= nil and (self.mode == "fight" or self.mode == "chase")
+  -- (the bars stay up into a knockout: the wild one's runs out, then both go)
+  local fade = self.mode == "win" and math.max(0, 1 - math.max(0, self.t - 24) / 12) or 1
+  local fighting = self.fight ~= nil and self.wild and fade > 0
+    and (self.mode == "fight" or self.mode == "chase" or self.mode == "win")
   if fighting and self.target then
     local e = self.target
     local allyLift = OverworldBattle.barLift(env.renderer) + math.floor((self.barRaise or 0) + 0.5)
     actors[#actors + 1] = noteOwner(HealthBar.actor(self.wx, self.wy, self.shownAlly, env.mon.maxHp,
-      allyLift, 3, 1), self.wx, self.wy, allyLift, panelK(env.renderer), false)
+      allyLift, 3, 1, self.barA, fade), self.wx, self.wy, allyLift, panelK(env.renderer), false)
     local wildLift = OverworldBattle.barLift(e.renderer)
     actors[#actors + 1] = noteOwner(HealthBar.actor(e.px, e.py, self.shownWild, self.wild.maxHp,
-      wildLift, 3, 2), e.px, e.py, wildLift, panelK(e.renderer), false)
+      wildLift, 3, 2, self.barW, fade), e.px, e.py, wildLift, panelK(e.renderer), false)
   end
   if self.levelAge then
     local a = PartnerFx.actor(PartnerFx.levelUpParts(self.levelAge), self.wx, self.wy,
       OverworldBattle.barLift(env.renderer) - 2, 3, 1)
-    if a then actors[#actors + 1] = noteOwner(a, self.wx, self.wy, OverworldBattle.barLift(env.renderer),
-      panelK(env.renderer), true) end
+    if a then actors[#actors + 1] = noteOwner(a, self.wx, self.wy + UNDER,
+      OverworldBattle.barLift(env.renderer) + UNDER, panelK(env.renderer), true, nil, 36) end
   end
   local drop = self.drop
   if drop and drop.age >= (self.cfg.dropShowAt or 0) then
@@ -898,19 +919,18 @@ function OverworldBattle:_collectActors(actors)
       local a = FinisherFx.moveActor(turn.kind, turn.contact, turn.t, self.cfg.windup, ax, ay,
         tx - ax, ty - ay, self.cfg.lunge, 3, 1, self:_levelOf(turn.ev.actor == "ally"))
       -- (the panel spans both fighters: centred between them, on the lower one's feet)
-      if a then actors[#actors + 1] = noteOwner(a, (ax + tx) / 2, math.max(ay, ty), 48, 1, true, PanelMarks.MAX) end
+      if a then actors[#actors + 1] = noteOwner(a, (ax + tx) / 2, math.max(ay, ty) + UNDER, 48 + UNDER, 1, true, PanelMarks.MAX) end
     end
   end
   for i, h in ipairs(self.hits) do
-    local a = HitEffect.actor(h.x, h.y, h.age, h.heavy, 3, i)
-    if a then actors[#actors + 1] = a end
-    local sp = h.kind and FinisherFx.hitActor(h.kind, h.age, h.x, h.y, h.power, h.crit, 3, i, h.level)
-    if sp then actors[#actors + 1] = sp end
+    local sp = FinisherFx.hitActor(h.kind, h.age, h.x, h.y, h.power, h.crit, 3, i, h.level, h.seed)
+    if sp then actors[#actors + 1] = noteOwner(sp, h.x, h.y + UNDER, 40 + UNDER, 1, true, 96) end
   end
   local fin = self.finisher
   if fin then
     local a = FinisherFx.actor(fin.kind, fin.age, fin.x, fin.y, 3, 0, fin.level)
-    if a then actors[#actors + 1] = a end
+    -- (lightning comes from high up)
+    if a then actors[#actors + 1] = noteOwner(a, fin.x, fin.y + UNDER, 56 + UNDER, 1, true, PanelMarks.MAX, 56) end
   end
 end
 

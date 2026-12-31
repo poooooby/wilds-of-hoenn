@@ -43,7 +43,7 @@ eq(PartnerFx.kindFor(35), "FAIRY", "Fairy (National Dex) too")
 
 local function allKnown(parts)
   for _, p in ipairs(parts) do
-    if p[1] == "shape" and not PixelShapes.get(p[2]) then return false end
+    if p[1] == "tone" and not PixelShapes.get(p[2]) then return false end
   end
   return true
 end
@@ -59,7 +59,7 @@ check(any, "a level-up shows a ring and sparkles")
 eq(#PartnerFx.levelUpParts(PartnerFx.LEVEL_TICKS), 0, "...and is over after LEVEL_TICKS")
 local top = 0
 for age = 0, PartnerFx.LEVEL_TICKS - 1 do
-  for _, p in ipairs(PartnerFx.levelUpParts(age)) do if p[1] == "shape" and p[4] < top then top = p[4] end end
+  for _, p in ipairs(PartnerFx.levelUpParts(age)) do if p[1] == "tone" and p[4] < top then top = p[4] end end
 end
 check(top < -10, "...its sparkles rise up past the head")
 
@@ -80,8 +80,18 @@ for kind in pairs(V.require("finisher_fx").SPARKS) do
   check(drew, kind .. " has a puff")
 end
 check(#PartnerFx.typePuffParts("FIRE", 40, 45) == 0, "a puff, then a rest until the next")
-local ember = PartnerFx.typePuffParts("FIRE", 10)[1]
-eq(ember and ember[2], "ember", "a Fire partner puffs embers")
+local puff = PartnerFx.typePuffParts("FIRE", 10)[1]
+check(puff and puff[2]:find("^flame") and puff[6] == V.require("fx_art").RAMP.FIRE, "a Fire partner puffs little flames")
+
+-- two lists as one
+do
+  local a, b = PartnerFx.evolveParts(10), PartnerFx.typePuffParts("FIRE", 10)
+  local na, nb = #a, #b
+  local j = PartnerFx.join(a, b)
+  eq(#j, na + nb, "two touches at once: joined")
+  eq(j.n, na + nb, "...and counted")
+  check(PartnerFx.join(nil, b) == b and PartnerFx.join(b, nil) == b, "...one alone is itself")
+end
 
 -- the actor
 eq(PartnerFx.actor({}, 0, 0, 16), nil, "nothing to draw: no actor")

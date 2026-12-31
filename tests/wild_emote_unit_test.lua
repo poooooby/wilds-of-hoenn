@@ -47,16 +47,20 @@ do
   check(true, "drawing without graphics does not error")
 end
 
--- ------- the anger mark is symmetric (it reads as the same mark any way round)
+-- ------- the anger mark: the same any way round, and it throbs
 do
-  local s = WildEmote.ANGER
-  local sym = true
-  for r = 1, #s do
-    for c = 1, #s[r] do
-      if s[r][c] ~= s[r][#s[r] - c + 1] or s[r][c] ~= s[#s - r + 1][c] then sym = false end
+  local PixelShapes = V.require("pixel_shapes")
+  for _, name in ipairs({ "anger1", "anger2" }) do
+    local s = PixelShapes.get(name).rows
+    local sym = true
+    for r = 1, #s do
+      for c = 1, #s[r] do
+        if s[r][c] ~= s[r][#s[r] - c + 1] or s[r][c] ~= s[#s - r + 1][c] then sym = false end
+      end
     end
+    check(sym, "the anger mark is symmetric (" .. name .. ")")
   end
-  check(sym, "the anger mark is symmetric")
+  check(WildEmote.angerShape(0) ~= WildEmote.angerShape(7) and WildEmote.angerShape(0) == WildEmote.angerShape(14), "it throbs")
 end
 
 if failures > 0 then

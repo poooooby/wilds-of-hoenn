@@ -176,6 +176,30 @@ do
   eq(perched:raise(recs, 3, nil), 0, "gone: nothing raised")
 end
 
+-- marks drawn in code: a stand-in on their owner's feet, a little nearer, with the whole slot
+do
+  local cards = VoxelCards.new(mod)
+  local drawn
+  local mark = { kind = "follower_popup", x = 40, y = 10, footX = 40, footY = 64, sortY = 200, i = 3,
+    draw = function(self, cx, cy) drawn = { self, cx, cy } end }
+  local other = { kind = "ow_something", x = 1, y = 2, draw = function() end }
+  local list = { mark, other }
+  cards:collect(list, true)
+  local w = list[1]
+  check(w ~= mark and w.kind == "follower_popup" and w.x == 32 and w.y == 64 - 16 + 3, "a label stands on its owner's feet, 3 px nearer")
+  local k = VoxelCards.key(40, 67)
+  check(cards.w[k] == 96 and cards.h[k] == 72, "...with the whole slot")
+  w.draw(w, 5, 6)
+  check(drawn and drawn[1] == mark and drawn[2] == 5 and drawn[3] == 6, "...and draws itself where it was")
+  check(list[2] == other, "an actor that names no feet is left alone")
+  local again = { mark }
+  cards:collect(again, true)
+  check(again[1] == w, "the same stand-in every frame")
+  local off = { mark }
+  cards:collect(off, false)
+  check(off[1] == mark, "3D off: the label itself")
+end
+
 if failures > 0 then
   io.stderr:write(("voxel_cards_unit_test: %d failure(s)\n"):format(failures))
   os.exit(1)

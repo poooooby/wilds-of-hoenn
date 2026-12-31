@@ -115,5 +115,23 @@ do
   check(type(require("src.core.game4.dex.Seen").see) == "function", "the battle pieces are all there")
 end
 
+-- every sign our translations are written with is in its font
+do
+  local Font = require("src.core.game4.Font")
+  for _, lang in ipairs({ "ja", "es", "pt", "de" }) do
+    local missing = {}
+    local function look(v)
+      if type(v) == "table" then for _, x in pairs(v) do look(x) end return end
+      if type(v) ~= "string" then return end
+      for ch in EnginePatch._known(v):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        -- ({ } hold a value's place, | parts an authored line)
+        if not Font.knows(ch) and not ch:find("[\n{}|]") then missing[#missing + 1] = ch end
+      end
+    end
+    look(V.require("lang/" .. lang))
+    eq(table.concat(missing, " "), "", lang .. ": every sign is in the DS font")
+  end
+end
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("engine_hg_probe_test: all passed")

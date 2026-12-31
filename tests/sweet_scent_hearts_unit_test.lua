@@ -13,7 +13,14 @@ local function check(cond, msg)
   end
 end
 
-local H = assert(loadfile("lib/sweet_scent_hearts.lua"))({})
+local V = { path = "." }
+local modules = {}
+function V.require(name)
+  if modules[name] == nil then modules[name] = assert(loadfile("lib/" .. name .. ".lua"))(V) end
+  return modules[name]
+end
+local H = V.require("sweet_scent_hearts")
+local PixelShapes = V.require("pixel_shapes")
 local LIFE, N = H.RISE_TICKS, H.COUNT
 
 check(H.state(0, 1, 3600) ~= nil and H.state(0, 2, 3600) == nil, "heart 1 starts first, heart 2 waits its turn")
@@ -29,7 +36,8 @@ check(H.state(30, 1, 0).alpha == 0, "no hearts once the lure is over")
 check(H.state(30, 1, H.FADE_OUT / 2).alpha < H.state(30, 1, 3600).alpha, "they fade over the lure's last second")
 local s1, s2 = H.state(30, 1, 3600), H.state(30 + LIFE / N, 2, 3600)
 check(s1.dx * s2.dx < 0, "neighbouring hearts drift to opposite sides")
-check(#H.SHAPE == 6 and #H.SHAPE[1] == 7, "a 7 x 6 pixel heart")
+check(H.shape(0.05) == "heartS" and H.shape(0.5) == "heartL", "a heart comes up small, then grows")
+check(PixelShapes.get("heartS") and PixelShapes.get("heartL"), "...both drawn")
 
 local actor = H.actor(32, 48, 24, 30, 3600, 3, 5)
 check(actor.kind == "ow_sweet_scent_hearts" and actor.y == 48 + 16 - 24, "the actor sits above the head (lift)")

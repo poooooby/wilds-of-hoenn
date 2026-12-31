@@ -18,9 +18,11 @@ local E = { drawn = {} }
 E.measureText = function(text) return #text * 6 end
 E.drawText = function(text, x, y, opts) E.drawn[#E.drawn + 1] = { text, x, y, opts } return #text * 6 end
 local V = { path = "." }
+local modules = { engine_patch = E }
 function V.require(name)
-  if name == "engine_patch" then return E end
-  error("unexpected " .. name)
+  if name == "i18n" then error("no translations here") end
+  if modules[name] == nil then modules[name] = assert(loadfile("lib/" .. name .. ".lua"))(V) end
+  return modules[name]
 end
 local PopupText = assert(loadfile("lib/popup_text.lua"))(V)
 
@@ -58,7 +60,7 @@ end
 fakeLove()
 a.draw(a, 8, 4)
 love = savedLove
-eq(a.style, "bubble", "\"Found Potion!\" is a speech bubble")
+eq(a.style, "speech", "without a kind it is a speech bubble")
 eq(#E.drawn, 2, "the text, one word at a time (the small font's space draws a stray glyph)")
 local px, minX, maxX, minY, maxY = cover()
 check(maxX - minX + 1 > 13 * 6, "the bubble is wider than the text")
@@ -76,20 +78,20 @@ check(E.drawn[1][4] == nil or E.drawn[1][4].colorName == nil, "the text in the f
 local plate = { "fill", minX }
 
 -- the styles
-eq(PopupText.styleFor("Found Potion!"), "bubble", "styles: an item found -> bubble")
-eq(PopupText.styleFor("+12 EXP"), "bubble", "...EXP -> bubble")
+eq(PopupText.styleFor("Found Potion!", "found"), "notice", "styles: an item found -> notice")
+eq(PopupText.styleFor("+12 EXP", "exp"), "notice", "...EXP -> notice")
 eq(PopupText.styleFor("Lv.14!"), "level", "...a level -> rainbow letters")
-eq(PopupText.styleFor("New move ready!"), "bubble", "...a move ready -> bubble")
-eq(PopupText.styleFor("Ready to evolve!"), "bubble", "...an evolution ready -> bubble")
-eq(PopupText.styleFor("Hello"), "bubble", "...anything else -> bubble")
+eq(PopupText.styleFor("Lv.14!", "up"), "level", "...whatever its kind")
+eq(PopupText.styleFor("Hello"), "speech", "...no kind -> speech")
+eq(PopupText.styleFor("Hello", "nonsense"), "speech", "...an unknown one too")
 
--- level-up: rainbow letters in a wave, a glow growing in and out
-local l0, l1 = PopupText.rainbowLetters("Lv.14!", 0), PopupText.rainbowLetters("Lv.14!", 30)
+-- level-up: rainbow letters dropping in, then a wave
+local l0, l1 = PopupText.rainbowLetters("Lv.14!", 60), PopupText.rainbowLetters("Lv.14!", 90)
 eq(#l0, 6, "one rainbow letter per character")
 check(l0[1].r ~= l0[4].r or l0[1].g ~= l0[4].g or l0[1].b ~= l0[4].b, "...coloured along the word")
 check(l0[1].r ~= l1[1].r or l0[1].g ~= l1[1].g or l0[1].b ~= l1[1].b, "...the colours shifting over time")
 local waveOk, moved = true, false
-for t = 0, 120 do
+for t = 30, 150 do
   for i, l in ipairs(PopupText.rainbowLetters("Lv.14!", t)) do
     if math.abs(l.dy) > 2.001 then waveOk = false end
     if l.dy ~= l0[i].dy then moved = true end
@@ -99,13 +101,40 @@ check(waveOk and moved, "...each letter rising and falling within 2 px")
 check(l0[1].dy ~= l0[3].dy, "...in turn, not all together")
 eq(#PopupText.rainbowLetters("Lv 14", 0), 4, "a space is a gap, not a letter")
 check(PopupText.rainbowLetters("Lv 14", 0)[3].gap, "...marked on the letter after it")
-local gMin, gMax = math.huge, -math.huge
-for t = 0, 160 do
-  local gl = PopupText.glow(t)
-  gMin, gMax = math.min(gMin, gl.grow), math.max(gMax, gl.grow)
-  if gl.alpha < 0.1 - 1e-9 or gl.alpha > 0.28 + 1e-9 then check(false, "glow alpha out of range") end
+do
+  local ja = PopupText.rainbowLetters("Lv.5\239\188\129", 0)
+  check(#ja == 5 and ja[5].ch == "\239\188\129", "a letter of several bytes (Japanese, Spanish) stays whole")
+  local plain, kana = PopupText._geometry(40, 7, 1), PopupText._geometry(40, 7, 1, 2)
+  check(kana.ch == plain.ch + 2 and kana.cw == plain.cw, "kana get a little more room on top")
 end
-check(gMin < 1.1 and gMax > 2.9, "the glow grows in and out (1..3 px)")
+do
+  local early = PopupText.rainbowLetters("Lv.14!", 1)
+  check(early[1].dy < -3 and early[1].alpha > 0, "the first letter drops in from above")
+  eq(early[4].alpha, 0, "...the others after it, one by one")
+end
+-- how a label moves
+do
+  local dy0, al0 = PopupText.motion(0)
+  check(dy0 > 0 and al0 < 1, "a label comes up from below, fading in")
+  local over = 0
+  for t = 1, 8 do over = math.min(over, (PopupText.motion(t))) end
+  check(over < 0, "...hops a little too far")
+  local dy, al = PopupText.motion(20)
+  check(dy == 0 and al == 1, "...and settles")
+  dy, al = PopupText.motion(200, 3)
+  check(dy < 0 and al > 0 and al < 0.5, "it fades as its time runs out")
+  eq(select(2, PopupText.motion(200, 0)), 0, "...to nothing")
+  eq(select(2, PopupText.motion(200)), 1, "no end known: it stays")
+  eq((PopupText.motion(nil)), 0, "no age: it does not move")
+end
+-- every notice's picture exists
+do
+  local PixelShapes = V.require("pixel_shapes")
+  for name, k in pairs(PopupText.KINDS) do
+    local shape = PixelShapes.get(k.icon)
+    check(shape and shape.w <= 9 and shape.h <= 9 and k.line and (shape.colours or k.ramp), "the \"" .. name .. "\" notice has a small picture and a line")
+  end
+end
 local lv = PopupText.actor("Lv.14!", 64, 48, 3, 20, 2, 10)
 fakeLove()
 E.drawn = {}
@@ -114,11 +143,11 @@ love = savedLove
 eq(#E.drawn, 6, "no canvas: each letter drawn on its own")
 local first = E.drawn[1][4]
 check(first and first.colors and first.colors.fg and first.colors.fg[1] ~= nil, "...in its own colour")
-check(#rects > 0, "...over the glow")
+eq(#rects, 0, "...and no plate")
 
 -- a move / evolution ready label is a speech bubble too
 local rd = PopupText.actor("New move ready!", 64, 48, 3, 20, 2, 25)
-eq(rd.style, "bubble", "\"New move ready!\" is a speech bubble like the rest")
+eq(rd.style, "speech", "(no kind handed in: speech)")
 
 E.drawn = {}
 fakeLove()
@@ -134,7 +163,8 @@ check(E.drawn[1][2] > plate[2], "...inside the plate")
 E.measureText = function() return 0 end
 rects, E.drawn = {}, {}
 love = { graphics = { setColor = function() end, rectangle = function() rects[#rects + 1] = true end } }
-a.draw(a, 0, 0)
+local unseen = PopupText.actor("Not measured yet", 0, 0, 3, 20, 2)
+unseen.draw(unseen, 0, 0)
 love = savedLove
 eq(#rects, 0, "without the engine font nothing is drawn")
 
@@ -189,7 +219,7 @@ do
   E.drawText = function(text, x, y, opts) log[#log + 1] = { "text", state.canvas, text, x, y } return origDraw(text, x, y, opts) end
   local actor = PopupText.actor("+8 EXP", 0, 0, 3, 20, 0)
   actor.draw(actor, 0, 0)
-  eq(canvases, 1, "the label is baked into ONE canvas")
+  eq(canvases, 2, "the words are baked into a canvas of their own, the label into ONE more")
   local texts, onCanvas, drawn = {}, true, nil
   for _, e in ipairs(log) do
     if e[1] == "text" then texts[#texts + 1] = e[3] onCanvas = onCanvas and type(e[2]) == "table" end
@@ -208,7 +238,7 @@ do
   eq(canvas.h, 12 + 3, "...12 rows and the 3-row tail")
   log = {}
   actor.draw(actor, 0, 0)
-  eq(canvases, 1, "a second frame reuses it (no new canvas)")
+  eq(canvases, 2, "a second frame reuses it (no new canvas)")
   local n = 0
   for _, e in ipairs(log) do if e[1] == "draw" then n = n + 1 end end
   eq(n, 1, "...and just draws it")
@@ -216,7 +246,7 @@ do
   -- a different label gets its own canvas
   local other = PopupText.actor("Found Potion!", 0, 0, 3, 20, 1)
   other.draw(other, 0, 0)
-  eq(canvases, 2, "another label bakes another canvas")
+  eq(canvases, 4, "another label bakes its own")
 
   -- no canvas support: the plate and text are drawn straight to the screen
   PopupText._dropCache()

@@ -1,6 +1,6 @@
 -- The official PMD art's rebuild (lib/pmd_rip.lua) as a small progress bar in the top right
--- corner of the game: "PMD sprites 42%" over a bar, on the same white plate as the mod's
--- other labels (lib/popup_text.lua), in the game's small font. Drawn from main.lua's
+-- corner of the game: "PMD sprites 42%" over a bar, on the same dark chip as the mod's
+-- notices (lib/popup_text.lua), in the game's small font. Drawn from main.lua's
 -- `render.hud` wrap (window space, every screen: the title too), so it scales with the game
 -- picture. It stays a moment at 100% once the art is ready, then goes.
 local V = ...
@@ -23,12 +23,14 @@ Hud.GAP = 2         -- text to bar
 Hud.MIN_W = 64      -- the plate's least width (the bar stays readable with a short label)
 Hud.LINGER = 90     -- frames shown at 100% after the art is ready
 
-local FONT = { small = true } -- dark, like the labels over the partner
+local FONT = { small = true, colorName = "WHITE" } -- like the notices over the partner
 local WORD_GAP = 3            -- the small face's space draws a stray glyph: words one by one
-local LINE = { 0.16, 0.17, 0.22 }
-local FILL = { 1, 1, 1 }
-local TRACK = { 0.80, 0.82, 0.86 }
-local BAR = { 0.30, 0.74, 0.42 }
+local LINE = { 0.07, 0.08, 0.13 }
+local FILL = { 0.17, 0.19, 0.29 }
+local LIT = { 0.30, 0.34, 0.48 }
+local TRACK = { 0.09, 0.10, 0.16 }
+-- the bar, light / base / shade from the top
+local BAR = { { 0.72, 1.0, 0.66 }, { 0.36, 0.86, 0.44 }, { 0.36, 0.86, 0.44 }, { 0.16, 0.62, 0.36 } }
 
 --- The label for a fraction 0..1 ("PMD sprites 42%"). Pure.
 function Hud.text(fraction)
@@ -128,12 +130,14 @@ function Hud:draw(viewport, fraction)
   g.translate(math.floor((viewport.gameX or 0) + 0.5), math.floor((viewport.gameY or 0) + 0.5))
   g.scale(s, s)
   local x, y = math.floor(gw - Hud.MARGIN - L.w), Hud.MARGIN
-  -- the plate: a dark outline round a white body, its corners rounded off
+  -- the plate: a dark outline round a slate body, its corners rounded off, its top edge lit
   g.setColor(LINE[1], LINE[2], LINE[3], 1)
   g.rectangle("fill", x + 1, y, L.w - 2, L.h)
   g.rectangle("fill", x, y + 1, L.w, L.h - 2)
   g.setColor(FILL[1], FILL[2], FILL[3], 1)
   g.rectangle("fill", x + 1, y + 1, L.w - 2, L.h - 2)
+  g.setColor(LIT[1], LIT[2], LIT[3], 1)
+  g.rectangle("fill", x + 2, y + 1, L.w - 4, 1)
   if self.canvas then
     g.setColor(1, 1, 1, 1)
     g.draw(self.canvas, x + L.textX, y + L.textY)
@@ -142,8 +146,10 @@ function Hud:draw(viewport, fraction)
   g.rectangle("fill", x + L.barX, y + L.barY, L.barW, Hud.BAR_H)
   local fw = Hud.fillWidth(fraction, L.barW)
   if fw > 0 then
-    g.setColor(BAR[1], BAR[2], BAR[3], 1)
-    g.rectangle("fill", x + L.barX, y + L.barY, fw, Hud.BAR_H)
+    for row, c in ipairs(BAR) do
+      g.setColor(c[1], c[2], c[3], 1)
+      g.rectangle("fill", x + L.barX, y + L.barY + row - 1, fw, 1)
+    end
   end
   g.pop()
 end

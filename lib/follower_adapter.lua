@@ -136,8 +136,9 @@ end
 --- The text floating over the follower's head ("New move ready!" ...), or nil.
 function FollowerAdapter:readyLabel()
   if not self.levelReady or self.away or self.action or self.swap then return nil end
-  local text = lazy("level_ready").textFor(self.readyPending, self.readyClock)
-  return text and tr(text) or nil
+  local LevelReady = lazy("level_ready")
+  local text = LevelReady.textFor(self.readyPending, self.readyClock)
+  return text and tr(text) or nil, text == LevelReady.EVOLVE_TEXT and "evolve" or "move"
 end
 
 -- Walking out of a doorway. On a map change the engine makes a fresh follower ON
@@ -374,7 +375,7 @@ function FollowerAdapter:_tickCure(npc)
   local hasStatus = lazy("mon_mood").statusOf(self.mon) ~= nil
   if self.flavour:stepTaken(ability, hasStatus, self.rng) and EnginePatch.clearStatus(self.mon) then
     if self.disp and self.disp.species then EnginePatch.playCry(self.disp.species) end
-    self:notify(tr("Feels better!"))
+    self:notify(tr("Feels better!"), { kind = "heal" })
   end
 end
 
@@ -805,13 +806,14 @@ end
 --- (a scene's own label goes first; none while it is recalled), or with `opts.onPlayer`
 --- over the player (shown whatever the partner is doing).
 function FollowerAdapter:notify(text, opts)
-  self.notice = { text = tostring(text), age = 0, onPlayer = opts and opts.onPlayer == true }
+  self.notice = { text = tostring(text), age = 0, left = FollowerAdapter.NOTICE_TICKS,
+    onPlayer = opts and opts.onPlayer == true, kind = opts and opts.kind }
 end
 
 function FollowerAdapter:tick()
   local n = self.notice
   if n then
-    n.age = n.age + 1
+    n.age, n.left = n.age + 1, n.left - 1
     if n.age >= FollowerAdapter.NOTICE_TICKS then self.notice = nil end
   end
   local npc = EnginePatch.followerCurrent()
@@ -1256,17 +1258,19 @@ function FollowerAdapter:collectActors(actors)
     local ppx, ppy = EnginePatch.playerPixel()
     if ppx then
       local a = PopupText.actor(notice.text, ppx, ppy, EnginePatch.playerElevation(),
-        PLAYER_HEAD - CELL + POPUP_GAP, 2, notice.age)
+        PLAYER_HEAD - CELL + POPUP_GAP, 2, notice.age, notice.left, notice.kind)
       -- over the map's top layer too (a tree / roof next to the player never hides it)
       if a then
         a.oamPriority = 1
-        actors[#actors + 1] = PanelMarks.mark(a, ppx + CELL / 2, ppy + CELL, PLAYER_HEAD, 1, false, PanelMarks.LABEL)
+        actors[#actors + 1] = PanelMarks.mark(a, ppx + CELL / 2, ppy + CELL, PLAYER_HEAD, 1, false,
+          PanelMarks.LABEL, PanelMarks.LABEL_ROOM)
       end
     end
   elseif not popup and notice and self.renderer and (self.renderer.recall or 1) >= 0.5 then
     popup = notice
   end
-  local ready = not popup and (self.renderer and (self.renderer.recall or 1) >= 0.5) and self:readyLabel() or nil
+  local ready, readyKind
+  if not popup and self.renderer and (self.renderer.recall or 1) >= 0.5 then ready, readyKind = self:readyLabel() end
   if popup or ready then
     -- over where the sprite is actually drawn: tile + spacing + the act's offset
     local r = self.renderer
@@ -1281,7 +1285,7 @@ function FollowerAdapter:collectActors(actors)
       npc.px + ((r and r.pushX) or 0) + ((r and r.squeezeDx) or 0) + ((act and act.dx) or state.dx or 0),
       npc.py + ((r and r.pushY) or 0) + ((r and r.duckDy) or 0) + ((act and act.dy) or state.dy or 0),
       npc.elevation, lift, popup and 0 or 1,
-      popup and popup.age or self.readyClock) -- its age animates a level-up
+      popup and popup.age or self.readyClock, popup and popup.left, readyKind or (popup and popup.kind))
     if a then actors[#actors + 1] = a end
   end
   -- a shiny partner twinkles now and then (not while recalled into the player, nor while it
@@ -1321,9 +1325,7 @@ function FollowerAdapter:collectActors(actors)
     elseif self.fxKind and Config.typeAura(self.mod) and not self.action and not SignatureFx.specFor(sr.dex) then
       puff = PartnerFx.typePuffParts(self.fxKind, self.fxClock or 0, PartnerFx.AURA_PERIOD)
     end
-    if puff and #puff > 0 then
-      if parts then for _, p in ipairs(puff) do parts[#parts + 1] = p end else parts = puff end
-    end
+    parts = PartnerFx.join(parts, puff)
     local a = parts and PartnerFx.actor(parts, x, y, lift, npc.elevation, 3)
     if a then actors[#actors + 1] = a end
   end
@@ -1382,7 +1384,7 @@ function FollowerAdapter:collectActors(actors)
       if type(a) == "table" and a._pm ~= frame then
         local kind = a.kind
         PanelMarks.mark(a, fx, fy, lift, k, kind == "ow_shiny_sparkle" or kind == "ow_partner_fx",
-          kind == "follower_popup" and PanelMarks.LABEL or nil)
+          kind == "follower_popup" and PanelMarks.LABEL or nil, kind == "follower_popup" and PanelMarks.LABEL_ROOM or nil)
       end
     end
   end

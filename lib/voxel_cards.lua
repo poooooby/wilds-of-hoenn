@@ -220,6 +220,30 @@ function VoxelCards:install()
   return true
 end
 
+-- A label, a health bar, an emote, a battle effect: an actor with its own `draw` centred on x. Captured as
+-- it is, its slot sits 8 px to the right of it and shows 32 px of it, so a label lost both its
+-- ends. Such an actor names the feet it belongs to (`footX`, `footY`) and goes over as a stand-in
+-- on them, a little nearer than its owner -- a foot point of its own: an owner handed over as a
+-- card shows nothing else there -- with the whole slot.
+VoxelCards.NEARER = { follower_popup = 3, ow_health_bar = 2, ow_wild_emote = 2 }
+local function drawMark(w, camX, camY) return w.mark.draw(w.mark, camX, camY) end
+
+--- Puts those stand-ins in the list (in place) and notes their size. Pure over its list.
+function VoxelCards:marks(actors)
+  for i = 1, #actors do
+    local a = actors[i]
+    if type(a) == "table" and a.footX and a.draw then
+      local w = a._svWrap
+      if not w then w = { draw = drawMark } a._svWrap = w end
+      w.mark, w.kind, w.i, w.elevation, w.oamPriority, w.sortY = a, a.kind, a.i, a.elevation, a.oamPriority, a.sortY
+      w.x, w.y = a.footX - 8, a.footY - 16 + (VoxelCards.NEARER[a.kind] or 1)
+      actors[i] = w
+      local k = VoxelCards.key(w.x + 8, w.y + 16)
+      self.w[k], self.h[k] = 96, 72
+    end
+  end
+end
+
 --- From the collectActors hook, after our actors are in: notes each of our Pokemon's size
 --- by its foot point (actor x + 8, y + 16, as the field's billboard pass hands it on).
 --- `on` = a render pipeline draws the world now (EnginePatch.cardActors).
@@ -234,6 +258,7 @@ function VoxelCards:collect(actors, on)
   if not on or type(actors) ~= "table" then return end
   if VoxelCards.api then self:_allowCards(actors) end
   if not self:install() then return end
+  self:marks(actors)
   for i = 1, #actors do
     local a = actors[i]
     local r = VoxelCards.rendererOf(a)

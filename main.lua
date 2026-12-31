@@ -123,6 +123,9 @@ return function(mod)
     local t0 = os.clock()
     local families = atlasOk and SpriteAtlas.preload() or 0
     if Config.hasPmdArt(mod) then V.require("sprite_source").pmdIndex(mod) end
+    -- the effects' pixel art, baked into its one shared image (every module that adds to it)
+    for _, name in ipairs({ "finisher_fx", "popup_text", "wild_emote" }) do V.require(name) end
+    V.require("pixel_shapes").bake()
     mod.log:info("[wilds_of_hoenn] indexes read at boot (%d atlas families): %.0f ms", families,
       (os.clock() - t0) * 1000)
   end

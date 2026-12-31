@@ -1,16 +1,17 @@
--- A small floating label in the overworld ("Found Potion!", a battle's "+EXP").
+-- A small floating label in the overworld ("Found Potion!", a battle's "+EXP", a call-out).
 --
--- It is a field actor (the same shape lib/grass_cover.lua appends), so it sorts
--- with everything else and scrolls with the camera. The text is drawn with the
--- engine's own dialogue font (through EnginePatch, the only engine touchpoint);
--- without the font it quietly draws nothing.
+-- It is a field actor (the same shape lib/grass_cover.lua appends), so it sorts with everything
+-- else and scrolls with the camera. The text is drawn with the engine's own dialogue font
+-- (through EnginePatch, the only engine touchpoint); without the font it quietly draws nothing.
 --
--- Two looks, by what the label says (`PopupText.styleFor`):
---   bubble  "Found X!", "+5 EXP", "New move ready!" (and anything else): a white rounded
---           speech bubble with a dark outline and a little tail pointing down at the Pokemon.
---   level   "Lv.12!": no plate -- rainbow letters, each rising and falling in a wave, the
---           colours shifting along the word and over time, over a soft glow that grows in
---           and out.
+-- Three looks (`PopupText.styleFor`):
+--   speech  somebody talking (the player's call-outs, anything without a kind): a white rounded
+--           bubble, dark outline, a little tail pointing down at the speaker.
+--   notice  something to know: a dark chip with a little picture and a line in its colour --
+--           `kind` (PopupText.KINDS) "exp", "found", "move", "evolve", "heal", "up".
+--   level   "Lv.12!": no plate -- outlined rainbow letters that drop in one by one, then rise
+--           and fall in a wave, the colours running along the word.
+-- A label hops up as it appears and fades as it goes (`PopupText.motion`).
 --
 -- Plates and letters are painted ONCE into tiny offscreen canvases (1 canvas pixel = 1
 -- game pixel) drawn like any sprite, so they land exactly the same at every window size,
@@ -22,6 +23,8 @@
 -- drawn directly instead.
 local V = ...
 local EnginePatch = V.require("engine_patch")
+local PixelShapes = V.require("pixel_shapes")
+local FxArt = V.require("fx_art")
 
 local PopupText = {}
 
@@ -34,11 +37,30 @@ local TAIL_H = 3
 -- a rounded body: how far each of its top (and, mirrored, bottom) rows is set in
 local OUTER = { 2, 1 }
 local INNER = { 1 }
-local BUBBLE = { fill = { 1, 1, 1 }, line = { 0.16, 0.17, 0.22 } }
-local LEVEL_GLOW = { 1, 0.95, 0.8 }
+local SPEECH = { fill = { 1, 1, 1 }, line = { 0.16, 0.17, 0.24 }, shade = { 0.84, 0.87, 0.94 }, font = FONT }
+local NOTICE = { fill = { 0.17, 0.19, 0.29 }, line = { 0.07, 0.08, 0.13 }, shade = { 0.30, 0.34, 0.48 }, font = FONT_WHITE }
+local DARK = { 0.13, 0.10, 0.22 } -- round the level-up letters
+local ICON_GAP = 2
 
---- "bubble" | "level" for a label's text. Pure.
-function PopupText.styleFor(text)
+-- the little pictures (7 px wide, toned: lib/fx_art.lua's colours)
+PixelShapes.defineTones("iconExp", { "...1...", "..131..", ".13431.", "1334331", "1113111", "..131..", "..111.." })
+PixelShapes.defineTones("iconDisc", { "..111..", ".13431.", "1341331", "1311131", "1331341", ".13331.", "..111.." })
+PixelShapes.define("iconBall", { { 0, 0, 1, 1, 1, 0, 0 }, { 0, 1, 2, 3, 2, 1, 0 }, { 1, 2, 3, 2, 2, 2, 1 }, { 1, 1, 1, 4, 1, 1, 1 },
+  { 1, 4, 4, 1, 4, 5, 1 }, { 0, 1, 4, 4, 5, 1, 0 }, { 0, 0, 1, 1, 1, 0, 0 } },
+  { { 0.06, 0.05, 0.09 }, { 0.92, 0.25, 0.22 }, { 1, 0.62, 0.55 }, { 1, 1, 1 }, { 0.74, 0.78, 0.88 } })
+--- A notice's look by its kind: the picture, its colours, the line under the words.
+PopupText.KINDS = {
+  exp = { icon = "iconExp", ramp = FxArt.RAMP.WATER, line = { 0.32, 0.66, 1.0 } },
+  found = { icon = "iconBall", line = { 1.0, 0.76, 0.24 } },
+  move = { icon = "iconDisc", ramp = FxArt.RAMP.ELECTRIC, line = { 1.0, 0.86, 0.30 } },
+  evolve = { icon = "glint4", ramp = FxArt.RAMP.GOLD, line = { 1.0, 0.66, 0.86 } },
+  heal = { icon = "heartL", ramp = FxArt.RAMP.FAIRY, line = { 1.0, 0.56, 0.76 } },
+  up = { icon = "iconExp", ramp = FxArt.RAMP.GRASS, line = { 0.50, 0.90, 0.36 } },
+}
+
+--- "level" | "notice" | "speech" for a label's text and kind (a level-up's own label is
+--- always "level"). Pure.
+function PopupText.styleFor(text, kind)
   text = tostring(text or "")
   if text:find("^Lv") then return "level" end
   -- the level-up label in the Language option's language ("Nv.12!" in Spanish ...): its
@@ -49,7 +71,7 @@ function PopupText.styleFor(text)
     local prefix = I18n.format("Lv.%d!"):match("^(.-)%%")
     if prefix and prefix ~= "" and text:sub(1, #prefix) == prefix then return "level" end
   end
-  return "bubble"
+  return PopupText.KINDS[kind] and "notice" or "speech"
 end
 
 -- The small face draws its glyphs lower in a 16px cell than the pen position says,
@@ -71,6 +93,10 @@ PopupText._faceDrop = faceDrop
 -- at a time with a plain gap between them instead.
 local WORD_GAP = 3
 local CACHE_MAX = 64
+
+-- kana stand taller than the letters (their marks are on top): so much more room above a line
+local KANA_ROOM = 2
+local function roomFor(text) return text:find("[\227-\239]") and KANA_ROOM or 0 end
 
 -- a further line's height: the 8 px glyphs plus a 1 px gap (a two-line bubble)
 local LINE_H = EnginePatch.isDs and 13 or 9
@@ -124,43 +150,62 @@ local function hsv(h, s, v)
   return v, p, q
 end
 
---- The level-up letters `age` ticks in: per character { ch, dy, r, g, b } -- a hue that
---- shifts along the word and over time, each letter rising and falling in turn. Spaces are
---- left out (`gap` = true on the letter after one). Pure.
+--- The level-up letters `age` ticks in: per character { ch, dy, r, g, b, alpha } -- each drops
+--- in after the one before it, then rises and falls in turn, a hue running along the word.
+--- Spaces are left out (`gap` = true on the letter after one). Pure.
 function PopupText.rainbowLetters(text, age)
   local out = {}
   age = tonumber(age) or 0
   local chars = {}
-  for ch in tostring(text):gmatch(".") do chars[#chars + 1] = ch end
+  for ch in tostring(text):gmatch("[%z\1-\127\192-\255][\128-\191]*") do chars[#chars + 1] = ch end
   local n = #chars
   local gap = false
   for i, ch in ipairs(chars) do
     if ch == " " then
       gap = true
     else
-      local r, g, b = hsv((age / 120 + (i - 1) / math.max(1, n)) % 1, 0.65, 1)
-      out[#out + 1] = { ch = ch, dy = -math.sin(age / 14 + (i - 1) * 0.7) * 2, r = r, g = g, b = b, gap = gap }
+      local r, g, b = hsv((age / 120 + (i - 1) / math.max(1, n)) % 1, 0.55, 1)
+      local t = age - (i - 1) * 2
+      local settle = math.max(0, math.min(1, t / 9))
+      local dy = -math.sin(age / 14 + (i - 1) * 0.7) * 2 * settle - 11 * (1 - settle) ^ 2 * math.abs(math.cos(settle * 5))
+      out[#out + 1] = { ch = ch, dy = dy, r = r, g = g, b = b, gap = gap, alpha = math.max(0, math.min(1, (t + 1) / 3)) }
       gap = false
     end
   end
   return out
 end
 
---- The level-up glow `age` ticks in: { grow (px past the text, 1..3), alpha (0.10..0.28) }.
-function PopupText.glow(age)
-  local k = 0.5 - 0.5 * math.cos((tonumber(age) or 0) / 80 * math.pi * 2)
-  return { grow = 1 + 2 * k, alpha = 0.10 + 0.18 * k }
+local IN, OUT = 9, 10 -- ticks it takes to appear / go
+--- How a label moves: its shift (px, positive = lower) and alpha `age` ticks in, with `left`
+--- ticks still to show (nil = no end in sight). Pure.
+function PopupText.motion(age, left)
+  age = tonumber(age) or IN
+  local dy, alpha = 0, 1
+  if age < IN then
+    -- up from below, a pixel or two too far, and back
+    local p = age / IN
+    dy = math.floor(7 * (1 - p) ^ 2 - 3 * math.sin(p * math.pi) * p + 0.5)
+    alpha = math.min(1, (age + 1) / 4)
+  end
+  if left and left < OUT then
+    alpha = alpha * math.max(0, left) / OUT
+    dy = dy - math.floor(3 * (1 - math.max(0, left) / OUT) + 0.5)
+  end
+  return dy, alpha
 end
 
 -- ------------------------------------------------------------------ painting
 
--- The plate's size around text `width` px wide: its canvas (cw, ch), the text's pen from the
--- canvas's top-left (tx, ty) and where the canvas sits from the label's anchor point (the
--- bottom centre: the tail's tip / the plate's bottom): ax (half its width), ay (its height).
-local function geometry(width, style)
-  local cw = width + PAD * 2 + 2
-  local ch = PLATE_H + 2 + (style == "bubble" and TAIL_H or 0)
-  return { cw = cw, ch = ch, tx = 1 + PAD, ty = 2, ax = math.floor(cw / 2), ay = ch }
+-- The plate's size round `n` lines of text `width` px wide at most, with room for a picture
+-- `icon` px wide and `tall` px more above each line (kana): its canvas (cw, ch), the text's pen from the canvas's top-left (tx, ty) and
+-- where the canvas sits from the label's anchor point (the tail's tip): ax (half its width),
+-- ay (its height).
+local function geometry(width, icon, n, tall)
+  tall = tall or 0
+  local lead = icon and icon > 0 and icon + ICON_GAP or 0
+  local cw = width + lead + PAD * 2 + 2
+  local ch = PLATE_H + 2 + tall + ((n or 1) - 1) * (LINE_H + tall) + TAIL_H
+  return { cw = cw, ch = ch, tx = 1 + PAD + lead, ty = 2, ax = math.floor(cw / 2), ay = ch, body = ch - TAIL_H, tall = tall }
 end
 PopupText._geometry = geometry
 
@@ -174,33 +219,41 @@ local function roundRect(g, x, y, w, h, insets)
   end
 end
 
--- Paints a plate of `geo` with its canvas top-left at (x, y), and the words on it.
-local function paintPlate(x, y, geo, style, words, widths)
+-- Paints a plate of `geo` with its canvas top-left at (x, y): the body, its tail, a notice's
+-- picture and line.
+local function paintPlate(x, y, geo, look, kind)
   local g = love.graphics
-  local w, h = geo.cw, PLATE_H + 2
-  local c = BUBBLE
-  g.setColor(c.line[1], c.line[2], c.line[3], 1)
+  local w, h = geo.cw, geo.body
+  g.setColor(look.line[1], look.line[2], look.line[3], 1)
   roundRect(g, x, y, w, h, OUTER)
-  g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
+  g.setColor(look.fill[1], look.fill[2], look.fill[3], 1)
   roundRect(g, x + 1, y + 1, w - 2, h - 2, INNER)
-  if style == "bubble" then
-    -- the tail: an opening in the bottom edge, then 5 / 3 / 1 px down to its tip
-    local mid = x + math.floor(w / 2)
-    g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
-    g.rectangle("fill", mid - 1, y + h - 1, 3, 1)
-    g.rectangle("fill", mid - 1, y + h, 3, 1)
-    g.rectangle("fill", mid, y + h + 1, 1, 1)
-    g.setColor(c.line[1], c.line[2], c.line[3], 1)
-    g.rectangle("fill", mid - 2, y + h, 1, 1)
-    g.rectangle("fill", mid + 2, y + h, 1, 1)
-    g.rectangle("fill", mid - 1, y + h + 1, 1, 1)
-    g.rectangle("fill", mid + 1, y + h + 1, 1, 1)
-    g.rectangle("fill", mid, y + h + 2, 1, 1)
+  -- a lit top edge on the dark chip, a shaded bottom one on the white bubble; a notice's
+  -- colour runs along its bottom
+  local c = look.shade
+  g.setColor(c[1], c[2], c[3], 1)
+  if kind then g.rectangle("fill", x + 2, y + 1, w - 4, 1) else g.rectangle("fill", x + 2, y + h - 2, w - 4, 1) end
+  local tail = look.fill
+  if kind then
+    g.setColor(kind.line[1], kind.line[2], kind.line[3], 1)
+    g.rectangle("fill", x + 2, y + h - 2, w - 4, 1)
+    tail = kind.line
   end
-  local penX = x + geo.tx
-  for i, word in ipairs(words) do
-    EnginePatch.drawText(word, penX, y + geo.ty - faceDrop(), FONT)
-    penX = penX + widths[i] + WORD_GAP
+  -- the tail: an opening in the bottom edge, then 5 / 3 / 1 px down to its tip
+  local mid = x + math.floor(w / 2)
+  g.setColor(tail[1], tail[2], tail[3], 1)
+  g.rectangle("fill", mid - 1, y + h - 1, 3, 2)
+  g.rectangle("fill", mid, y + h + 1, 1, 1)
+  g.setColor(look.line[1], look.line[2], look.line[3], 1)
+  g.rectangle("fill", mid - 2, y + h, 1, 1)
+  g.rectangle("fill", mid + 2, y + h, 1, 1)
+  g.rectangle("fill", mid - 1, y + h + 1, 1, 1)
+  g.rectangle("fill", mid + 1, y + h + 1, 1, 1)
+  g.rectangle("fill", mid, y + h + 2, 1, 1)
+  if kind then
+    local _, ih = PixelShapes.size(kind.icon)
+    local ix, iy = x + 1 + PAD, y + math.floor((h - ih) / 2)
+    if kind.ramp then PixelShapes.drawTones(g, kind.icon, ix, iy, 1, kind.ramp) else PixelShapes.draw(g, kind.icon, ix, iy, 1) end
   end
   g.setColor(1, 1, 1, 1)
 end
@@ -253,87 +306,117 @@ local function cached_(key, make)
   return nil
 end
 
-local function plateFor(text, style, geo, words, widths)
-  return cached_(style .. ":" .. text, function()
-    return bakeCanvas(geo.cw, geo.ch, function() paintPlate(0, 0, geo, style, words, widths) end)
-  end)
-end
-
--- one character in the font's white, for tinting
-local function glyphFor(ch, w)
-  return cached_("ch:" .. ch, function()
-    return bakeCanvas(w, PLATE_H, function()
-      EnginePatch.drawText(ch, 0, 1 - faceDrop(), FONT_WHITE)
-    end)
-  end)
-end
-
--- ------------------------------------------------------------------ two-line bubbles
--- Each line is baked into its own canvas (the font's stray top-half pixels would otherwise
--- land on the line above), then the bubble is drawn round them, its tail at the bottom
--- centre. Without canvases the lines are drawn straight on (a stray pixel or two).
-
-local function lineFor(line, words, widths, width)
-  return cached_("ln:" .. line, function()
-    return bakeCanvas(width, PLATE_H, function()
+-- one line of words in its own canvas (the font's stray top-half pixels would otherwise land on
+-- the line above), then painted onto the plate
+local function lineFor(row, font)
+  return cached_((font == FONT_WHITE and "lw:" or "ln:") .. row.line, function()
+    local tall = roomFor(row.line)
+    return bakeCanvas(row.width, PLATE_H + tall, function()
       local penX = 0
-      for i, word in ipairs(words) do
-        EnginePatch.drawText(word, penX, 2 - faceDrop(), FONT)
-        penX = penX + widths[i] + WORD_GAP
+      for i, word in ipairs(row.words) do
+        EnginePatch.drawText(word, penX, 2 + tall - faceDrop(), font)
+        penX = penX + row.widths[i] + WORD_GAP
       end
     end)
   end)
 end
 
-local function drawMulti(lines, sx, sy)
+-- a whole label (plate, picture, words) with its canvas top-left at (x, y)
+local function paintLabel(x, y, geo, look, kind, rows, width)
+  paintPlate(x, y, geo, look, kind)
   local g = love.graphics
-  local rows, width = {}, 0
-  for i, line in ipairs(lines) do
-    local words = PopupText.words(line)
-    local widths, w = measure(words)
-    rows[i] = { line = line, words = words, widths = widths, width = w }
-    if w > width then width = w end
-  end
-  local n = #rows
-  local w = width + PAD * 2 + 2
-  local h = PLATE_H + 2 + (n - 1) * LINE_H
-  local x, y = sx - math.floor(w / 2), sy - h - TAIL_H
-  local c = BUBBLE
-  g.setColor(c.line[1], c.line[2], c.line[3], 1)
-  roundRect(g, x, y, w, h, OUTER)
-  g.setColor(c.fill[1], c.fill[2], c.fill[3], 1)
-  roundRect(g, x + 1, y + 1, w - 2, h - 2, INNER)
-  local mid = x + math.floor(w / 2)
-  g.rectangle("fill", mid - 1, y + h - 1, 3, 1)
-  g.rectangle("fill", mid - 1, y + h, 3, 1)
-  g.rectangle("fill", mid, y + h + 1, 1, 1)
-  g.setColor(c.line[1], c.line[2], c.line[3], 1)
-  g.rectangle("fill", mid - 2, y + h, 1, 1)
-  g.rectangle("fill", mid + 2, y + h, 1, 1)
-  g.rectangle("fill", mid - 1, y + h + 1, 1, 1)
-  g.rectangle("fill", mid + 1, y + h + 1, 1, 1)
-  g.rectangle("fill", mid, y + h + 2, 1, 1)
   for i, r in ipairs(rows) do
-    -- each line centred in the bubble
-    local lx = x + 1 + PAD + math.floor((width - r.width) / 2)
-    local ly = y + (i - 1) * LINE_H
-    local img = r.width > 0 and lineFor(r.line, r.words, r.widths, r.width) or nil
-    if img then
-      g.setColor(1, 1, 1, 1)
-      g.draw(img.canvas, lx, ly)
-    else
-      local penX = lx
-      for k, word in ipairs(r.words) do
-        EnginePatch.drawText(word, penX, ly + 2 - faceDrop(), FONT)
-        penX = penX + r.widths[k] + WORD_GAP
+    if r.width > 0 then
+      local lx = x + geo.tx + (kind and 0 or math.floor((width - r.width) / 2)) -- speech is centred
+      -- (a line without kana among some that have them stands on the same foot)
+      local tall = geo.tall
+      local ly = y + (i - 1) * (LINE_H + tall) + tall - roomFor(r.line)
+      local img = lineFor(r, look.font)
+      if img then
+        g.setColor(1, 1, 1, 1)
+        g.draw(img.canvas, lx, ly)
+      else
+        local penX = lx
+        for k, word in ipairs(r.words) do
+          EnginePatch.drawText(word, penX, ly + 2 + roomFor(r.line) - faceDrop(), look.font)
+          penX = penX + r.widths[k] + WORD_GAP
+        end
       end
     end
   end
   g.setColor(1, 1, 1, 1)
 end
 
+local layouts, laidOut = {}, 0 -- label -> its measured rows (words never change; few labels)
+local function layoutOf(text, kindName)
+  local key = (kindName or "") .. ":" .. text
+  local l = layouts[key]
+  if l then return l end
+  local rows, width, measured = {}, 0, 0
+  for i, line in ipairs(PopupText.lines(text)) do
+    local words = PopupText.words(line)
+    local widths, w, m = measure(words)
+    rows[i] = { line = line, words = words, widths = widths, width = w }
+    width, measured = math.max(width, w), measured + m
+  end
+  if measured <= 0 then return nil end -- no engine font (yet): draw nothing
+  local kind = PopupText.KINDS[kindName]
+  l = { key = key, plateKey = "plate:" .. key, rows = rows, width = width, kind = kind, look = kind and NOTICE or SPEECH,
+    geo = geometry(width, kind and (PixelShapes.size(kind.icon)) or 0, #rows, roomFor(text)) }
+  if laidOut >= CACHE_MAX then layouts, laidOut = {}, 0 end
+  layouts[key], laidOut = l, laidOut + 1
+  return l
+end
+
+-- A label with its tail's tip at screen (sx, sy).
+local function drawPlate(text, kindName, sx, sy, alpha)
+  local l = layoutOf(text, kindName)
+  if not l then return end
+  local g, geo = love.graphics, l.geo
+  local px, py = sx - geo.ax, sy - geo.ay
+  local plate = cache[l.plateKey] or cached_(l.plateKey, function()
+    -- (its lines first: one canvas cannot be painted from inside another's painting)
+    for _, r in ipairs(l.rows) do if r.width > 0 then lineFor(r, l.look.font) end end
+    PixelShapes.bake()
+    return bakeCanvas(geo.cw, geo.ch, function() paintLabel(0, 0, geo, l.look, l.kind, l.rows, l.width) end)
+  end)
+  if plate then
+    g.setColor(1, 1, 1, alpha)
+    g.draw(plate.canvas, px, py)
+  else
+    paintLabel(px, py, geo, l.look, l.kind, l.rows, l.width)
+  end
+  g.setColor(1, 1, 1, 1)
+end
+
+-- one character in the font's white, for tinting, and the same one grown by a pixel all round:
+-- the dark edge behind it
+local GLYPH, EDGE = {}, {} -- char -> its key in the cache
+local function glyphFor(ch, w)
+  local key = GLYPH[ch]
+  if not key then key = "ch:" .. ch GLYPH[ch] = key end
+  if cache[key] then return cache[key] end
+  return cached_(key, function()
+    return bakeCanvas(w, PLATE_H, function()
+      EnginePatch.drawText(ch, 0, 1 - faceDrop(), FONT_WHITE)
+    end)
+  end)
+end
+local function edgeFor(ch, w, glyph)
+  local key = EDGE[ch]
+  if not key then key = "ed:" .. ch EDGE[ch] = key end
+  if cache[key] then return cache[key] end
+  return cached_(key, function()
+    return bakeCanvas(w + 2, PLATE_H + 2, function()
+      local g = love.graphics
+      g.setColor(DARK[1], DARK[2], DARK[3], 1)
+      for dx = 0, 2 do for dy = 0, 2 do if dx ~= 1 or dy ~= 1 then g.draw(glyph.canvas, dx, dy) end end end
+    end)
+  end)
+end
+
 -- The level-up word centred over (sx, sy) (its bottom), `age` ticks in.
-local function drawLevel(text, sx, sy, age)
+local function drawLevel(text, sx, sy, age, alpha)
   local g = love.graphics
   local letters = PopupText.rainbowLetters(text, age)
   local total = 0
@@ -343,72 +426,58 @@ local function drawLevel(text, sx, sy, age)
   end
   if total <= 0 then return end
   local left, top = sx - math.floor(total / 2), sy - PLATE_H
-  -- the glow: two soft rounded layers, growing in and out
-  local gl = PopupText.glow(age)
-  local grow = math.floor(gl.grow + 0.5)
-  g.setColor(LEVEL_GLOW[1], LEVEL_GLOW[2], LEVEL_GLOW[3], gl.alpha * 0.6)
-  roundRect(g, left - 2 - grow, top - grow, total + 4 + grow * 2, PLATE_H + grow * 2, OUTER)
-  g.setColor(LEVEL_GLOW[1], LEVEL_GLOW[2], LEVEL_GLOW[3], gl.alpha)
-  roundRect(g, left - 1, top + 1, total + 2, PLATE_H - 2, INNER)
-  local x = left
-  for _, l in ipairs(letters) do
-    if l.gap then x = x + WORD_GAP end
-    local y = top + math.floor(l.dy + 0.5)
-    local glyph = glyphFor(l.ch, l.w)
-    if glyph then
-      g.setColor(l.r, l.g, l.b, 1)
-      g.draw(glyph.canvas, x, y)
-    else
-      EnginePatch.drawText(l.ch, x, y + 1 - faceDrop(), { small = true,
-        colors = { fg = { l.r, l.g, l.b, 1 }, shadow = { l.r * 0.45, l.g * 0.45, l.b * 0.45, 1 }, bg = { 0, 0, 0, 0 } } })
+  -- all the edges first, so no letter's edge covers its neighbour
+  for pass = 1, 2 do
+    local x = left
+    for _, l in ipairs(letters) do
+      if l.gap then x = x + WORD_GAP end
+      local y = top + math.floor(l.dy + 0.5)
+      local glyph = glyphFor(l.ch, l.w)
+      if glyph and pass == 1 then
+        local edge = edgeFor(l.ch, l.w, glyph)
+        if edge then
+          g.setColor(1, 1, 1, l.alpha * alpha)
+          g.draw(edge.canvas, x - 1, y - 1)
+        end
+      elseif glyph then
+        g.setColor(l.r, l.g, l.b, l.alpha * alpha)
+        g.draw(glyph.canvas, x, y)
+      elseif pass == 2 then
+        EnginePatch.drawText(l.ch, x, y + 1 - faceDrop(), { small = true,
+          colors = { fg = { l.r, l.g, l.b, 1 }, shadow = { l.r * 0.45, l.g * 0.45, l.b * 0.45, 1 }, bg = { 0, 0, 0, 0 } } })
+      end
+      x = x + l.w
     end
-    x = x + l.w
   end
   g.setColor(1, 1, 1, 1)
 end
 
---- A field actor for `text` standing over the tile pixel (ox, oy) (the tile's
---- top-left), `lift` px above its top (the bubble's tail tip / the word's bottom); `age` =
---- ticks it has been showing (animates a level-up; nil = 0).
-function PopupText.actor(text, ox, oy, elevation, lift, id, age)
+local function draw(a, camX, camY)
+  if not (love and love.graphics and love.graphics.rectangle) then return end
+  local dy, alpha = PopupText.motion(a.age, a.left)
+  local sx, sy = math.floor(a.x - camX), math.floor(a.y - camY - a.lift)
+  if a.style == "level" then
+    -- (its letters drop in by themselves; only its going is the label's)
+    drawLevel(a.text, sx, sy, a.age or 0, a.left and a.left < OUT and alpha or 1)
+  else
+    drawPlate(a.text, a.labelKind, sx, sy + dy, alpha)
+  end
+end
+
+--- A field actor for `text` standing over the tile pixel (ox, oy) (the tile's top-left), `lift`
+--- px above its top (the tail's tip / the word's bottom); `age` = ticks it has been showing
+--- (nil: it neither hops up nor moves), `left` = ticks still to go (nil: no end known),
+--- `kind` = a notice's (PopupText.KINDS; nil = speech).
+function PopupText.actor(text, ox, oy, elevation, lift, id, age, left, kind)
   if type(text) ~= "string" or text == "" then return nil end
-  lift = lift or 18
-  age = tonumber(age) or 0
-  local gx, gy = ox + 8, oy
-  local style = PopupText.styleFor(text)
   return {
     kind = "follower_popup",
     elevation = elevation or 3,
-    sortY = gy + 64, -- always in front of the sprites around it
-    x = gx, y = gy,
+    sortY = oy + 64, -- always in front of the sprites around it
+    x = ox + 8, y = oy, footX = ox + 8, footY = oy + 16,
     i = 90600 + (tonumber(id) or 0),
-    style = style, lift = lift,
-    draw = function(_, camX, camY)
-      if not (love and love.graphics and love.graphics.rectangle) then return end
-      local g = love.graphics
-      local sx, sy = math.floor(gx - camX), math.floor(gy - camY - lift)
-      if tostring(text):find("\n", 1, true) then
-        drawMulti(PopupText.lines(text), sx, sy)
-        return
-      end
-      local words = PopupText.words(text)
-      local widths, width, measured = measure(words)
-      if measured <= 0 then return end -- no engine font: draw nothing
-      if style == "level" then
-        drawLevel(text, sx, sy, age)
-        return
-      end
-      local geo = geometry(width, style)
-      local px, py = sx - geo.ax, sy - geo.ay
-      local plate = plateFor(text, style, geo, words, widths)
-      if plate then
-        g.setColor(1, 1, 1, 1)
-        g.draw(plate.canvas, px, py)
-      else
-        paintPlate(px, py, geo, style, words, widths)
-      end
-      g.setColor(1, 1, 1, 1)
-    end,
+    style = PopupText.styleFor(text, kind), lift = lift or 18,
+    text = text, age = tonumber(age), left = tonumber(left), labelKind = kind, draw = draw,
   }
 end
 

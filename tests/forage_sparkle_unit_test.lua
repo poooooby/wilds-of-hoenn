@@ -14,21 +14,29 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local ForageSparkle = assert(loadfile("lib/forage_sparkle.lua"))()
-
--- the twinkle: fades in, then pulses forever
-local g0 = ForageSparkle.glint(0)
-eq(g0.alpha, 0, "it fades in from nothing")
-check(ForageSparkle.glint(10).alpha > 0, "...and is visible a moment later")
-local lo, hi = 1, 0
-for age = 20, 20 + ForageSparkle.PERIOD do
-  local g = ForageSparkle.glint(age)
-  lo, hi = math.min(lo, g.alpha), math.max(hi, g.alpha)
-  check(g.size >= 1.5 and g.size <= 4, "its rays stay small (" .. g.size .. ")") ; if g.size < 1.5 or g.size > 4 then break end
+local V = { path = "." }
+local modules = {}
+function V.require(name)
+  if modules[name] == nil then modules[name] = assert(loadfile("lib/" .. name .. ".lua"))(V) end
+  return modules[name]
 end
-check(hi - lo > 0.4, "it twinkles (alpha " .. lo .. " to " .. hi .. ")")
-check(ForageSparkle.glint(100000).alpha > 0, "it never ends on its own (the Forager takes it away)")
-eq(ForageSparkle.glint(-5).alpha, 0, "a negative age is treated as new")
+local ForageSparkle = V.require("forage_sparkle")
+local PixelShapes = V.require("pixel_shapes")
+
+-- the twinkle: fades in, then opens and closes forever
+eq((ForageSparkle.glint(0)), 0, "it fades in from nothing")
+eq((ForageSparkle.glint(10)), 1, "...and is there a moment later")
+local stars, motes, known = {}, 0, true
+for age = 20, 20 + ForageSparkle.PERIOD * 2 do
+  local alpha, star, mote, dx, dy = ForageSparkle.glint(age)
+  stars[star] = true
+  if not PixelShapes.get(star) or (mote and not PixelShapes.get(mote)) or alpha ~= 1 then known = false end
+  if mote then motes = motes + 1 if math.abs(dx) > 6 or dy > -3 or dy < -12 then known = false end end
+end
+check(stars.glint1 and stars.glint3 and stars.glint5, "its star opens and closes")
+check(motes > 0 and known, "...a little spark drifting up beside it, now and then")
+eq((ForageSparkle.glint(100000)), 1, "it never ends on its own (the Forager takes it away)")
+eq((ForageSparkle.glint(-5)), 0, "a negative age is treated as new")
 
 -- the field actor
 local a = ForageSparkle.actor(160, 320, 30, 3, 1)

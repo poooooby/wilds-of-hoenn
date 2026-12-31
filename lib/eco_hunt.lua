@@ -21,7 +21,7 @@ local Eco = V.require("eco")
 local OwCombat = V.require("ow_combat")
 local WildReactions = V.require("wild_reactions")
 local HealthBar = V.require("health_bar")
-local HitEffect = V.require("hit_effect")
+local FinisherFx = V.require("finisher_fx")
 local PanelMarks = V.require("panel_marks")
 
 local EcoHunt = {}
@@ -210,6 +210,7 @@ function EcoHunt.catch(pred, prey, ctx, sm, state)
   end
   local sk = { pred = pred, prey = prey, fight = OwCombat.new(fp, fq, combatDeps()), phase = "face", t = 0,
                turns = 0, hits = {}, flash = { [pred] = 0, [prey] = 0 }, shown = { [pred] = fp.hp, [prey] = fq.hp },
+               bars = { [pred] = {}, [prey] = {} },
                maxHp = { [pred] = fp.maxHp or fp.hp, [prey] = fq.maxHp or fq.hp }, state = state, sm = sm,
                rel = a and a.rel or "hunt" }
   if a then a.sk = sk end
@@ -256,8 +257,10 @@ local function step(sk, ctx)
   local pred, prey = sk.pred, sk.prey
   sk.t = sk.t + 1
   for _, h in ipairs(sk.hits) do h.age = h.age + 1 end
-  while sk.hits[1] and sk.hits[1].age > HitEffect.LIFE do table.remove(sk.hits, 1) end
+  while sk.hits[1] and sk.hits[1].age >= FinisherFx.HIT_TICKS do table.remove(sk.hits, 1) end
   for e, f in pairs(sk.flash) do if f > 0 then sk.flash[e] = f - 1 end end
+  HealthBar.track(sk.bars[pred], sk.shown[pred], sk.maxHp[pred])
+  HealthBar.track(sk.bars[prey], sk.shown[prey], sk.maxHp[prey])
 
   if sk.phase == "face" then
     pose(pred, prey, 0, nil, 0)
@@ -293,7 +296,8 @@ local function step(sk, ctx)
     local ev = sk.fight:turn()
     sk.turns = sk.turns + 1
     if not ev then return release(sk, ctx, pred, prey) end
-    sk.turn = { ev = ev, t = 0 }
+    local row = sk.fight.deps and sk.fight.deps.moveRow and ev.moveId and sk.fight.deps.moveRow(ev.moveId)
+    sk.turn = { ev = ev, t = 0, kind = FinisherFx.kindFor(row and row.type), contact = not row or row.contact ~= false }
   end
   local turn = sk.turn
   turn.t = turn.t + 1
@@ -305,7 +309,8 @@ local function step(sk, ctx)
   else lean = ob.lunge * math.max(0, 1 - (turn.t - ob.windup) / (ob.turnTicks - ob.windup)) end
   if turn.t == ob.windup and not ev.skipped then
     if ev.hit then
-      sk.hits[#sk.hits + 1] = { x = defender.px, y = defender.py, age = 0, heavy = (ev.effectiveness or 1) > 1 or ev.critical }
+      sk.hits[#sk.hits + 1] = { x = defender.px, y = defender.py, age = 0, kind = turn.kind, level = attacker.level,
+        power = FinisherFx.powerFor(ev.effectiveness), crit = ev.critical == true, seed = sk.turns }
       sk.flash[defender] = ob.flashTicks
       if ev.result == "win" and EnginePatch.playCry then pcall(EnginePatch.playCry, prey.species) end
     end
@@ -314,7 +319,9 @@ local function step(sk, ctx)
   local biteAnim = (attacker.renderer and attacker.renderer.info and attacker.renderer.info.bite) and "bite" or "attack"
   pose(attacker, defender, lean, biteAnim, 0)
   local df = sk.flash[defender] / ob.flashTicks
-  pose(defender, attacker, 0, df > 0 and "hurt" or nil, df)
+  local knocked = ev.hit and not ev.skipped
+    and FinisherFx.recoil(turn.t - ob.windup, (ev.effectiveness or 1) > 1 or ev.critical) or 0
+  pose(defender, attacker, -knocked, df > 0 and "hurt" or nil, df)
   if turn.t < ob.turnTicks then return end
   sk.turn = nil
   local result = ev.result
@@ -356,6 +363,12 @@ Eco.register("skirmish", {
   end,
 })
 
+--- A bar's alpha: both go while the knocked-out prey sinks. Pure.
+function EcoHunt.barFade(sk)
+  if sk.phase ~= "ko" then return 1 end
+  return math.max(0, 1 - math.max(0, sk.t - 24) / 12)
+end
+
 --- The skirmish's overlays: health bars over both fighters, hit bursts.
 function EcoHunt.collectActors(state, actors)
   local a = state and state.active
@@ -372,14 +385,23 @@ function EcoHunt.collectActors(state, actors)
     lift = math.max(10, math.min(96, lift)) + 2
     -- (a pipeline standing actors up as panels -- Papermon -- stands it over the fighter's head)
     actors[#actors + 1] = PanelMarks.mark(HealthBar.actor(e.px, e.py, sk.shown[e] or 1, sk.maxHp[e] or 1, lift,
-      e.elevation, e.id), e.px + 8, e.py + 16, lift, (r and r.panelFactor and r:panelFactor()) or 1, false)
+      e.elevation, e.id, sk.bars and sk.bars[e], EcoHunt.barFade(sk, e)), e.px + 8, e.py + 16, lift, (r and r.panelFactor and r:panelFactor()) or 1, false)
   end
   local from = #actors + 1
   for i, h in ipairs(sk.hits) do
-    local act = HitEffect.actor(h.x, h.y, h.age, h.heavy, sk.prey.elevation, 70000 + i)
+    local act = FinisherFx.hitActor(h.kind, h.age, h.x, h.y, h.power, h.crit, sk.prey.elevation, 70000 + i, h.level, h.seed)
     if act then actors[#actors + 1] = act end
   end
-  PanelMarks.markAll(actors, from, sk.prey.px + 8, sk.prey.py + 16, 40, 1, 96)
+  local turn = sk.turn
+  if turn and sk.phase == "fight" and not turn.ev.skipped then
+    local a1, d1 = sk.pred, sk.prey
+    if turn.ev.actor ~= "ally" then a1, d1 = d1, a1 end
+    local act = FinisherFx.moveActor(turn.kind, turn.contact, turn.t, Config.OW_BATTLE.windup, a1.px, a1.py,
+      d1.px - a1.px, d1.py - a1.py, Config.OW_BATTLE.lunge, sk.prey.elevation, 70000)
+    if act then actors[#actors + 1] = act end
+  end
+  PanelMarks.markAll(actors, from, sk.prey.px + 8, sk.prey.py + 16 + PanelMarks.UNDER, 40 + PanelMarks.UNDER, 1,
+    PanelMarks.MAX)
 end
 
 return EcoHunt

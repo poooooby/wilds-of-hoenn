@@ -42,6 +42,18 @@
 
 ### Changed
 
+- The battles on the map have a whole new look, in every game. Each of the 18 types has its own
+  hand-drawn hits, moves and knockout: a splash that rains back down, a fireball that cools to
+  smoke, ice that shoots up and shatters, claws, whirling leaves, lightning from the sky. Blows
+  knock their target back, critical hits flash, and moves that touch are a dash instead of a beam.
+  Wild Pokémon hunting each other fight with the same effects.
+- Health bars on the map are redrawn. What a blow took stays lit for a moment, then drains away,
+  and a nearly empty bar pulses.
+- News from your partner ("Found Oran Berry!", "+128 EXP", "Ready to evolve!") comes up as a small
+  dark label with a picture and a color for each kind. White speech bubbles are kept for what you
+  call out. Level-ups drop in letter by letter with a ring of light. All of them hop in and fade.
+- New hearts, anger marks, sleep Z's, shiny stars and item glints in the same style, and a cleaner
+  frame around portraits.
 - In Papermon's 3D view, wild Pokémon leaving through tall grass fade out. The 3D grass hid them
   sinking into it, so they seemed to vanish. In every view, the grass at a Pokémon's feet now fades
   away with it.
@@ -50,8 +62,10 @@
 
 - The grass around your partner no longer covers you while it fights in tall grass and you stand
   beside it.
+- SuperVoxel69: labels, health bars and effects show whole. Labels used to lose both ends.
+- Level-up labels in Spanish and Japanese keep their "¡" and "！", and the marks on top of Japanese
+  letters are no longer cut off.
 - Papermon: a partner off on its FIGHT or FORAGE role is no longer cut off away from its tile.
-
 - Sleeping groups lie still. The Pokémon around a sleeping leader used to slide and circle about in
   their sleeping pose (swarms like Zubat most of all); now each walks to its spot, lies down and
   stays there until the group wakes. Sleeping flyers in HGSS / PokeMMO style no longer flap.

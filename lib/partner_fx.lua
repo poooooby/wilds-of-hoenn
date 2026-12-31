@@ -1,14 +1,16 @@
--- Little touches on your partner, drawn the same way as the Battler's type effects
--- (lib/finisher_fx.lua shapes and parts):
+-- Little touches on your partner, made of the same pixel art and motions as the Battler's
+-- effects (lib/finisher_fx.lua, lib/fx_art.lua):
 --
---   levelUp     a gold ring and sparkles rising round it when a Battler win levels it up
+--   levelUp     rings of gold light climbing it, stars winding up round them, when a Battler
+--               win levels it up
 --   evolveGlow  sparkles drifting up round it, now and then, while it is ready to evolve
---   typePuff    a soft puff of its own type (embers, droplets, leaves ...) -- while you Pet /
+--   typePuff    a soft puff of its own type (flames, droplets, leaves ...) -- while you Pet /
 --               Play / Talk with it, and, with the Type Aura option, slowly while it walks
 --
 -- Every `*Parts` function is pure (tested): parts relative to the body's centre.
 local V = ...
 local FinisherFx = V.require("finisher_fx")
+local FxArt = V.require("fx_art")
 local EnginePatch = V.require("engine_patch")
 
 local PartnerFx = {}
@@ -18,12 +20,10 @@ PartnerFx.EVOLVE_PERIOD = 120 -- ticks per drift of evolve sparkles
 PartnerFx.PUFF_PERIOD = 45    -- ticks between puffs while you interact with it
 PartnerFx.AURA_PERIOD = 200   -- ... and with the Type Aura option, while it is out
 
-local GOLD = { 1.0, 0.86, 0.30 }
+local RAMP, SEQ = FxArt.RAMP, FxArt.SEQ
 -- what a `*Parts` call answers when nothing shows: shared and READ ONLY (callers only read
 -- and draw parts; a frame with nothing to show builds no list)
-local EMPTY = {}
-
-local clamp01 = V.require("mathx").clamp01
+local EMPTY = { n = 0 }
 
 --- The partner's type kind (a FinisherFx kind): its first type, or its second when the first
 --- is Normal (a Pidgey reads as Flying). nil when unknown.
@@ -36,38 +36,37 @@ function PartnerFx.kindFor(species)
   return ka
 end
 
+local STARS = { n = 9, seq = SEQ.glint, ramp = RAMP.GOLD, life = 32, r0 = 13, r1 = 9, height = 36, stagger = 2.5, spin = 0.24 }
+local POPS = { n = 5, ramp = RAMP.GOLD, life = 14, width = 14, height = 16, seed = 3, delay = 26, stagger = 5 }
+
 --- `age` ticks into the level-up flourish.
 function PartnerFx.levelUpParts(age)
   age = tonumber(age) or 0
   if age < 0 or age >= PartnerFx.LEVEL_TICKS then return EMPTY end
-  local out = {}
-  local p = age / PartnerFx.LEVEL_TICKS
-  -- a gold ring rising from the feet to over the head
-  out[#out + 1] = { "ring", 9 - 3 * p, GOLD[1], GOLD[2], GOLD[3], 1 - p, 0, 6 - 22 * p }
-  -- sparkles spiralling up
-  for i = 0, 3 do
-    local t = age - i * 6
-    if t >= 0 and t < 40 then
-      local q = t / 40
-      local a = i * math.pi / 2 + q * 4
-      out[#out + 1] = { "shape", "sparkle", math.cos(a) * 9, 6 - 26 * q, clamp01((1 - q) * 1.5) }
+  local out = FinisherFx.start()
+  FinisherFx.shock(out, age, RAMP.GOLD[3], 24, 20)
+  -- three rings of light climbing from the feet to over the head
+  for i = 0, 2 do
+    local t = age - i * 7
+    if t >= 0 and t < 26 then
+      local p = t / 26
+      FinisherFx.add(out, "hoop", 13 - 3 * p, 0, 7 - 32 * (1 - (1 - p) ^ 2), p < 0.6 and 1 or (1 - p) / 0.4,
+        RAMP.GOLD[i == 1 and 4 or 3], 2, true)
     end
   end
+  FinisherFx.whirl(out, age, STARS)
+  FinisherFx.twinkles(out, age, POPS)
   return out
 end
 
+local DRIFT = { n = 5, seq = SEQ.glint, ramp = RAMP.GOLD, life = 44, width = 11, height = 22, seed = 5, stagger = 9, y0 = 5 }
+
 --- `age` ticks into being ready to evolve (it repeats every EVOLVE_PERIOD).
 function PartnerFx.evolveParts(age)
-  local out = {}
+  local out = FinisherFx.start()
   local t = (tonumber(age) or 0) % PartnerFx.EVOLVE_PERIOD
-  for i = 0, 2 do
-    local u = t - i * 10
-    if u >= 0 and u < 50 then
-      local q = u / 50
-      local side = (i - 1) * 7
-      out[#out + 1] = { "shape", "sparkle", side + math.sin(q * 5 + i) * 2, 4 - 20 * q, math.sin(q * math.pi) * 0.9 }
-    end
-  end
+  FinisherFx.float(out, t, DRIFT)
+  if t < 26 then FinisherFx.shock(out, t, RAMP.GOLD[3], 13, 26, 0, 0.6) end
   return out
 end
 
@@ -76,37 +75,44 @@ function PartnerFx.typePuffParts(kind, age, period)
   period = period or PartnerFx.PUFF_PERIOD
   local t = (tonumber(age) or 0) % period
   if t >= 30 then return EMPTY end
-  local out = {}
-  local q = t / 30
+  local out = FinisherFx.start()
   local s = FinisherFx.SPARKS[kind] or FinisherFx.SPARKS.NORMAL
-  local shape = (s[1] ~= "ring" and s[1] ~= "streak") and s[1] or nil
-  local fade = math.sin(q * math.pi) * 0.85
-  if shape then
-    for i = 0, 1 do
-      local side = i == 0 and -5 or 5
-      out[#out + 1] = { "shape", shape, side + math.sin(q * 4 + i) * 2, -2 - 10 * q, fade }
+  local ramp = FinisherFx.ramp(kind)
+  for i = 0, 2 do
+    local u = t - i * 5
+    if u >= 0 and u < 20 then
+      local q = u / 20
+      local side = (i - 1) * 7
+      local shape = s.turn and s.seq[math.floor(u / 5) % #s.seq + 1] or s.seq[math.min(#s.seq, math.floor(q * #s.seq) + 1)]
+      FinisherFx.add(out, "tone", shape, side + math.sin(q * 4 + i) * 2, -1 - 13 * q, q > 0.8 and 0.6 or 0.95, ramp, i == 2)
     end
-  elseif s[1] == "ring" then
-    out[#out + 1] = { "ring", 3 + 6 * q, s.hue[1], s.hue[2], s.hue[3], fade, 0, -8 }
-  else
-    out[#out + 1] = { "line", -6 + 12 * q, -8, -2 + 12 * q, -10, s.hue[1], s.hue[2], s.hue[3], fade }
   end
   return out
+end
+
+--- Two lists of parts as one (either may be nil).
+function PartnerFx.join(a, b)
+  if not (a and a.n > 0) then return b end
+  if not (b and b.n > 0) then return a end
+  local n = a.n
+  for i = 1, b.n do a[n + i] = b[i] end
+  a.n = n + b.n
+  return a
+end
+
+local function draw(a, camX, camY)
+  if not (love and love.graphics and love.graphics.rectangle) then return end
+  FinisherFx.drawParts(love.graphics, a.parts, math.floor(a.x - camX), math.floor(a.y - camY))
 end
 
 --- A field actor drawing `parts` round the body whose tile top-left is world (x, y),
 --- `lift` = its height (the body's centre is half of it above the ground point).
 function PartnerFx.actor(parts, x, y, lift, elevation, id)
   if #parts == 0 then return nil end
-  local cy = y + 15 - (tonumber(lift) or 16) / 2
   return {
     kind = "ow_partner_fx", elevation = elevation or 3, oamPriority = 1, parts = parts,
-    sortY = y + 93, x = x + 8, y = cy,
-    i = 90970 + (tonumber(id) or 0),
-    draw = function(_, camX, camY)
-      if not (love and love.graphics and love.graphics.rectangle) then return end
-      FinisherFx.drawParts(love.graphics, parts, math.floor(x + 8 - camX), math.floor(cy - camY))
-    end,
+    sortY = y + 93, x = x + 8, y = y + 15 - (tonumber(lift) or 16) / 2,
+    footX = x + 8, footY = y + 16, i = 90970 + (tonumber(id) or 0), draw = draw,
   }
 end
 

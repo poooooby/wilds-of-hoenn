@@ -16,6 +16,11 @@ local PanelMarks = {}
 PanelMarks.ROOM = 28  -- px above the head a mark may reach (a bubble, a two-line label)
 PanelMarks.WIDTH = 64 -- the box's width unless the mark says (a label is wider)
 PanelMarks.MAX = 128  -- Papermon's largest box
+-- px over the head for a label: two lines of the DS games' taller face need more
+PanelMarks.LABEL_ROOM = V.require("engine_patch").isDs and 44 or 36
+-- an effect round a body (a hit's burst, a ring on the ground) reaches below its feet: its box
+-- stands this much farther down
+PanelMarks.UNDER = 12
 PanelMarks.LABEL = 128 -- a label's box (HeartGold's own pictures may be wider: lib/engine_hg.lua)
 
 --- Notes mark actor `a` as standing over an owner whose feet are at world (`footX`, `footY`),

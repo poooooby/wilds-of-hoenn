@@ -15,8 +15,14 @@ local function eq(a, b, msg)
   check(a == b, string.format("%s (got %s expected %s)", msg, tostring(a), tostring(b)))
 end
 
-local V = { require = function(name) return assert(loadfile("lib/" .. name .. ".lua"))(V) end }
-local SS = assert(loadfile("lib/shiny_sparkle.lua"))(V)
+local V = { path = "." }
+local modules = {}
+function V.require(name)
+  if modules[name] == nil then modules[name] = assert(loadfile("lib/" .. name .. ".lua"))(V) end
+  return modules[name]
+end
+local SS = V.require("shiny_sparkle")
+local PixelShapes = V.require("pixel_shapes")
 
 -- one Pokemon (id 0) over a whole period
 local P, frames, maxStars, quiet = SS.PERIOD, 0, 0, 0
@@ -25,7 +31,7 @@ for age = 0, P - 1 do
   if #stars > 0 then frames = frames + 1 else quiet = quiet + 1 end
   maxStars = math.max(maxStars, #stars)
   for _, s in ipairs(stars) do
-    check(SS.SHAPES[s[1]] and s[2] >= -1 and s[2] <= 1 and s[3] >= 0 and s[3] <= 1 and s[4] >= 0 and s[4] <= 1,
+    check(PixelShapes.get(s[1]) and s[2] >= -1 and s[2] <= 1 and s[3] >= 0 and s[3] <= 1 and s[4] >= 0 and s[4] <= 1,
       "a star at age " .. age .. " is a known shape on the body, alpha 0..1")
   end
 end
@@ -47,9 +53,9 @@ for age = a0, a0 + SS.LIFE - 1 do
   local s = SS.burst(age, 0)[1]
   if s then seen[#seen + 1] = s[1] end
 end
-check(seen[1] == "small" and seen[#seen] == "small", "a star starts and ends small")
+check(seen[1] == "glint2" and seen[#seen] == "glint2", "a star starts and ends small")
 local big = false
-for _, s in ipairs(seen) do if s == "big" then big = true end end
+for _, s in ipairs(seen) do if s == "glint5" then big = true end end
 check(big, "...and is big in the middle")
 
 -- the actor: nil between bursts, one actor during one

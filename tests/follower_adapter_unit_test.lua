@@ -1220,19 +1220,19 @@ do
     return out
   end
   local function has(parts, shape)
-    for _, p in ipairs(parts or {}) do if p[2] == shape then return true end end
+    for _, p in ipairs(parts or {}) do if type(p[2]) == "string" and p[2]:find("^" .. shape) then return true end end
     return false
   end
   f.fxClock = 10
   eq(partsNow(), nil, "nothing going on: no touches (Type Aura is off by default)")
   f.readyPending = { moves = {}, evolve = true }
-  check(has(partsNow(), "sparkle"), "ready to evolve: sparkles drift up round it")
+  check(has(partsNow(), "glint"), "ready to evolve: sparkles drift up round it")
   f.readyPending = nil
   f.withYouAge = 8
-  check(has(partsNow(), "ember"), "while you Pet / Play / Talk with a Fire type: embers (whatever its mood)")
+  check(has(partsNow(), "flame"), "while you Pet / Play / Talk with a Fire type: embers (whatever its mood)")
   f.withYouAge = nil
   optionStore.type_aura = true
-  check(has(partsNow(), "ember"), "with Type Aura on: an ember puff now and then")
+  check(has(partsNow(), "flame"), "with Type Aura on: an ember puff now and then")
   f.fxClock = 100
   eq(partsNow(), nil, "...with long rests in between")
   optionStore.type_aura = nil

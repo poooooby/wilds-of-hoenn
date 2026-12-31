@@ -11,6 +11,7 @@
 -- "?" are drawn in code too; without love.graphics (the tests) nothing is drawn.
 local V = ...
 local EnginePatch = V.require("engine_patch")
+local PixelShapes = V.require("pixel_shapes")
 
 local WildEmote = {}
 
@@ -28,19 +29,32 @@ function WildEmote.bounce(age)
   return y
 end
 
--- the anger mark: four little curved strokes round an empty middle, like a throbbing vein
-local ANGER = {
-  { 0, 2, 2, 0, 0, 0, 2, 2, 0 },
-  { 2, 1, 1, 2, 0, 2, 1, 1, 2 },
-  { 2, 1, 2, 0, 0, 0, 2, 1, 2 },
-  { 0, 2, 0, 0, 0, 0, 0, 2, 0 },
-  { 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-  { 0, 2, 0, 0, 0, 0, 0, 2, 0 },
-  { 2, 1, 2, 0, 0, 0, 2, 1, 2 },
-  { 2, 1, 1, 2, 0, 2, 1, 1, 2 },
-  { 0, 2, 2, 0, 0, 0, 2, 2, 0 },
-}
-local ANGER_COLOURS = { [1] = { 0.93, 0.16, 0.16 }, [2] = { 0.45, 0.04, 0.06 } }
+-- the anger mark: four curved strokes round an empty middle, a throbbing vein -- at rest and
+-- swollen, the two taking turns
+local function anger(arm)
+  local size = arm * 2 + 5 -- two strokes, 3 px between them, a dark edge all round
+  local rows = {}
+  for y = 1, size do rows[y] = {} for x = 1, size do rows[y][x] = 0 end end
+  local function put(x, y, tone)
+    for _, my in ipairs({ y, size + 1 - y }) do
+      for _, mx in ipairs({ x, size + 1 - x }) do
+        for dy = -1, 1 do
+          for dx = -1, 1 do if rows[my + dy][mx + dx] == 0 then rows[my + dy][mx + dx] = 1 end end
+        end
+        rows[my][mx] = tone
+      end
+    end
+  end
+  -- the top left stroke: down, then out to the left, its corner toward the middle
+  for i = 2, arm do put(arm + 1, i, 3) put(i, arm + 1, 3) end
+  put(arm + 1, arm + 1, 4)
+  return rows
+end
+PixelShapes.defineTones("anger1", anger(3))
+PixelShapes.defineTones("anger2", anger(4))
+local ANGER = { { 0.42, 0.03, 0.08 }, { 0.80, 0.10, 0.14 }, { 0.96, 0.22, 0.20 }, { 1.0, 0.66, 0.56 } }
+--- The mark's shape `age` ticks in. Pure.
+function WildEmote.angerShape(age) return math.floor(age / 7) % 2 == 0 and "anger2" or "anger1" end
 -- code-drawn fallbacks for the bubble marks (a 5 x 9 glyph, white with a dark edge)
 local BANG = {
   { 2, 2, 2 }, { 2, 1, 2 }, { 2, 1, 2 }, { 2, 1, 2 }, { 2, 1, 2 }, { 2, 2, 2 }, { 0, 0, 0 }, { 2, 2, 2 }, { 2, 1, 2 }, { 2, 2, 2 },
@@ -50,7 +64,7 @@ local QUERY = {
   { 0, 2, 1, 2, 0 }, { 0, 2, 2, 2, 0 }, { 0, 2, 1, 2, 0 }, { 0, 2, 2, 2, 0 },
 }
 local GLYPH_COLOURS = { [1] = { 1, 1, 1 }, [2] = { 0.16, 0.16, 0.2 } }
-WildEmote.ANGER, WildEmote.BANG, WildEmote.QUERY = ANGER, BANG, QUERY
+WildEmote.BANG, WildEmote.QUERY = BANG, QUERY
 
 local function drawShape(g, shape, colours, x0, y0)
   for row, line in ipairs(shape) do
@@ -64,12 +78,12 @@ local function drawShape(g, shape, colours, x0, y0)
   end
 end
 
--- "z" glyphs of three sizes for a sleeping Pokemon (Gen 3 has no sleep emote)
-local ZS = {
-  { { 1, 1, 1 }, { 0, 1, 0 }, { 1, 1, 1 } },
-  { { 1, 1, 1, 1 }, { 0, 0, 1, 0 }, { 0, 1, 0, 0 }, { 1, 1, 1, 1 } },
-  { { 1, 1, 1, 1, 1 }, { 0, 0, 0, 1, 0 }, { 0, 0, 1, 0, 0 }, { 0, 1, 0, 0, 0 }, { 1, 1, 1, 1, 1 } },
-}
+-- "z" glyphs of three sizes for a sleeping Pokemon (Gen 3 has no sleep emote), outlined
+local ZS = { "z1", "z2", "z3" }
+PixelShapes.defineTones("z1", { "11111", "14441", "11411", "14441", "11111" })
+PixelShapes.defineTones("z2", { "111111", "144441", "111411", "114111", "144441", "111111" })
+PixelShapes.defineTones("z3", { "1111111", "1444441", "1111411", ".11411.", "1141111", "1444441", "1111111" })
+local Z_RAMP = { { 0.22, 0.26, 0.46 }, nil, nil, { 1, 1, 1 } }
 WildEmote.ZS = ZS
 local ZZZ_LIFE = 90 -- ticks one "z" floats before it is gone
 
@@ -111,25 +125,9 @@ local function drawZzz(a, camX, camY)
   local x0, y0, mul = a.x, a.y, a.zAlpha or 1
   for k = 1, n do
     local z = list[k]
-    local shape = ZS[z[3]]
-    local zx, zy = math.floor(x0 + z[1] - camX), math.floor(y0 + z[2] - camY) - #shape
-    local al = z[4] * mul
-    for row, line in ipairs(shape) do
-      for col, v in ipairs(line) do
-        if v == 1 then
-          g.setColor(0.16, 0.18, 0.3, al * 0.8) -- a dark edge so it reads on leaves
-          g.rectangle("fill", zx + col, zy + row, 1, 1)
-        end
-      end
-    end
-    for row, line in ipairs(shape) do
-      for col, v in ipairs(line) do
-        if v == 1 then
-          g.setColor(1, 1, 1, al)
-          g.rectangle("fill", zx + col - 1, zy + row - 1, 1, 1)
-        end
-      end
-    end
+    local _, h = PixelShapes.size(ZS[z[3]])
+    PixelShapes.drawTones(g, ZS[z[3]], math.floor(x0 + z[1] - camX) - 1, math.floor(y0 + z[2] - camY) - h + 1,
+      z[4] * mul, Z_RAMP)
   end
   g.setColor(r, gg, b, al0)
 end
@@ -143,6 +141,7 @@ function WildEmote.zzzActor(age, wx, wy, lift, id, over, every, alphaMul, out)
   out = out or {}
   out.kind, out.elevation, out.oamPriority, out.sortY = "ow_zzz", 3, over and 1 or nil, wy + 18
   out.x, out.y, out.i = wx + 10, wy + 16 - (lift or 16) - 2, 99000 + (tonumber(id) or 0)
+  out.footX, out.footY = wx + 8, wy + 16
   out.zAge, out.zEvery, out.zAlpha, out.draw = age, every, alphaMul, drawZzz
   return out
 end
@@ -168,7 +167,7 @@ function WildEmote.actor(kind, age, wx, wy, lift, elevation, id)
     elevation = elevation or 3,
     oamPriority = 1, -- over roofs and tree crowns too, like the engine's own bubble
     sortY = wy + 18,
-    x = cx, y = base + bob,
+    x = cx, y = base + bob, footX = cx, footY = wy + 16,
     i = 91800 + (tonumber(id) or 0),
     draw = function(_, camX, camY)
       if not (love and love.graphics and love.graphics.rectangle) then return end
@@ -176,7 +175,9 @@ function WildEmote.actor(kind, age, wx, wy, lift, elevation, id)
       local r, gg, b, a = g.getColor()
       local bx, by = math.floor(cx - camX), math.floor(base + bob - camY)
       if kind == "anger" then
-        drawShape(g, ANGER, ANGER_COLOURS, bx - 4, by - 9)
+        local name = WildEmote.angerShape(age)
+        local w, h = PixelShapes.size(name)
+        PixelShapes.drawTones(g, name, bx - math.floor(w / 2), by - math.floor((11 + h) / 2), 1, ANGER)
       else
         local s = bubbleSheet()
         local q = s and s.quads and s.quads[kind == "?" and 1 or 0]

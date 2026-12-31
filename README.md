@@ -54,7 +54,8 @@ HeartGold, SoulSilver, Black and White as a **preview**.
 - 🫂 **Follower:** your lead Pokémon walks behind you. Face it and press A to **Pet**, **Play**
   or **Talk**, which raises friendship. Its portrait and mood reflect its health and your bond.
 - ⚔️ **Battler:** stand still and it fights wild Pokémon around you with its real moves, earning
-  EXP (Exp. Share works). It never faints: at 1 HP it rests in its ball until you heal it. New moves and evolutions are
+  EXP (Exp. Share works). Every type has its own hits, moves and knockout, health bars show how
+  it is going, and critical and super-effective blows land harder. It never faints: at 1 HP it rests in its ball until you heal it. New moves and evolutions are
   offered after a fight.
 - 🍂 **Forager:** on routes and in caves it digs up items as you walk. Friendlier partners find
   more and rarer items, and a partner with **Pickup** is a natural: it finds them sooner and
@@ -202,7 +203,8 @@ games: **OPTIONS → MODS**).
   group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, Sweet Scent, sky
   birds, sea life and Phenomena all work in the DS world, and birds perch on roofs and treetops.
   In HGSS / PokeMMO style, Pokémon up to #493 wear the game's own partner sprites, forms and Unown
-  letters included. Birds don't pass high overhead there. Until Gen1Recomp fixes it, using Fly there can crash the game, with or without
+  letters included. Birds don't pass high overhead there. Keep Gen1Recomp up to date: before
+  0.4.34, using Fly, Dig, Teleport or an Escape Rope there could crash the game, with or without
   this mod.
 - **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
   Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,

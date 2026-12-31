@@ -164,7 +164,7 @@ do
     b:collectActors(actors)
     for _, a in ipairs(actors) do
       if a.kind == "ow_health_bar" then barsSeen = true end
-      if a.kind == "ow_hit_effect" then hitSeen = true end
+      if a.kind == "ow_hit_spark" then hitSeen = true end
     end
     if #defeated > 0 and b.mode == "idle" then break end
   end

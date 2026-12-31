@@ -19,11 +19,11 @@ local BARE_V = {} BARE_V.require = function(n) return assert(loadfile("lib/" .. 
 local RecallMath = assert(loadfile("lib/recall_math.lua"))(BARE_V)
 
 -- ------- fill width
-eq(HealthBar.fillWidth(1, true), 16, "a full bar is 16 px")
-eq(HealthBar.fillWidth(0.5, true), 8, "half is 8")
+eq(HealthBar.fillWidth(1, true), 18, "a full bar is 18 px")
+eq(HealthBar.fillWidth(0.5, true), 9, "half is 9")
 eq(HealthBar.fillWidth(0.01, true), 1, "a living fighter always shows a sliver")
 eq(HealthBar.fillWidth(0, false), 0, "a defeated one shows none")
-eq(HealthBar.fillWidth(2, true), 16, "over-full clamps")
+eq(HealthBar.fillWidth(2, true), 18, "over-full clamps")
 eq(HealthBar.fillWidth(-1, false), 0, "negative clamps")
 eq(HealthBar.fillWidth("x", true), 1, "garbage reads as empty (but alive)")
 
@@ -63,19 +63,42 @@ end
 local px, alphas = paint(a)
 local cells, twice = 0, 0
 for _, c in pairs(px) do cells = cells + 1 if c > 1 then twice = twice + 1 end end
-eq(cells, 18 * 5, "the bar covers its outline box (18 x 5)")
-eq(twice, 0, "no pixel is drawn twice (would darken at 80% alpha)")
+eq(cells, 20 * 5 - 4, "the bar covers its outline box (20 x 5, the corners off)")
+eq(twice, 0, "no pixel is drawn twice (would darken: it is a little see-through)")
 local allAlpha = true
 for i = 1, #alphas - 1 do if alphas[i] ~= HealthBar.ALPHA then allAlpha = false end end
-check(allAlpha and HealthBar.ALPHA == 0.8, "everything is drawn 80% opaque")
+check(allAlpha, "everything is drawn at the bar's one alpha")
 eq(alphas[#alphas], 1, "the colour is reset afterwards")
 local empty = HealthBar.actor(0, 0, 0, 30, 20)
 local epx = paint(empty)
 cells, twice = 0, 0
 for _, c in pairs(epx) do cells = cells + 1 if c > 1 then twice = twice + 1 end end
-check(cells == 90 and twice == 0, "a defeated fighter: the empty band fills the bar, once")
+check(cells == 96 and twice == 0, "a defeated fighter: the empty band fills the bar, once")
 local p = HealthBar.paletteFor(1)
-check(p.light[2] > p.dark[2], "the middle row is brighter than its shade")
+check(p.light[1] > p.base[1] and p.base[2] > p.dark[2], "lit from above: light, base, shade")
+
+-- ------- opening, and the share a blow took
+do
+  local s = HealthBar.track({}, 30, 30)
+  eq(s.age, 0, "a bar's own clock starts at 0")
+  local b = HealthBar.actor(0, 0, 30, 30, 20, 3, 5, s)
+  local n = 0
+  for _ in pairs((paint(b))) do n = n + 1 end
+  check(n < 40, "it opens from its middle")
+  for _ = 1, HealthBar.OPEN do HealthBar.track(s, 30, 30) end
+  n = 0
+  for _ in pairs((paint(HealthBar.actor(0, 0, 30, 30, 20, 3, 5, s)))) do n = n + 1 end
+  eq(n, 96, "...to its whole width")
+  HealthBar.track(s, 15, 30)
+  eq(s.trail, 1, "a blow: what it took stays lit")
+  for _ = 1, HealthBar.HOLD do HealthBar.track(s, 15, 30) end
+  check(s.trail < 1 and s.trail > 0.5, "...then drains away")
+  for _ = 1, 60 do HealthBar.track(s, 15, 30) end
+  eq(s.trail, 0.5, "...down to what is left")
+  HealthBar.track(s, 24, 30)
+  eq(s.trail, 0.8, "healed: the bar goes up at once")
+  check(HealthBar.actor(0, 0, 1, 2, 20, 3, 9) == HealthBar.actor(8, 8, 2, 2, 20, 3, 9), "one actor per bar, refilled each frame")
+end
 
 -- ------- recall maths (shared by both renderers)
 eq(RecallMath.ease(0), 0, "ease(0)")
