@@ -873,8 +873,18 @@ function EnginePatch.flyAnims(out)
   if EnginePatch.flyStage() then out[1] = stageBird end
   return #out
 end
-function EnginePatch.healingActive() return false end
+function EnginePatch.healingActive() return false end -- (the nurse's own script calls it in)
 function EnginePatch.leadingNpc() return false end
+-- The engine's scenes know the partner and place it themselves, so it stays out; but one that
+-- walks people about (a trainer coming up) ends whatever it was doing for its job.
+local walked -- the event that did
+function EnginePatch.sceneRunning()
+  local events = game and game.events
+  local event = events and events.thread
+  if not event then walked = nil return false end
+  if events.tracks then walked = event end
+  return walked == event
+end
 function EnginePatch.playerPose() return false end
 function EnginePatch.liftPlayer() end
 function EnginePatch.viewSize() return 288, 240 end

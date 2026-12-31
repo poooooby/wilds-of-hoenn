@@ -660,6 +660,10 @@ function OverworldBattle:_award(env)
     local party = self.deps.partyMons and self.deps.partyMons() or nil
     local parts = OwCombat.expSplit(pool, env.mon, party, self.deps.holdsExpShare)
     for i, part in ipairs(parts) do
+      -- (Black / White: a share is worth less to a Pokemon far above the foe's level)
+      if part.amount > 0 and self.combatDeps.expScale then
+        part.amount = self.combatDeps.expScale(part.mon, part.amount, self.wild.level)
+      end
       local result, given = self:_giveExp(part.mon, part.amount, i > 1)
       local levelled = result and result.toLevel and result.fromLevel and result.toLevel > result.fromLevel
       if i == 1 then

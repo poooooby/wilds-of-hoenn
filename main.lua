@@ -423,7 +423,7 @@ return function(mod)
     combat = {
       battlerOf = EnginePatch.battlerOf, moveRow = EnginePatch.moveRow,
       moveDamage = EnginePatch.moveDamage, moveNumber = EnginePatch.moveNumber,
-      expGain = EnginePatch.expGain, expApply = EnginePatch.expApply,
+      expGain = EnginePatch.expGain, expApply = EnginePatch.expApply, expScale = EnginePatch.expScale,
       buildWild = EnginePatch.buildWildFighter, rng = math.random,
     },
     targets = function() return spawnManager:fightTargets() end,

@@ -243,11 +243,21 @@ function FollowerAdapter:_tickBehavior(npc)
   -- (OverworldBattle:abandon). Left as it was, the wild one stood frozen mid-lunge with both
   -- health bars over it until the partner came back out.
   if self.surfRecall and b and b.target ~= nil and b.abandon then pcall(b.abandon, b) end
+  -- a scene it stays out for (HeartGold: a trainer walking up): its job ends the same way, but
+  -- it runs back to its place, and nothing new starts until the scene is over
+  local held = not self.surfRecall and EnginePatch.sceneRunning ~= nil and EnginePatch.sceneRunning() == true
+  if held and b and self.actState and not self.homeRun and not self.away then
+    local x, y = self.actState.dx or 0, self.actState.dy or 0
+    if b.abandon then pcall(b.abandon, b) end
+    -- (a Forager keeps the walking it has counted, as on a map change)
+    if b.mapChanged then b:mapChanged() elseif b.reset then b:reset() end
+    if x ~= 0 or y ~= 0 then self.homeRun = { x = x, y = y } end
+  end
   local state
   if self.homeRun then
     -- running back to its place first; the new job starts once it is there
     state = self:_tickHomeRun()
-  elseif b and not self.surfRecall then
+  elseif b and not self.surfRecall and (not held or self.away) then -- (resting in its ball: it stays there)
     local pc = EnginePatch.playerCell()
     local playerMoving = pc and pc.moving or false
     local forageOk -- nil = the engine pieces are missing: no restriction
@@ -822,6 +832,10 @@ function FollowerAdapter:tick()
     self.wasMoving = false
     self.lastNpc, self.emerge, self.hidByUs = nil, nil, false
     self:resetDisplay()
+    -- (HeartGold's own ball scenes take it off the field: a fight is called off here too, and
+    -- a knockout still pays)
+    local b = self.behaviors and self.role and self.behaviors[self.role]
+    if b and b.target ~= nil and b.abandon then pcall(b.abandon, b) end
     if self.actState then self:resetBehaviors() end
     return
   end

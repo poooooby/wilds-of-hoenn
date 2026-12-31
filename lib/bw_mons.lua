@@ -360,9 +360,15 @@ function BwMons.moveDamage(user, target, id, rng, noCrit)
   return math.max(0, math.floor(amount)), { critical = critical, effectiveness = times }
 end
 
+-- Gen 5 pays by both levels (Battle.lua `reward`): the foe's worth here, then what each
+-- Pokemon gets of its share by how far its own level is from the foe's.
 function BwMons.expGain(species, level)
   local s = personal(species)
-  return math.max(1, math.floor((s and s.yield or 0) * (tonumber(level) or 1) / 7))
+  return math.max(1, math.floor((s and s.yield or 0) * (tonumber(level) or 1) / 5))
+end
+function BwMons.expScale(mon, amount, foeLevel)
+  local foe, own = tonumber(foeLevel) or 1, tonumber(mon and mon.level) or 1
+  return math.floor(math.floor(amount) * ((2 * foe + 10) / (foe + own + 10)) ^ 2.5) + 1
 end
 --- Gives `amount` EXP the engine's way: the curve's cap, then a level at a time.
 function BwMons.expApply(mon, amount)

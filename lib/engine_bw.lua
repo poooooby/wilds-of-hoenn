@@ -32,6 +32,7 @@ EnginePatch.OPTIONAL = {
   scent = { mod = G .. "field.Moves", field = "scent" },
   moveUse = { mod = G .. "field.Moves", field = "use" },
   fly = { mod = G .. "Services", field = "fly" },
+  heal = { mod = G .. "Services", field = "heal" },
 }
 EnginePatch.READONLY = {
   event = { mod = "src.core.Game5", field = "event" },
@@ -810,6 +811,7 @@ EnginePatch.moveRow = BwMons.moveRow
 EnginePatch.moveDamage = BwMons.moveDamage
 EnginePatch.moveDisplayName = BwMons.moveName
 EnginePatch.expGain = BwMons.expGain
+EnginePatch.expScale = BwMons.expScale
 EnginePatch.expApply = BwMons.expApply
 EnginePatch.movesLearnedAt = BwMons.movesLearnedAt
 EnginePatch.knowsMove = BwMons.knowsMove
@@ -949,13 +951,29 @@ local function drawRider(s)
   g.draw(img, t.x, t.y, 0, (flip and -1 or 1) * t.scale * 32 / h, t.scale * 32 / h, w / 2, h / 2)
 end
 EnginePatch.RIDER_POSE = 2 -- (field/Ride.lua: one picture a facing)
-function EnginePatch.healingActive() return false end
---- A scene of the engine's is moving people about: the partner stays in its ball.
+-- the nurse has the party until her event is over: the event that healed it
+local healing
+function EnginePatch.healingActive()
+  if healing and not (game and game.script == healing) then healing = nil end
+  return healing ~= nil
+end
+--- A scene of the engine's walks someone about: the partner stays in its ball until the event is
+--- over. Somebody only turning round (talking to them) is no scene.
+local walked -- the event that did
 function EnginePatch.leadingNpc()
   local p = player()
-  if not (p and game.script) then return false end
-  local ok, pose = pcall(game.field.pose, game.field, p)
-  return ok and pose ~= nil
+  local event = p and game.script
+  if not event then walked = nil return false end
+  if walked ~= event then
+    walked = nil
+    local ok, pose = pcall(game.field.pose, game.field, p)
+    for _, actor in ipairs(ok and pose and pose.list or {}) do
+      for _, step in ipairs(actor.track or {}) do
+        if step.move and step.distance ~= 0 then walked = event break end
+      end
+    end
+  end
+  return walked ~= nil
 end
 function EnginePatch.playerPose() return false end
 function EnginePatch.liftPlayer() end
@@ -1550,6 +1568,11 @@ function EnginePatch.install(hooks, log)
         return
       end
     end
+    return orig(g, ...)
+  end end)
+
+  wrap("heal", function(orig) return function(g, ...)
+    if g == game then healing = g.script or nil end
     return orig(g, ...)
   end end)
 

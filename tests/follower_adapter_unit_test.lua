@@ -1401,6 +1401,57 @@ do
   optionStore.sprite_style = nil
 end
 
+-- ------- the DS games: its job is called off when it goes, or when a scene walks people about
+do
+  local scene = false
+  local saved = { fakeEngine.sceneRunning, fakeEngine.playerCell }
+  fakeEngine.sceneRunning = function() return scene end
+  fakeEngine.playerCell = function() return { x = 3, y = 3, moving = false } end
+  local function job()
+    local j = { target = { id = 1 }, steps = 0, off = 0, resets = 0 }
+    function j:step() self.steps = self.steps + 1 return { dx = 20, dy = -6, away = self.resting } end
+    function j:abandon() self.off = self.off + 1 self.target = nil end
+    function j:reset() self.resets = self.resets + 1 end
+    return j
+  end
+  local function adapter(j)
+    return setmetatable({ role = "battle", lastRole = "battle", behaviors = { battle = j }, renderer = {} },
+      { __index = FollowerAdapter })
+  end
+  local n = { cellX = 3, cellY = 3, px = 48, py = 48 }
+  local j = job()
+  local a = adapter(j)
+  a:_tickBehavior(n)
+  eq(j.steps, 1, "no scene: its job goes on")
+  scene = true
+  local s = a:_tickBehavior(n)
+  check(j.off == 1 and j.steps == 1, "a scene starts: the fight is called off")
+  check(s and s.moving and s.dx > 0 and s.dx < 20, "...and it runs back to its place")
+  for _ = 1, 60 do s = a:_tickBehavior(n) end
+  check(s == nil and a.homeRun == nil and j.steps == 1 and j.off == 1, "...where it waits, nothing new started")
+  scene = false
+  a:_tickBehavior(n)
+  eq(j.steps, 2, "the scene over: its job starts again")
+  scene = true
+  j = job()
+  j.resting = true
+  a = adapter(j)
+  a.away, a.actState = true, { away = true }
+  a:_tickBehavior(n)
+  check(a.away and j.off == 0, "resting in its ball: it stays in there")
+  -- no partner on the field at all (HeartGold's own ball scenes)
+  j = job()
+  a = adapter(j)
+  a.actState = {}
+  local savedNpc = npc
+  npc = nil
+  a.companion = nil
+  a:tick()
+  npc = savedNpc
+  eq(j.off, 1, "the game took it off the field: the fight is called off (a knockout pays)")
+  fakeEngine.sceneRunning, fakeEngine.playerCell = saved[1], saved[2]
+end
+
 -- ------- a notice (the Battler hotkey's label): up for NOTICE_TICKS, then gone
 do
   local st = setmetatable({}, { __index = FollowerAdapter })

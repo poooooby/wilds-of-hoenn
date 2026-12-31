@@ -44,5 +44,10 @@ do
 end
 eq(BwMons.wrap(nil), nil, "nothing: nothing")
 
+-- Gen 5's EXP: a share counts for less the further its Pokemon is above the foe
+eq(BwMons.expScale({ level = 20 }, 100, 20), 101, "the same level: the share (+1, as the game adds)")
+check(BwMons.expScale({ level = 5 }, 100, 20) > 200, "far below the foe: much more")
+check(BwMons.expScale({ level = 60 }, 100, 5) < 10, "far above it: next to nothing")
+
 if failures > 0 then io.stderr:write(failures .. " failure(s)\n") os.exit(1) end
 print("bw_mons_unit_test: all passed")

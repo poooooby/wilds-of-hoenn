@@ -82,7 +82,10 @@ do
     return out
   end
   -- left out on purpose: features Black / White do without (their callers ask first)
-  local without = { partnerPicture = true } -- (only HeartGold / SoulSilver have partner sprites of their own)
+  local without = {
+    partnerPicture = true, -- (only HeartGold / SoulSilver have partner sprites of their own)
+    sceneRunning = true, -- (there the partner stays out in a scene; here leadingNpc calls it in)
+  }
   local hg, bw = names("engine_hg.lua"), names("engine_bw.lua")
   local gone = {}
   for n in pairs(hg) do if not (bw[n] or without[n] or n:sub(1, 1) == "_") then gone[#gone + 1] = n end end
