@@ -31,8 +31,9 @@ local PopupText = {}
 local PAD = 2
 local FONT = { small = true } -- the engine's small dialogue face, dark
 local FONT_WHITE = { small = true, colorName = "WHITE" } -- ... white (rainbow letters, tinted)
--- (HeartGold has one face, about as tall again)
-local PLATE_H = EnginePatch.isDs and 14 or 10
+-- the rows a line of text takes, an empty one or two above it (the DS games have one face, about as tall again: down to
+-- the tail of a "p" is fifteen)
+local PLATE_H = EnginePatch.isDs and 15 or 10
 local TAIL_H = 3
 -- a rounded body: how far each of its top (and, mirrored, bottom) rows is set in
 local OUTER = { 2, 1 }

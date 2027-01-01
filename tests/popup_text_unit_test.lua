@@ -307,6 +307,44 @@ eq(PopupText.twoLines("once\nalready"), "once\nalready", "already two lines: kep
 local ls = PopupText.lines("one\ntwo")
 check(#ls == 2 and ls[1] == "one" and ls[2] == "two", "lines() splits at the line break")
 
+-- ------- every row of the letters is there, clear of the plate's own bottom edge (`ink`: the rows of its 16 px cell
+-- each game's font fills, measured in the games; FireRed's last one is only the shadow under a "p")
+for _, face in ipairs({
+  { name = "Ruby / Sapphire", layout = "rs", ink = { 8, 15 } },
+  { name = "Emerald / FireRed / LeafGreen", layout = "frlg", ink = { 4, 11 } },
+  { name = "HeartGold / SoulSilver", layout = "hg", ds = true, ink = { 2, 13 } },
+  { name = "Black / White", layout = "bw", ds = true, ink = { 0, 13 } },
+}) do
+  local into, lines, target = {}, {}, nil
+  modules = { engine_patch = { isDs = face.ds, fontLayout = function() return face.layout end,
+    measureText = function(w) return #w * 5 end,
+    drawText = function(_, _, y) into[#into + 1] = { canvas = target, y = y } return 0 end } }
+  local nop = function() end
+  local saved = love
+  love = { graphics = setmetatable({
+    newCanvas = function(w, h) return { w = w, h = h, setFilter = nop, release = nop } end,
+    setCanvas = function(c) target = c end,
+    pop = function() target = nil end,
+    draw = function(c, x, y) if target then lines[#lines + 1] = { c = c, y = y, on = target } end end,
+  }, { __index = function() return nop end }) }
+  local P = assert(loadfile("lib/popup_text.lua"))(V)
+  for _, kind in ipairs({ "speech", "found" }) do
+    into, lines = {}, {}
+    local label = P.actor(kind == "speech" and "Get\njumpy" or "Found\npuppy", 0, 0, 3, 20, 2, kind == "found" and kind or nil)
+    label.draw(label, 0, 0)
+    local cut = 0
+    for _, d in ipairs(into) do cut = math.max(cut, -(d.y + face.ink[1]), d.y + face.ink[2] - (d.canvas.h - 1)) end
+    check(#into == 2 and cut <= 0, face.name .. ", " .. kind .. ": no row of the letters is cut off (" .. cut .. " cut)")
+    local foot = 0
+    for i, l in ipairs(lines) do foot = math.max(foot, l.y + into[i].y + face.ink[2]) end
+    -- (the plate's last two rows over its tail: the shaded or coloured edge, the outline)
+    local body = lines[1].on.h - 3
+    check(#lines == 2 and foot <= body - 3, face.name .. ", " .. kind .. ": nor drawn over its bottom edge (row " .. foot .. " of " .. body .. ")")
+    check(lines[2].y + into[2].y + face.ink[1] > lines[1].y + into[1].y + face.ink[2] - 1, face.name .. ", " .. kind .. ": the lines stay apart")
+  end
+  love = saved
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **The progress bar's text is whole again in HeartGold, SoulSilver, Black and White:** while the
+  mod prepares the Mystery Dungeon sprites from your own ROM, the lower part of "PMD sprites 42%"
+  was cut off, on one screen and on two. The bar is now as tall as these games' letters need.
+- **Speech bubbles and the small notices over the field** ("Found Potion!") no longer cut off the
+  foot of g, j, p, q and y in HeartGold, SoulSilver, Black and White.
+
 ## 2.5.1 (2027-01-01)
 
 ### Fixed

@@ -1,8 +1,9 @@
 -- The official PMD art's rebuild (lib/pmd_rip.lua) as a small progress bar in the top right
 -- corner of the game: "PMD sprites 42%" over a bar, on the same dark chip as the mod's
--- notices (lib/popup_text.lua), in the game's small font. Drawn from main.lua's
--- `render.hud` wrap (window space, every screen: the title too), so it scales with the game
--- picture. It stays a moment at 100% once the art is ready, then goes.
+-- notices (lib/popup_text.lua), in the game's small font (the DS games: their usual one, which
+-- is taller). Drawn from main.lua's `render.hud` wrap (window space, every screen: the title
+-- too), so it scales with the game picture. It stays a moment at 100% once the art is ready,
+-- then goes.
 local V = ...
 local EnginePatch = V.require("engine_patch")
 local PopupText = V.require("popup_text")
@@ -17,7 +18,10 @@ Hud.__index = Hud
 Hud.LABEL = "PMD sprites %d%%" -- (one key with the number: a language puts it where it goes)
 Hud.MARGIN = 4      -- game px from the picture's top and right edges
 Hud.PAD = 3         -- inside the plate
-Hud.TEXT_H = 9      -- the small face's 8 px glyphs + a row
+-- the rows the text takes: the small face's 8 px glyphs with an empty row above and the shadow
+-- of a "p"'s tail below, or the DS fonts' 14 (the marks over kana down to a "p"'s tail)
+Hud.TEXT_H = EnginePatch.isDs and 14 or 10
+Hud.TEXT_Y = EnginePatch.isDs and 2 or 3 -- their top in the plate
 Hud.BAR_H = 4
 Hud.GAP = 2         -- text to bar
 Hud.MIN_W = 64      -- the plate's least width (the bar stays readable with a short label)
@@ -41,9 +45,9 @@ end
 --- The plate's size for a text `textW` px wide, and where the text / bar go in it. Pure.
 function Hud.layout(textW)
   local w = math.max(Hud.MIN_W, textW + Hud.PAD * 2 + 2)
-  local h = 1 + Hud.PAD + Hud.TEXT_H + Hud.GAP + Hud.BAR_H + Hud.PAD + 1
-  local barX, barY = 1 + Hud.PAD, 1 + Hud.PAD + Hud.TEXT_H + Hud.GAP
-  return { w = w, h = h, textX = 1 + Hud.PAD, textY = 1 + Hud.PAD - 1,
+  local barX, barY = 1 + Hud.PAD, Hud.TEXT_Y + Hud.TEXT_H + Hud.GAP
+  local h = barY + Hud.BAR_H + Hud.PAD + 1
+  return { w = w, h = h, textX = 1 + Hud.PAD, textY = Hud.TEXT_Y,
            barX = barX, barY = barY, barW = w - 2 * barX }
 end
 

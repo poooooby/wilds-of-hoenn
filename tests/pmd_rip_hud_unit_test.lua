@@ -54,6 +54,46 @@ eq(h:shown(nil, true), nil, "shown: ... for LINGER frames, then gone")
 local cached = Hud.new()
 eq(cached:shown(nil, true), nil, "shown: a cache ready at boot never shows the bar")
 
+-- The whole label is drawn: the canvas it is baked into keeps every row the game's font fills
+-- (`ink`: the rows of its 16 px cell with something in them, measured in the games), and the
+-- canvas lies inside the plate, above the bar.
+local FACES = {
+  { name = "Ruby / Sapphire", layout = "rs", ink = { 8, 15 } },
+  { name = "Emerald / FireRed / LeafGreen", layout = "frlg", ink = { 4, 12 } },
+  { name = "HeartGold / SoulSilver", layout = "hg", ds = true, ink = { 2, 13 } },
+  { name = "Black / White", layout = "bw", ds = true, ink = { 0, 13 } },
+}
+for _, face in ipairs(FACES) do
+  local pens, canvases, draws, rects = {}, {}, {}, {}
+  modules = { engine_patch = { isDs = face.ds, measureText = function(w) return #w * 5 end,
+                               drawText = function(_, _, y) pens[#pens + 1] = y return 0 end,
+                               fontLayout = function() return face.layout end } }
+  local nop = function() end
+  _G.love = { graphics = setmetatable({
+    newCanvas = function(w, height)
+      local c = { w = w, h = height, setFilter = nop, release = nop }
+      canvases[#canvases + 1] = c
+      return c
+    end,
+    draw = function(c, x, y) draws[#draws + 1] = { c = c, x = x, y = y } end,
+    rectangle = function(_, x, y, w, height) rects[#rects + 1] = { x = x, y = y, w = w, h = height } end,
+  }, { __index = function() return nop end }) }
+  local FaceHud = V.require("pmd_rip_hud")
+  FaceHud.new():draw({ scale = 1, gameX = 0, gameY = 0, gameWidth = 256, gameHeight = 192 }, 0.42)
+  _G.love = nil
+  eq(#canvases, 1, face.name .. ": the label is baked once")
+  eq(#draws, 1, face.name .. ": ... and drawn")
+  local cut = 0
+  for _, y in ipairs(pens) do
+    cut = math.max(cut, -(y + face.ink[1]), y + face.ink[2] - (canvases[1].h - 1))
+  end
+  check(#pens == 3 and cut <= 0, face.name .. ": no row of the letters is cut off (" .. cut .. " cut)")
+  local plate, at = rects[2], draws[1]
+  local layout = FaceHud.layout(#"PMDsprites100%" * 5 + 6)
+  check(at.y >= plate.y and at.y + at.c.h <= FaceHud.MARGIN + layout.barY, face.name .. ": the text lies between the plate's top and the bar")
+  eq(rects[1].h, layout.h, face.name .. ": the plate is as tall as its layout")
+end
+
 if failures > 0 then
   io.stderr:write(("pmd_rip_hud_unit_test: %d failure(s)\n"):format(failures))
   os.exit(1)
