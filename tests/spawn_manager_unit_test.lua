@@ -744,6 +744,7 @@ smPmd:onMapEntered("ROUTE_1", { world = { player = { cellX = -1, cellY = -1 } } 
 local pe
 for _, e in pairs(smPmd.entities) do pe = e break end
 check(pe and pe.renderer.isPmd == true, "pmd style spawns PmdRenderers for species with art")
+check(pe.renderer.species == pe.species and pe.species ~= nil, "a renderer knows who it draws")
 pe.behavior, pe.moving, pe.ticksUntilAction = "idle", false, 1e9
 pe.renderer.anim, pe.renderer.clock = "idle", 0
 for _ = 1, 10 do smPmd:tick(smPmd.game) end
@@ -761,6 +762,7 @@ optionStore.sprite_style = "pokemmo"
 smPmd:refreshSpriteStyle()
 check(not pe.renderer.isPmd and pe.renderer.style == "pokemmo", "switching away from pmd rebuilds an ActorRenderer")
 check(pe.renderer.silhouette == true, "the rebuild keeps the silhouette")
+check(pe.renderer.species == pe.species and pe.species ~= nil, "...and who it draws")
 optionStore.sprite_style = "pmd"
 smPmd:refreshSpriteStyle()
 check(pe.renderer.isPmd == true, "switching to pmd rebuilds a PmdRenderer")

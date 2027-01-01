@@ -1026,6 +1026,7 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
     renderer.idleSpeed = Config.PMD_WILD_IDLE_SPEED
   end
   renderer.silhouette = self:_silhouetteFor(enc.species)
+  renderer.species, renderer.form = enc.species, enc.form
 
   local facings = { "up", "down", "left", "right" }
   self.entities[id] = {
@@ -2517,6 +2518,7 @@ function SpawnManager:refreshSpriteStyle()
         or SpriteSource.PRESENTATION_LAND
       local fresh = RendererFactory.new(self.mod, e.dex, e.shiny, style, presentation)
       fresh.silhouette = e.renderer.silhouette
+      fresh.species, fresh.form = e.species, e.form
       if fresh.isPmd then
         fresh.clock = math.random(0, 239)
         fresh.idleSpeed = Config.PMD_WILD_IDLE_SPEED

@@ -1572,6 +1572,54 @@ do
   f.cards = false
   for _ = 1, 60 do f:_tickDuck(d, r) end
   check(f:isCramped(), "duck: crouching under it: cramped")
+  check(not f:isBlubbing(), "duck: ...not under water")
+  -- the sheet it is drawn from says whether its mouth is under (lib/underwater_faces.lua)
+  local SHEETS = "assets/wilds_generated/true_size18/"
+  local realWater = fakeEngine.isWaterType
+  fakeEngine.isWaterType = function(species) return species == 7 end
+  local swim = { recall = 1, species = 1, _drawnPath = SHEETS .. "swimming/001-normal.png", _drawnFacing = "down" }
+  f.renderer = swim
+  check(f:isBlubbing(), "blub: an HGSS Bulbasaur swimming: its mouth is under")
+  check(not f:isInItsElement(), "blub: ...and it is no Water type")
+  swim.recall = 0.6
+  check(not f:isBlubbing(), "blub: being called back: no")
+  swim.recall, swim._drawnPath = 1, SHEETS .. "hgss/001-normal.png"
+  check(not f:isBlubbing(), "blub: on land: no")
+  f.renderer = { info = {}, swimming = true, species = 19, _drawnPath = "assets/pmd/idle/019-normal.png", _drawnRow = 0 }
+  check(f:isBlubbing(), "blub: a PMD Rattata swimming: yes")
+  f.renderer.swimming = false
+  check(not f:isBlubbing(), "blub: ...the same sheet on land: no")
+  -- under in one view only: as it is seen when spoken to
+  local one = { recall = 1, species = 188, _drawnPath = SHEETS .. "swimming/188-normal.png" } -- Skiploom: the side
+  f.renderer = one
+  for facing, blubs in pairs({ down = false, up = false, left = true, right = true }) do
+    one._drawnFacing = facing
+    eq(f:isBlubbing(), blubs, "blub: an HGSS Skiploom facing " .. facing)
+  end
+  f.renderer = { info = {}, swimming = true, species = 352, _drawnPath = "assets/pmd/idle/352-normal.png" } -- Kecleon: the front
+  for row, blubs in pairs({ [0] = true, [1] = false, [3] = false }) do
+    f.renderer._drawnRow = row
+    eq(f:isBlubbing(), blubs, "blub: a PMD Kecleon in row " .. row)
+  end
+  -- a Water type is at home there, on the list or not
+  f.renderer = { recall = 1, species = 7, _drawnPath = SHEETS .. "swimming/001-normal.png", _drawnFacing = "down" }
+  check(not f:isBlubbing() and f:isInItsElement(), "water type: swimming: never blubs, in its element")
+  f.renderer._drawnPath = SHEETS .. "swimming/007-normal.png"
+  check(not f:isBlubbing() and f:isInItsElement(), "water type: ...nor one that is not on the list")
+  f.renderer._drawnPath = SHEETS .. "hgss/007-normal.png"
+  check(not f:isInItsElement(), "water type: on land: not in its element")
+  f.renderer._drawnPath = SHEETS .. "levitates/007-normal.png"
+  check(not f:isInItsElement(), "water type: hovering over the water: nor there")
+  f.renderer = { info = {}, swimming = true, species = 7, _drawnPath = "assets/pmd/idle/007-normal.png", _drawnRow = 1 }
+  check(f:isInItsElement(), "water type: PMD, swimming: in its element")
+  f.renderer.swimming = false
+  check(not f:isInItsElement(), "water type: ...the same sheet on land: no")
+  f.renderer = { info = {}, swimming = true, species = 974, _drawnPath = "assets/pmd/idle/974-normal.png", _drawnRow = 0 }
+  check(not f:isBlubbing() and f:isInItsElement(), "water lover: Cetoddle swims like a Water type")
+  fakeEngine.isWaterType = realWater
+  f.renderer = nil
+  check(not f:isBlubbing() and not f:isInItsElement(), "blub: nobody out: no")
+  f.renderer = r
   check((f.sweatAge or 0) > 0, "duck: ...and sweating")
   -- the map is only asked again when the tiles the art spans change
   local before = asked
@@ -1868,6 +1916,27 @@ do
   fl._weatherAt = nil
   fl:tick()
   eq(fl.sceneNow, nil, "...indoors in sunshine (no rain): nothing")
+  -- glad to be asked (cheer): its cry and a double hop where it stands, then still again
+  do
+    local said = {}
+    fakeEngine.playCry = function(sp) said[#said + 1] = sp return true end
+    eq(fl.renderer.species, 999, "its renderer knows who it draws")
+    fl:cheer()
+    eq(#said == 1 and said[1], 999, "cheer: its cry")
+    local w, high, tops, last = Config.PARTNER_FLAVOUR.weather, 0, 0, 0
+    for i = 1, w.hopTicks * w.hops do
+      fl:tick()
+      local dy = fl.renderer.act and fl.renderer.act.dy or 0
+      high = math.min(high, dy)
+      if last < -1 and dy > -1 then tops = tops + 1 end
+      last = dy
+      if (fl.sceneNow and ((fl.sceneNow.dy or 0) ~= 0)) then high = -99 end -- (it stays on its own tile's ground)
+    end
+    check(high < -3 and high >= -w.hopPx, "cheer: it hops (" .. high .. ")")
+    eq(tops, w.hops - 1, "cheer: ...and once more")
+    fl:tick()
+    check(fl.renderer.act == nil and fl.sceneNow == nil and fl.cheerAge == nil, "cheer: ...then stands still")
+  end
   -- Natural Cure: a step every tick; the cure on its step, its cry and "Feels better!"
   ability = "NATURAL_CURE"
   mon.personality = 7

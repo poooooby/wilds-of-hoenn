@@ -2600,7 +2600,8 @@ function EnginePatch.isFlying(species)
   return hit
 end
 
---- Is the species Water-type (either type)? (A sea bird dives for food.)
+--- Is the species Water-type (either type)? (A sea bird dives for food; a swimmer breathes
+--- there.) A form is a species of its own here; lib/engine_bw.lua takes its number as well.
 function EnginePatch.isWaterType(species)
   local a, b = EnginePatch.speciesTypes(species)
   return a == TYPE_WATER or b == TYPE_WATER

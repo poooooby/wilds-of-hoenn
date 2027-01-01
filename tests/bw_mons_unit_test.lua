@@ -44,6 +44,19 @@ do
 end
 eq(BwMons.wrap(nil), nil, "nothing: nothing")
 
+-- its types, of the form it is (Rotom: Electric / Ghost, washing Electric / Water)
+do
+  package.loaded["src.core.game5.Species"] = { known = function(id) return id == 479 end }
+  data.personal = function(_, id, form) return { kind = 12, secondary = form == 2 and BwMons.WATER or 7 } end
+  local a, b = BwMons.types(479)
+  check(a == 12 and b == 7, "the first form's types")
+  a, b = BwMons.types(479, 2)
+  check(a == 12 and b == BwMons.WATER, "another form's own")
+  a, b = BwMons.types(1)
+  check(a == 0 and b == 0, "an unknown species: none")
+  package.loaded["src.core.game5.Species"] = nil
+end
+
 -- Gen 5's EXP: a share counts for less the further its Pokemon is above the foe
 eq(BwMons.expScale({ level = 20 }, 100, 20), 101, "the same level: the share (+1, as the game adds)")
 check(BwMons.expScale({ level = 5 }, 100, 20) > 200, "far below the foe: much more")

@@ -58,8 +58,8 @@ function BwMons.speciesFor(dex)
   return byDex[dex]
 end
 
-function BwMons.types(species)
-  local s = personal(species)
+function BwMons.types(species, form)
+  local s = personal(species, form)
   if not s then return 0, 0 end
   return s.kind, s.secondary
 end

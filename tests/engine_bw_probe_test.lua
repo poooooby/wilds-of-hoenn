@@ -67,6 +67,8 @@ do
   check(r2 > r1 and r2 - r1 < 12, "...and the right-hand ones close up at the edge of the screen")
   check(Bw.dusk(0) == 0.25 and Bw.dusk(60) == 1, "dark as they come in, lit when they are there")
 end
+check(EnginePatch.isWaterType(493, 10) and not EnginePatch.isWaterType(493, 9) and not EnginePatch.isWaterType(493),
+  "Arceus is a Water type with its Splash Plate")
 eq(EnginePatch.playerCell(), nil, "no game running: no player")
 check(EnginePatch.fieldBusy(), "...and the field is busy")
 eq(EnginePatch.partyChosen({ native = { pid = 1, id = 1 } }), nil, "...and nobody to choose")

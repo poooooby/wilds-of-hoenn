@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- **Blub blub:** some Pokémon swim so low that their nose and mouth are under the water, like
+  Bulbasaur. Small bubbles now rise in front of them, your partner and wild ones alike, and when
+  you talk to your partner there, its words come out as bubbles too. It doesn't mind one bit. (In
+  HeartGold and SoulSilver your partner stays out of the water while you surf, so there it's only
+  the wild ones.)
+- **Water types love the water:** they breathe there, so they never blub. Talk to your Water-type
+  partner while it swims in full health, and about every other time it hops for joy and lets you
+  know how happy it is there. Azurill, Galarian Slowpoke, Cetoddle, Cetitan and Clodsire feel at
+  home there too.
+
 ### Fixed
 
 - **The progress bar's text is whole again in HeartGold, SoulSilver, Black and White:** while the

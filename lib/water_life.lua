@@ -307,7 +307,9 @@ WaterLife._dropletActor = dropletActor -- lib/eco_water.lua draws real spawns' s
 function WaterLife:_renderer(species, presentation)
   local dex = FormSource.artKeyFor(self.mod, species)
   if not dex then return nil end
-  return RendererFactory.new(self.mod, dex, false, Config.spriteStyle(self.mod), presentation)
+  local r = RendererFactory.new(self.mod, dex, false, Config.spriteStyle(self.mod), presentation)
+  r.species = species
+  return r
 end
 
 function WaterLife:_splashAt(c, x, y)

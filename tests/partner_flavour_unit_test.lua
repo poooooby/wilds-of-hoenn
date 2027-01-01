@@ -102,6 +102,15 @@ do
   eq(m:step({ ability = "DANCER", still = false }), nil, "moving on ends the dance")
 end
 
+-- the double hop on its own
+do
+  local w = { hopTicks = 10, hops = 2, hopPx = 4 }
+  eq(PF.doubleHop(0, w), 0, "double hop: from the ground")
+  check(math.abs(PF.doubleHop(5, w) + 4) < 1e-9 and math.abs(PF.doubleHop(15, w) + 4) < 1e-9, "...up twice")
+  check(math.abs(PF.doubleHop(10, w)) < 1e-9, "...down in between")
+  eq(PF.doubleHop(20, w), nil, "...then over")
+end
+
 -- weather: livelier Idle at once in its weather, a double hop after `first`, then every `every`
 do
   local f = PF.new(CFG)

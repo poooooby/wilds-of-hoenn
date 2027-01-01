@@ -879,6 +879,32 @@ Config.PANEL_SKY = { height = 64, room = 8 }
 -- right beside it), and up to 4 px past the block do not count
 Config.FOLLOWER_DUCK = { nudge = 4, minScale = 0.5, widen = 0.15, ease = 0.2, sweatFrom = 0.03, sweatMax = 3,
   squeezeMin = 0.5, squeezeShift = 8, squeezeSlack = 4 }
+-- A swimmer whose nose and mouth are under the water (lib/underwater_faces.lua) blows small
+-- bubbles there (lib/mouth_bubbles.lua), a few, each on its own slow beat:
+--   every     one number a bubble: at most one each time this many ticks have passed
+--   rest      how often it skips one (0..1)
+--   lifeMin / lifeMax   ticks it takes to come up;  pop = ticks it takes to pop
+--   below / above   px under the water line it comes up from, and over it where it pops
+--   small     how many of them stay small (0..1);  sway = px it wavers on the way
+--   front / frontMax   seen from the front: how far to the sides, as a part of its head's
+--             half width, and at most so many px
+--   gap / spread   seen from the side: px in front of its face, and up to so many more
+--   maxScale  largest size, for a big species (gen3-hd-sprites);  alpha = how solid
+Config.MOUTH_BUBBLES = {
+  every = { 97, 131, 173 }, rest = 0.25, lifeMin = 34, lifeMax = 52, pop = 8,
+  below = 2, above = 3, small = 0.5, sway = 1,
+  front = 0.35, frontMax = 4, gap = 2, spread = 2,
+  maxScale = 2, alpha = 0.95,
+}
+-- At home in the water though no Water type: they never blub either, and are as happy there
+-- (lib/mouth_bubbles.lua). By dex number, or "079-galar" for a form with art of its own; one
+-- without is drawn as its base, so that has to be here too.
+Config.WATER_LOVERS = {
+  [79] = true, ["079-galar"] = true, -- Slowpoke (Galar's is no Water type)
+  [298] = true, -- Azurill
+  [974] = true, [975] = true, -- Cetoddle, Cetitan
+  [980] = true, -- Clodsire
+}
 Config.PMD_FOLLOWER_IDLE_DELAY = 300
 Config.PMD_FOLLOWER_IDLE_SPEED = 0.5
 -- Resting on Idle's first frame, the follower is nudged so that frame's feet sit on its
@@ -904,6 +930,7 @@ Config.INTERACT = {
   lockBase = 300, lockMax = 3600, strikeReset = 7200,
   gain = { play = 3, pet = 2, talk = 1 },
   petHealChance = 0.25, -- petting a Pokemon with a status condition: chance to cure it
+  elementChance = 0.5, -- a Water type in full health, spoken to while it swims: how often it gushes about it
 }
 
 -- Reachable-only spawns (lib/reachability.lua): visible wild Pokemon on LAND

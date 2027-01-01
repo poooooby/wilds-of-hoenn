@@ -843,7 +843,11 @@ function EnginePatch.startMoveLearn(mon, list, done)
 end
 function EnginePatch.preloadHeights() BwMons.heightDm(1) end
 function EnginePatch.isFlying(s) local a, b = BwMons.types(s) return a == BwMons.FLYING or b == BwMons.FLYING end
-function EnginePatch.isWaterType(s) local a, b = BwMons.types(s) return a == BwMons.WATER or b == BwMons.WATER end
+function EnginePatch.isWaterType(s, form)
+  if s == 493 and form == BwMons.WATER then return true end -- (Arceus: its form is its Plate's type)
+  local a, b = BwMons.types(s, form)
+  return a == BwMons.WATER or b == BwMons.WATER
+end
 function EnginePatch.friendshipOf(mon) return mon and mon.friendship or 70 end
 function EnginePatch.holdsExpShare(mon) return type(mon) == "table" and mon.item == 216 end
 function EnginePatch.moveNumber(id) return tonumber(id) end

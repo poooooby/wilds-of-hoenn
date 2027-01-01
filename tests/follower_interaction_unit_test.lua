@@ -179,6 +179,69 @@ do
   fiC:abort() E.messageOpen = false
 end
 
+-- ------- swimming with its mouth under the water: it talks in bubbles, a new line each time
+do
+  local blubbing, cramped = true, false
+  local adapter = { isBlubbing = function() return blubbing end, isCramped = function() return cramped end }
+  local fiB = FollowerInteraction.new(mod, P, { clock = function() return clock end, rng = rng, adapter = adapter })
+  local function say(lead)
+    E.lead = lead or mon()
+    fiB:tryStart({})
+    local said = lastSay()
+    fiB:abort() E.messageOpen = false
+    return said
+  end
+  local first = say()
+  check(first.text:find("blub blub", 1, true) and first.text:find("BLAZE", 1, true), "its mouth under water: blub blub")
+  eq(first.opts.emotion, "Happy", "...and happy about it")
+  check(say().text ~= first.text, "talking again there: the next line")
+  check(say(mon({ hp = 5 })).opts.emotion == nil, "badly hurt: that comes first, not the bubbles")
+  cramped = true
+  eq(say().opts.emotion, "Worried", "squished as well: that comes first")
+  blubbing, cramped = false, false
+  check(say().opts.emotion == nil, "back on land: its usual mood line")
+end
+
+-- ------- a Water type swimming: happier still in full health, about every other time
+do
+  local home, cheers, roll = true, 0, 0
+  local adapter = { isInItsElement = function() return home end, cheer = function() cheers = cheers + 1 end }
+  local fiW = FollowerInteraction.new(mod, P, { clock = function() return clock end, rng = function() return roll end, adapter = adapter })
+  local function say(t)
+    E.lead = mon(t)
+    cheers = 0
+    fiW:tryStart({})
+    local said = lastSay()
+    fiW:abort() E.messageOpen = false
+    return said
+  end
+  local lines = {}
+  for _, l in ipairs(V.require("follower_dialogue").ELEMENT) do lines[l:gsub("{name}", "BLAZE")] = true end
+  local first = say()
+  check(lines[first.text], "in full health: one of its happy lines")
+  eq(first.opts.emotion, "Joyous", "...beaming")
+  eq(cheers, 1, "...with a cheer")
+  local second = say()
+  check(lines[second.text] and second.text ~= first.text, "...the next time another")
+  eq(say({ friendship = 255 }).opts.emotion, nil, "one that loves you keeps its own face")
+  check(lines[lastSay().text], "...and is happy about the water too")
+  roll = Config.INTERACT.elementChance
+  local usual = say()
+  check(not lines[usual.text] and usual.opts.emotion == nil and cheers == 0, "the other half: its usual line, face and no cheer")
+  roll = 0
+  eq(Config.INTERACT.elementChance, 0.5, "about half the time")
+  for what, t in pairs({ ["a scratch"] = { hp = 99 }, ["hurt"] = { hp = 40 }, ["nearly out"] = { hp = 5 }, ["poisoned"] = { status = "PSN" },
+      ["asleep"] = { sleep = 2 } }) do
+    local said = say(t)
+    home = false
+    local dry = say(t)
+    home = true
+    check(said.text == dry.text and said.opts.emotion == nil and not lines[said.text] and cheers == 0, what .. ": exactly as on land")
+  end
+  home = false
+  check(not lines[say().text] and cheers == 0, "on land: its usual line")
+end
+
 -- ------- the drawn effect over it while its portrait is up (lib/mood_fx.lua)
 do
   local fiM = newInteraction()

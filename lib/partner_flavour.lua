@@ -66,6 +66,13 @@ local function hop(t, ticks, px)
   return -math.sin(t / ticks * math.pi) * px
 end
 
+--- The happy double hop, `t` ticks into it: its height (negative = up), or nil: it is over.
+function PartnerFlavour.doubleHop(t, cfg)
+  cfg = cfg or Config.PARTNER_FLAVOUR.weather
+  if t >= cfg.hopTicks * cfg.hops then return nil end
+  return hop(t % cfg.hopTicks, cfg.hopTicks, cfg.hopPx)
+end
+
 local TURN = { "down", "left", "up", "right" }
 
 --- This tick's state. `env`: ability (its name), still (the partner and the player both
@@ -118,10 +125,9 @@ function PartnerFlavour:step(env)
       self.mode, self.t = "hop", 0
     end
     if self.mode == "hop" then
-      local whole = w.hopTicks * w.hops
-      state.dy = hop(self.t % w.hopTicks, w.hopTicks, w.hopPx)
+      state.dy = PartnerFlavour.doubleHop(self.t, w) or 0
       self.t = self.t + 1
-      if self.t >= whole then
+      if self.t >= w.hopTicks * w.hops then
         self.mode, self.t = nil, 0
         self.nextAt = self.still + between(env.rng, w.every)
       end

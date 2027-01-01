@@ -54,6 +54,7 @@ for kind, list in pairs(Dialogue.REFUSAL) do lintAll("REFUSAL." .. kind, list) e
 lintAll("MAXED", Dialogue.MAXED)
 lintAll("LOCKED_NOW", Dialogue.LOCKED_NOW)
 lintAll("LOCKED", Dialogue.LOCKED)
+lintAll("ELEMENT", Dialogue.ELEMENT)
 
 -- actions
 check(Dialogue.action("pet", "BLAZE", false, first):find("pet", 1, true), "Pet text mentions petting")

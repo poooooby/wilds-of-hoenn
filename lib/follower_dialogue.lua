@@ -40,6 +40,44 @@ Dialogue.CRAMPED = {
 }
 Dialogue.CRAMPED_EMOTION = "Worried"
 
+-- Spoken to while it swims with its mouth under the water (lib/underwater_faces.lua): what it
+-- says comes out as bubbles, and it could not be happier. Shown like the cramped ones, one
+-- after the other. (Curly quotes: the games' fonts draw " as a closing one.)
+Dialogue.UNDERWATER = {
+  "“...” blub blub “..”\n{name} looks quite pleased.",
+  "“Blub. Blub blub? Blub!”\n{name} waits for an answer.",
+  "{name} tells you a long\nstory, mostly in bubbles.",
+  "{name} says your name!\nIt comes out as “Blubub”.",
+  "“Blblblblbl...”\n{name} is gargling a song.",
+  "{name} hums a tune.\nEvery note is a bubble.",
+  "“Blub blub,” says {name}.\nWise words, surely.",
+  "“...” blub. “...” blub blub.\n{name} nods. So do you.",
+  "{name} blows a bubble ring\nand looks very proud.",
+  "“Blub?” asks {name}.\nYou say “Blub.” It beams.",
+  "{name} counts its bubbles.\n“Blub, two, three...”",
+  "“Blub blub BLUB!” {name}\nlaughs at its own joke.",
+  "{name} greets you politely.\n“Good blub to you!”",
+  "{name} gives a speech.\nThe bubbles clap. Pop, pop.",
+  "{name} tells you a secret.\n“Blub.” You'll never tell.",
+}
+Dialogue.UNDERWATER_EMOTION = "Happy"
+
+-- A Water type swimming, in full health: as happy as can be there. Mixed with its usual lines
+-- (Config.INTERACT.elementChance), one after the other.
+Dialogue.ELEMENT = {
+  "{name} splashes you.\nIt thinks that's hilarious.",
+  "{name} swims a happy loop.\nAnd another. And another.",
+  "{name} could do this\nall day. It probably will.",
+  "Water! {name} looks at you\nas if it had invented it.",
+  "{name} shows off its best\nsplash. Ten out of ten!",
+  "{name} is right at home.\nIt'd love to show you around.",
+  "{name} raced a wave\nand won. It's still beaming.",
+  "{name} beams at you.\nCome on in, it's lovely!",
+  "{name} bobs up and down,\nhumming like a little boat.",
+  "{name} greets every wave\nlike an old friend.",
+}
+Dialogue.ELEMENT_EMOTION = "Joyous"
+
 -- Results of an action that worked.
 Dialogue.ACTION = {
   pet = { "You pet {name}.\nIt leans into your hand!", "You stroke {name}.\nIt closes its eyes happily." },
@@ -113,6 +151,18 @@ end
 --- The `turn`-th cramped line (1, 2, ... rotating through Dialogue.CRAMPED).
 function Dialogue.cramped(turn, name)
   local list = Dialogue.CRAMPED
+  return fill(list[((math.floor(tonumber(turn) or 1) - 1) % #list) + 1], name)
+end
+
+--- The `turn`-th line spoken under water (rotating through Dialogue.UNDERWATER).
+function Dialogue.underwater(turn, name)
+  local list = Dialogue.UNDERWATER
+  return fill(list[((math.floor(tonumber(turn) or 1) - 1) % #list) + 1], name)
+end
+
+--- The `turn`-th line of a Water type at home (rotating through Dialogue.ELEMENT).
+function Dialogue.element(turn, name)
+  local list = Dialogue.ELEMENT
   return fill(list[((math.floor(tonumber(turn) or 1) - 1) % #list) + 1], name)
 end
 

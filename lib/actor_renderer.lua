@@ -32,6 +32,7 @@ local PmdRip = V.require("pmd_rip")
 local Config = V.require("config")
 local RecallMath = V.require("recall_math")
 local HdField = V.require("hd_field")
+local MouthBubbles = V.require("mouth_bubbles")
 
 local ActorRenderer = {}
 ActorRenderer.__index = ActorRenderer
@@ -1092,6 +1093,13 @@ function ActorRenderer:draw(x, y, camX, camY, facing, walkPhase, _stepFlip)
     local fc = self.frameCount or 18
     SignatureFx().drawFront(self, sig, sig.fx and SignatureFx().hgssPoints(self.mod, path, fc, frameW, frameH, sig),
       0, frameIndex, image, quad, ox, oy, sx, sy, camX, camY, alpha)
+  end
+  -- a swimmer with its mouth under the water: its bubbles (lib/mouth_bubbles.lua), not while it
+  -- dives, is part-shown, tinted, tilted or called back, nor in SuperVoxel69's cards
+  if not (HdField.cardHook or reveal or self.silhouette or shade or tint or tilt ~= 0 or sink > 0) then
+    local view = facing == "down" and "front" or (facing == "up" and "back" or "side")
+    MouthBubbles.draw(self, path, view, -1, false, image, quad, ox, oy, sx, sy,
+      frameW / 2, frameH - ActorRenderer.feetPadFor(self.mod, path, self.frameCount or 18), alpha)
   end
 end
 

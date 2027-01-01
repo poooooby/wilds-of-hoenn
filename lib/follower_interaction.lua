@@ -207,10 +207,20 @@ function FollowerInteraction:tryStart(game)
 
   local _, reason = MonMood.read(mon)
   local text, emotion = Dialogue.report(reason, name, self.rng), nil
-  -- squished under a roof's edge: it says so (unless something is really wrong)
-  if not HURTING[reason] and self.adapter and self.adapter.isCramped and self.adapter:isCramped() then
+  -- squished under a roof's edge, swimming with its mouth under the water, or a Water type
+  -- swimming in full health: it says so (unless something is really wrong)
+  local adapter, cheers = not HURTING[reason] and self.adapter, false
+  if adapter and adapter.isCramped and adapter:isCramped() then
     self.crampedTurn = (self.crampedTurn or 0) + 1
     text, emotion = Dialogue.cramped(self.crampedTurn, name), Dialogue.CRAMPED_EMOTION
+  elseif adapter and adapter.isBlubbing and adapter:isBlubbing() then
+    self.blubTurn = (self.blubTurn or 0) + 1
+    text, emotion = Dialogue.underwater(self.blubTurn, name), Dialogue.UNDERWATER_EMOTION
+  elseif adapter and adapter.isInItsElement and MonMood.hpFraction(mon) == 1 and adapter:isInItsElement()
+      and (self.rng or math.random)() < Config.INTERACT.elementChance then
+    self.elementTurn = (self.elementTurn or 0) + 1
+    text, cheers = Dialogue.element(self.elementTurn, name), true
+    if reason ~= "inspired" then emotion = Dialogue.ELEMENT_EMOTION end -- (its own face is happier still)
   end
   local shown = self.portraitUI:say(text, {
     mon = mon, stay = true, emotion = emotion,
@@ -219,6 +229,7 @@ function FollowerInteraction:tryStart(game)
     self:reset()
     return false
   end
+  if cheers and adapter.cheer then adapter:cheer() end
   self.state = "report"
   return true
 end

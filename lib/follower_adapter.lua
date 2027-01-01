@@ -45,6 +45,7 @@ end
 
 local ShinySparkle = V.require("shiny_sparkle")
 local SignatureFx = V.require("signature_fx")
+local MouthBubbles = V.require("mouth_bubbles")
 local PartnerFx = V.require("partner_fx")
 local FollowerSwap = V.require("follower_swap")
 local BallDrop = V.require("ball_drop")
@@ -92,7 +93,7 @@ function FollowerAdapter:startAction(kind)
     cryFinished = EnginePatch.cryFinished,
   }
   self.action = FollowerActions.new(kind, ctx)
-  self.actState, self.actClock = nil, 0
+  self.actState, self.actClock, self.cheerAge = nil, 0, nil
   return self.action
 end
 
@@ -457,6 +458,47 @@ end
 function FollowerAdapter:isCramped()
   local r = self.renderer
   return r ~= nil and (r.duck or 0) > Config.FOLLOWER_DUCK.sweatFrom
+end
+
+-- Is it out, and drawn swimming? (PMD: the sheet it has on land, cut at the waterline.)
+local function swims(r)
+  if not r or (r.recall or 1) < 1 then return false end
+  if r.info then return r.swimming == true end
+  return r._drawnPath ~= nil and r._drawnPath:find("/swimming/", 1, true) ~= nil
+end
+
+--- Is the follower swimming with its nose and mouth under the water, the way it is seen now
+--- (lib/underwater_faces.lua)? It then talks in bubbles (lib/follower_interaction.lua).
+function FollowerAdapter:isBlubbing()
+  local r = self.renderer
+  return swims(r) and MouthBubbles.talks(MouthBubbles.rowFor(r._drawnPath), MouthBubbles.viewOf(r))
+    and not MouthBubbles.isAtHome(r)
+end
+
+--- Is the follower swimming and at home there, as a Water type is (lib/follower_interaction.lua)?
+function FollowerAdapter:isInItsElement()
+  local r = self.renderer
+  return swims(r) and MouthBubbles.isAtHome(r)
+end
+
+--- It cheers where it is: its cry and a happy double hop.
+function FollowerAdapter:cheer()
+  if not self.renderer then return end
+  if self.leadSpecies then EnginePatch.playCry(self.leadSpecies) end
+  self.cheerAge = 0
+end
+
+-- This tick's state of that hop (the shape of a scene's: nothing but the offset on the
+-- renderer, so it stays on its own tile's ground), or nil.
+local CHEERING = {}
+function FollowerAdapter:_tickCheer()
+  local age = self.cheerAge
+  if not age then return nil end
+  local dy = PartnerFlavour.doubleHop(age)
+  self.cheerAge = dy and age + 1 or nil
+  if not dy then return nil end
+  self.renderer.act = { dx = 0, dy = dy }
+  return CHEERING
 end
 
 --- Is the follower DRAWN over water this tick? Its own tile, or -- while a role
@@ -936,6 +978,7 @@ function FollowerAdapter:tick()
     else
       self.isFloater = SpriteSource.isFloater(self.mod, dex)
       self.renderer = RendererFactory.new(self.mod, dex, shiny, style)
+      self.renderer.species, self.renderer.form = species, form
       npc.sprite = self.renderer
     end
   end
@@ -954,8 +997,9 @@ function FollowerAdapter:tick()
   local emerging = self:_tickEmerge(npc)
   local scene = nil
   if not emerging then scene = self:_tickAction() or self:_tickBehavior(npc) end
-  -- standing with you, nothing else going on: its ability shows (lib/partner_flavour.lua)
-  if not scene then scene = self:_tickFlavour(npc, emerging) end
+  -- standing with you, nothing else going on: glad you asked, or its ability shows
+  -- (lib/partner_flavour.lua)
+  if not scene then scene = self:_tickCheer() or self:_tickFlavour(npc, emerging) end
   self:_tickCure(npc)
   self.sceneNow = scene
 

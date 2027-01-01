@@ -73,6 +73,7 @@ tests/main_boot_unit_test.lua
 tests/modern_spawns_bridge_unit_test.lua
 tests/modkit_boot_test.lua
 tests/mon_mood_unit_test.lua
+tests/mouth_bubbles_unit_test.lua
 tests/mood_fx_unit_test.lua
 tests/ndex_bridge_unit_test.lua
 tests/options_page_unit_test.lua

@@ -24,6 +24,7 @@ local ActorRenderer = V.require("actor_renderer")
 local RecallMath = V.require("recall_math")
 local HdField = V.require("hd_field")
 local SignatureFx = V.require("signature_fx")
+local MouthBubbles = V.require("mouth_bubbles")
 
 local PmdRenderer = {}
 PmdRenderer.__index = PmdRenderer
@@ -1045,6 +1046,13 @@ function PmdRenderer:draw(x, y, camX, camY, facing, _walkPhase, _stepFlip)
   if sig then
     SignatureFx.drawFront(self, sig, sig.fx and SignatureFx.pmdPoints(self.mod, self.info, self.dex, anim, sig), col, row,
       image, quad, dx, dy, scaleX, scaleY, camX, camY, alpha, crop and bandCrop or nil)
+  end
+  -- its mouth under the water: its bubbles (lib/mouth_bubbles.lua), not while it dives, is
+  -- tinted, tilted or called back, or plays another animation, nor in SuperVoxel69's cards
+  if crop and (anim == "idle" or anim == "walk")
+      and not (HdField.cardHook or self.silhouette or shade or tint or tilt ~= 0 or scaleY ~= scale) then
+    MouthBubbles.draw(self, path, row == 0 and "front" or (row == 2 and "back" or "side"), row == 1 and 1 or -1,
+      anim == "walk", image, quad, dx, dy, scaleX, scaleY, entry.ax, bandCrop, alpha)
   end
 end
 
