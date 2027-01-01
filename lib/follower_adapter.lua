@@ -183,6 +183,23 @@ function FollowerAdapter:_endEmerge(npc)
   if self.renderer then self.renderer.alpha = nil end
 end
 
+--- A battle opened (main.lua's battle.started).
+function FollowerAdapter:onBattleStarted() self.afterBattle = FollowerAdapter.AFTER_BATTLE_TICKS end
+FollowerAdapter.AFTER_BATTLE_TICKS = 30
+
+-- A battle drawn on the field by another mod may hide the partner's record for its own
+-- picture and leave it hidden (Anime Realism does), and the engine makes a fresh one only on
+-- the next map. So for the first field ticks after a battle a partner that was showing before
+-- it shows again. One hidden at any other time is left alone.
+function FollowerAdapter:_showAfterBattle(npc)
+  local left = self.afterBattle
+  if left and not (EnginePatch.battleActive and EnginePatch.battleActive()) then
+    if npc.hidden and self.shownNpc == npc and not self.hidByUs then npc.hidden = false end
+    self.afterBattle = left > 1 and left - 1 or nil
+  end
+  if not npc.hidden then self.shownNpc = npc end
+end
+
 --- Still walking out of a doorway?
 function FollowerAdapter:isEmerging() return self.emerge ~= nil end
 
@@ -839,6 +856,7 @@ function FollowerAdapter:tick()
     if self.actState then self:resetBehaviors() end
     return
   end
+  self:_showAfterBattle(npc)
   -- while you Pet / Play / Talk with it: the effect matching its face (lib/mood_fx.lua)
   local moodKind = self.interaction and self.interaction.moodKind and self.interaction:moodKind() or nil
   if moodKind ~= self.moodKind then

@@ -1011,8 +1011,54 @@ do
   fakeEngine.mapBounds, fakeEngine.playerCell = realBounds, realCell
 end
 
+-- ------- a patch the player clears fills again (lib/vacancies.lua)
+do
+  local C = V.require("config")
+  local realBounds, realTerrain, realCell = fakeEngine.mapBounds, fakeEngine.terrainAt, fakeEngine.playerCell
+  -- two patches of 50 tiles, x 0..9 and x 30..39, and the player in the first
+  fakeEngine.mapBounds = function() return 40, 5 end
+  fakeEngine.terrainAt = function(x) return (x < 10 or x >= 30) and "land" or nil end
+  fakeEngine.playerCell = function() return { x = 1, y = 2, moving = false } end
+  optionStore.wild_reacts = false
+  local sm = SpawnManager.new(mod)
+  sm:onMapEntered("ROUTE_1", { world = {} })
+  local function out(first)
+    local n, id = 0, nil
+    for eid, e in pairs(sm.entities) do if (e.cellX < 20) == first then n, id = n + 1, eid end end
+    return n, id
+  end
+  local total = sm:count()
+  eq(total, 6, "two patches of 50 tiles: 6 out")
+  local beaten = 0
+  while out(true) > 0 and beaten < 20 do
+    local _, id = out(true)
+    sm:despawn(id)
+    sm:tick(sm.game)
+    beaten = beaten + 1
+  end
+  eq(out(true), 0, "the near patch cleared (" .. beaten .. " beaten)")
+  eq(out(false), total - beaten, "...none of them replaced in the far one")
+  for _ = 1, C.RESPAWN.delay[2] + C.RESPAWN.retry do sm:tick(sm.game) end
+  eq(out(true), beaten, "ten seconds later as many are back in it")
+  eq(sm:count(), total, "...and the map has its number")
+  eq(#sm.vacancies.list, 0, "...with no place left waiting")
+  local _, id = out(true)
+  sm:despawn(id)
+  sm:onMapExited()
+  eq(#sm.vacancies.list, 0, "leaving the map forgets the places")
+  optionStore.wild_reacts = nil
+  fakeEngine.mapBounds, fakeEngine.terrainAt, fakeEngine.playerCell = realBounds, realTerrain, realCell
+end
+
 -- ------- arriving / leaving (lib/spawn_fx.lua): rise out of the grass, surface, or fade
 do
+  -- ticks until the one that replaces a battled Pokemon arrives
+  local function arrival(sm)
+    for _ = 1, V.require("config").RESPAWN.delay[2] do
+      sm:tick(sm.game)
+      for _, e in pairs(sm.entities) do if e.fx and e.fx.kind == "appear" then return e end end
+    end
+  end
   local C = V.require("config")
   local realBounds, realGrass, realWater = fakeEngine.mapBounds, fakeEngine.isGrass, fakeEngine.isWater
   fakeEngine.mapBounds = function() return 40, 5 end
@@ -1027,9 +1073,7 @@ do
   for id in pairs(smF.entities) do first = id break end
   smF:despawn(first)
   check(smF.entities[first] == nil, "despawn after a battle: gone at once")
-  smF:tick(smF.game)
-  local new
-  for _, e in pairs(smF.entities) do if e.fx then new = e end end
+  local new = arrival(smF)
   check(new and new.fx.kind == "appear" and new.fx.mode == "fade", "its replacement arrives (fade: not grass or water)")
   check(new.renderer.alpha ~= nil and new.renderer.alpha < 0.2, "...starting nearly invisible")
   check(smF:entityAt(new.cellX, new.cellY) == new, "an arriving Pokemon can already be met")
@@ -1049,9 +1093,7 @@ do
   local g
   for id in pairs(smF.entities) do g = id break end
   smF:despawn(g)
-  smF:tick(smF.game)
-  local ge
-  for _, e in pairs(smF.entities) do if e.fx then ge = e end end
+  local ge = arrival(smF)
   check(ge and ge.fx.mode == "grass" and rustled >= 1, "in grass it rises, and the grass rustles")
   check(ge.renderer.act and ge.renderer.act.sink > 0.8, "...starting below the grass line")
   local acts = {}
@@ -1070,9 +1112,7 @@ do
   local w
   for id in pairs(smF.entities) do w = id break end
   smF:despawn(w)
-  smF:tick(smF.game)
-  local we
-  for _, e in pairs(smF.entities) do if e.fx then we = e end end
+  local we = arrival(smF)
   check(we and we.fx.mode == "water" and we.rings ~= nil, "on water it surfaces inside growing rings")
   local wa = {}
   smF:collectActors(wa)
@@ -1264,7 +1304,7 @@ do
 
   -- one goes: the refill's new one comes down from the sky
   local firstId = smS.order[1]
-  smS:despawn(firstId)
+  smS:despawn(firstId, { elsewhere = true }) -- (anywhere on the map: at once)
   smS:tick(smS.game)
   eq(smS:count(), before, "the refill replaces it at once (it counts while still in the air)")
   local lander
@@ -1311,7 +1351,7 @@ do
   -- the player walks onto its cell while it comes down: it takes straight off again
   for _ = 1, 400 do smS:tick(smS.game) end
   local victimId = smS.order[1]
-  smS:despawn(victimId)
+  smS:despawn(victimId, { elsewhere = true })
   smS:tick(smS.game)
   local incoming
   for _, e in pairs(smS.entities) do if e.fx and e.fx.kind == "land" then incoming = e end end
@@ -1331,13 +1371,13 @@ do
     local id = smS.order[1]
     local cell = smS.entities[id]
     player.x, player.y = cell.cellX + 1, cell.cellY
-    smS:despawn(id)
+    smS:despawn(id, { elsewhere = true })
     -- refill picks any free cell: count what arrives near the player
     local near, swoopNear = 0, 0
     for _ = 1, 400 do
       if near >= 5 then break end -- refills pick random cells: run until a few came near
       local victim = smS.order[1]
-      smS:despawn(victim)
+      smS:despawn(victim, { elsewhere = true })
       smS:tick(smS.game)
       for _, e in pairs(smS.entities) do
         if e.fx and (e.fx.kind == "land" or e.fx.kind == "appear") and e.fxSeen == nil then
@@ -1358,7 +1398,7 @@ do
   -- Wild Ecology: a flock comes down together and takes off together
   do
     for _ = 1, 400 do smS:tick(smS.game) end
-    smS:despawn(smS.order[1])
+    smS:despawn(smS.order[1], { elsewhere = true })
     smS:tick(smS.game)
     local lead
     for _, e in pairs(smS.entities) do if e.fx and e.fx.kind == "land" and e.fx.mode == "swoop" then lead = e end end
@@ -1522,7 +1562,7 @@ do
   optionStore.flyers = false
   for _ = 1, 400 do smS:tick(smS.game) end
   local plainId = smS.order[1]
-  smS:despawn(plainId)
+  smS:despawn(plainId, { elsewhere = true })
   smS:tick(smS.game)
   local plain
   for _, e in pairs(smS.entities) do if e.fx and e.fx.kind == "appear" then plain = e end end
@@ -1713,7 +1753,7 @@ do
   for _, e in pairs(smU.entities) do any = e break end
   check(any and any.renderer.presentation ~= "swimming", "an underwater Pokemon is drawn whole, not cut at a surface")
 
-  smU:despawn(smU.order[1])
+  smU:despawn(smU.order[1], { elsewhere = true })
   smU:tick(smU.game)
   local newcomer
   for _, e in pairs(smU.entities) do if e.fx then newcomer = e end end
@@ -1729,7 +1769,7 @@ do
 
   fish = false
   for _ = 1, 400 do smU:tick(smU.game) end
-  smU:despawn(smU.order[1])
+  smU:despawn(smU.order[1], { elsewhere = true })
   smU:tick(smU.game)
   local other
   for _, e in pairs(smU.entities) do if e.fx and e.fx.kind == "appear" then other = e end end

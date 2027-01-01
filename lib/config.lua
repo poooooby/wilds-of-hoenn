@@ -80,6 +80,14 @@ Config.SPAWN_AMOUNT = {
   high = { min = 2, max = 12, tilesPer = 13 },   -- about one and a half times
 }
 
+-- Where a wild Pokemon that left is replaced (lib/vacancies.lua): in the same patch -- the
+-- tiles of its terrain that touch, at most `radius` from where it stood -- `delay` ticks later
+-- (60 per second), at least `minDist` tiles from the player. Ticks in steps of `retry`: a patch
+-- with no such tile for `patience` takes one `closeDist` away, and after `giveUp` the new one
+-- may come anywhere on the map.
+Config.RESPAWN = { delay = { 300, 600 }, radius = 12, minDist = 4, closeDist = 2,
+                   retry = 30, patience = 300, giveUp = 2400 }
+
 -- The partner's ability while it stands with you (lib/partner_flavour.lua), in ticks.
 Config.PARTNER_FLAVOUR = {
   -- Dancer: the first dance `after` standing still, then every `every`; `ticks` long (the

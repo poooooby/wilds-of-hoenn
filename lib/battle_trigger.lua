@@ -410,8 +410,8 @@ function BattleTrigger:_onBattleEnded(entityId, result)
   self:_hold(false)
   if self.pendingId == entityId then self:_unpend() end
   -- Win, lose, flee, catch: the mon the player fought is gone from the
-  -- overworld either way. SpawnManager's own refill() on the next tick
-  -- puts a freshly rolled wild Pokemon somewhere else on the map.
+  -- overworld either way. A freshly rolled wild Pokemon takes its place in the
+  -- same patch a few seconds later (lib/vacancies.lua).
   self.spawnManager:despawn(entityId)
 end
 

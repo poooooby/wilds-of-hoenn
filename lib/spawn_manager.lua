@@ -5,6 +5,7 @@ local V = ...
 local Config = V.require("config")
 local EnginePatch = V.require("engine_patch")
 local EncounterSource = V.require("encounter_source")
+local Vacancies = V.require("vacancies")
 local Behavior = V.require("behavior")
 local Shiny = V.require("shiny")
 local ActorRenderer = V.require("actor_renderer")
@@ -46,6 +47,7 @@ function SpawnManager.new(mod)
   local self = setmetatable({
     mod = mod,
     source = EncounterSource.new(mod),
+    vacancies = Vacancies.new(), -- places waiting for a new Pokemon
     entities = {}, -- id -> entity
     order = {}, -- stable draw/iteration order
     nextId = 1,
@@ -127,6 +129,7 @@ function SpawnManager:clearAll()
   end
   self.entities = {}
   self.order = {}
+  self.vacancies:clear()
   self.filled = false -- the map's first fill is instant; spawns after it arrive (lib/spawn_fx.lua)
 end
 
@@ -168,7 +171,7 @@ function SpawnManager:_pruneUnreachable()
       doomed[#doomed + 1] = id
     end
   end
-  for _, id in ipairs(doomed) do self:despawn(id, { animate = true }) end
+  for _, id in ipairs(doomed) do self:despawn(id, { animate = true, elsewhere = true }) end
 end
 
 --- Whether the reachable area should be re-measured now, from what it depends on
@@ -271,9 +274,9 @@ function SpawnManager:trimToAmount()
       if g then
         local mates = {}
         for _, mid in ipairs(g.members) do if mid ~= e.id then mates[#mates + 1] = mid end end
-        for _, mid in ipairs(mates) do self:despawn(mid, { animate = true }) end
+        for _, mid in ipairs(mates) do self:despawn(mid, { animate = true, elsewhere = true }) end
       end
-      self:despawn(list[i].id, { animate = true })
+      self:despawn(list[i].id, { animate = true, elsewhere = true })
     end
   end
 end
@@ -1032,6 +1035,7 @@ function SpawnManager:_place(terrain, cell, enc, keepShiny, noFx)
     moves = enc.moves, shiny = enc.shiny, form = enc.form, shinyRolled = shinyRolled,
     terrain = terrain, elevation = 3,
     cellX = cell.x, cellY = cell.y, px = cell.x * 16, py = cell.y * 16,
+    spawnX = cell.x, spawnY = cell.y, -- where it appeared
     facing = facings[math.random(1, 4)],
     behavior = Behavior.pick(),
     ticksUntilAction = math.random(0, 60),
@@ -1324,9 +1328,37 @@ function SpawnManager:battleSpecies(species, level, opts)
   return true
 end
 
---- Tops `terrain` up to its target count. Runs every tick, so it copies nothing: the
---- usual full map returns after a count, and a spawn picks a cell straight from the
---- source's filtered list.
+--- Notes where `e`, leaving now, is to be replaced: where it stands, where it set out from
+--- while it chases, or where it appeared when that is no ground of its own. Not for a group's
+--- member while its leader is there: the group counts once.
+function SpawnManager:_noteVacancy(e)
+  if e.group and e.group.leader ~= e.id then return end
+  local home = (e.react and e.react.home) or e.chaseHome
+  local x, y = home and home.x or e.cellX, home and home.y or e.cellY
+  if not self.source:isCell(x, y, e.terrain) then x, y = e.spawnX, e.spawnY end
+  if x and y then self.vacancies:add(e.terrain, x, y, self.ticks or 0) end
+end
+
+--- Puts new Pokemon in the patches whose wait is over (Vacancies:settle). Builds nothing
+--- while no place is waiting.
+function SpawnManager:_fillVacancies(terrain, want)
+  if #self.vacancies.list == 0 then return end
+  local env = self._vacancyEnv
+  if not env then
+    env = {
+      full = function() return self:_activeCountFor(env.terrain) >= env.want end,
+      patch = function(x, y) return self.source:patch(x, y, env.terrain, Config.RESPAWN.radius) end,
+      free = function(x, y) return self.source:isCell(x, y, env.terrain) and self:_cellFree(x, y) end,
+      spawn = function(cell) return self:_spawnOne(env.terrain, cell) and true or false end,
+    }
+    self._vacancyEnv = env
+  end
+  local p = EnginePatch.playerCell and EnginePatch.playerCell()
+  env.terrain, env.want, env.now = terrain, want, self.ticks or 0
+  env.px, env.py = p and p.x, p and p.y
+  self.vacancies:settle(terrain, env)
+end
+
 --- The lead's ability's say in how many wild Pokemon are out (Config.SPAWN_AMOUNT_ABILITY:
 --- Illuminate / Arena Trap one more, Stench / White Smoke one fewer, per terrain), read
 --- again every 60 ticks.
@@ -1348,13 +1380,19 @@ function SpawnManager:_wantFor(count, row)
   return math.max(1, want + self:_abilityDelta())
 end
 
+--- Tops `terrain` up to its target count. Runs every tick, so it copies nothing: the
+--- usual full map returns after a count, and a spawn picks a cell straight from the
+--- source's filtered list.
+--- A Pokemon that left is replaced in its own patch (lib/vacancies.lua); what is missing
+--- beyond that (the map's first fill, a raised Spawn Amount) comes anywhere on the map.
 function SpawnManager:refill(terrain)
   -- (Show Wild Mons off: none, even on a map whose cells are still loaded from before)
   if not Config.enabled(self.mod) then return end
   local count = self.source:eligibleCount(terrain)
   if count == 0 then return end
   local want = self:_wantFor(count, (Config.spawnAmount(self.mod)))
-  local have = self:_activeCountFor(terrain)
+  self:_fillVacancies(terrain, want)
+  local have = self:_activeCountFor(terrain) + self.vacancies:count(terrain)
   if have >= want then return end
   local attempts = 0
   local maxAttempts = (want - have) * 8 + 8
@@ -1773,7 +1811,12 @@ function SpawnManager:tick(game)
     if e and e.terrain == "water" and self:_bobsStill(e) then self:_bobAt(e, reactCtx ~= nil) end
   end
   for _, id in ipairs(gone or EMPTY) do
-    if type(id) == "table" then self:despawn(id.takeoff or id.leave, { animate = true }) else self:despawn(id) end
+    if type(id) == "table" then
+      -- (a bird that takes off by itself moves on: the next one comes anywhere on the map)
+      self:despawn(id.takeoff or id.leave, { animate = true, elsewhere = id.takeoff ~= nil })
+    else
+      self:despawn(id)
+    end
   end
   self:refill("land")
   self:refill("water")
@@ -2406,10 +2449,13 @@ end
 
 --- Removes a wild Pokemon. `opts.animate`: it sinks back into the grass / water or fades
 --- out first (state LEAVING: drawn, but no longer met, counted or fought), then goes.
---- Without it -- after a battle, on a map change -- it is gone at once.
+--- Without it -- after a battle, on a map change -- it is gone at once. Its replacement
+--- comes to the same patch (lib/vacancies.lua); `opts.elsewhere`: anywhere on the map.
 function SpawnManager:despawn(id, opts)
   local e = self.entities[id]
   if not e then return end
+  -- (one already on its way out was noted as it set off)
+  if e.state ~= Config.STATE.LEAVING and not (opts and opts.elsewhere) then self:_noteVacancy(e) end
   Eco.abort(e, self)
   if opts and opts.animate and e.fx and e.fx.dive and e.fx.under then
     opts = nil -- under the water already: nothing to see leave

@@ -1930,6 +1930,44 @@ do
   HdField.resetPanels()
 end
 
+-- ------- another mod's battle left the partner hidden: it shows again, and only then
+do
+  local realNpc, realBattle = npc, fakeEngine.battleActive
+  local fighting = false
+  fakeEngine.battleActive = function() return fighting end
+  local function fresh() return { cellX = 3, cellY = 3, px = 48, py = 48, facing = "down", moving = false } end
+  local f = FollowerAdapter.new(mod)
+  npc = fresh()
+  f:tick()
+  npc.hidden = true
+  f:tick()
+  eq(npc.hidden, true, "hidden with no battle: left alone")
+  npc.hidden = nil
+  f:tick()
+  f:onBattleStarted()
+  fighting, npc.hidden = true, true
+  f:tick()
+  eq(npc.hidden, true, "hidden for a battle's own picture: left alone while it runs")
+  fighting = false
+  f:tick()
+  eq(npc.hidden, false, "the battle over: the partner shows again")
+  npc.hidden = true
+  f:tick()
+  eq(npc.hidden, false, "...also when the battle's last picture hides it once more")
+  for _ = 1, FollowerAdapter.AFTER_BATTLE_TICKS do f:tick() end
+  npc.hidden = true
+  f:tick()
+  eq(npc.hidden, true, "hidden later on: left alone again")
+  -- one that was hidden before the battle stays so
+  npc = fresh()
+  npc.hidden = true
+  f:tick()
+  f:onBattleStarted()
+  f:tick()
+  eq(npc.hidden, true, "hidden before the battle: stays hidden after it")
+  npc, fakeEngine.battleActive = realNpc, realBattle
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)

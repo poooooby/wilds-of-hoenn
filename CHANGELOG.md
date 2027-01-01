@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Cleared patches fill up again:** once you beat or catch everything in a patch of grass (or a
+  stretch of water or cave floor), new wild Pokémon walk into that same patch a few seconds later.
+  Before, they could all turn up elsewhere on the map, and the patch stayed empty until you left
+  the area and came back.
+- **Your partner comes back after Anime Realism's battles** (Ruby, Sapphire, Emerald, FireRed,
+  LeafGreen): it stayed gone after every battle until you entered a new area. It now stands beside
+  you again as soon as the battle is over.
+
 ## 2.5.0 (2026-12-31)
 
 ### Added

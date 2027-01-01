@@ -12,6 +12,7 @@
 --   lib/shiny.lua           - Gen 3 shiny check + Boosted re-roll
 --   lib/behavior.lua        - Idle/Roam movement
 --   lib/spawn_manager.lua   - entity lifecycle (the mod's core state)
+--   lib/vacancies.lua       - patches waiting for a new wild Pokemon
 --   lib/battle_trigger.lua  - player-bump -> wild battle, same mon
 --   lib/follower_adapter.lua- party follower sprite (public hook, no patch)
 --   lib/portrait_ui.lua     - PMDCollab portrait drawn above dialogue messages
@@ -641,6 +642,7 @@ return function(mod)
   -- a battle with a wild Pokemon Sweet Scent called over: its evasion starts lowered
   -- (Config.SWEET_SCENT.evasion, -1 = 75%), as the in-battle move would leave it
   mod.events:on("battle.started", function(_ev)
+    pcall(function() followerAdapter:onBattleStarted() end)
     pcall(function()
       battleTrigger:onBattleStarted() -- (it really opened: lib/battle_trigger.lua _onBattleEnded)
       phenomena:onBattleStarted() -- (any battle first: the phenomenon is gone, as in Black / White)

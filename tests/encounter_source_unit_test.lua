@@ -147,6 +147,31 @@ do
   terrainGrid, fakeEngine.mapBounds = saveGrid, saveBounds
 end
 
+-- ------- the patch round a cell: what touches it, within the radius, on this map, reachable
+do
+  local Reach = V.require("reachability")
+  local saveGrid, saveBounds = terrainGrid, fakeEngine.mapBounds
+  local rows = { "##...#", ".##..#", "......", "#....." }
+  terrainGrid = {}
+  for y = 0, 3 do
+    terrainGrid[y] = {}
+    for x = 0, 5 do terrainGrid[y][x] = rows[y + 1]:sub(x + 1, x + 1) == "#" and "land" or "none" end
+  end
+  terrainGrid[0][6] = "land" -- (the next map's grass)
+  fakeEngine.mapBounds = function() return 6, 4 end
+  local src = EncounterSource.new({})
+  src:loadMap("ROUTE_1")
+  eq(#src:patch(0, 0, "land", 12), 4, "a patch: its own tiles, corners touching")
+  eq(#src:patch(5, 1, "land", 12), 2, "...not another patch's, nor the next map's")
+  eq(#src:patch(0, 3, "land", 12), 1, "...a single tile")
+  eq(#src:patch(0, 0, "land", 1), 3, "...at most the radius away")
+  eq(#src:patch(3, 0, "land", 12), 0, "no patch where nothing can appear")
+  src:setReachable({ [Reach.key(0, 0)] = true, [Reach.key(1, 0)] = true })
+  eq(#src:patch(0, 0, "land", 12), 2, "...reachable tiles only")
+  check(src:isCell(1, 0, "land") and not src:isCell(1, 1, "land") and not src:isCell(-1, 0, "land"), "isCell agrees")
+  terrainGrid, fakeEngine.mapBounds = saveGrid, saveBounds
+end
+
 -- ------- a swimmer never spawns on the last water row before a bank
 do
   fakeEngine.isWater = function(x, y) return terrainGrid[y] ~= nil and terrainGrid[y][x] == "water" end

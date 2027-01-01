@@ -3,6 +3,7 @@
 local V = ...
 local EnginePatch = V.require("engine_patch")
 local Reachability = V.require("reachability")
+local cellKey = Reachability.key
 
 local EncounterSource = {}
 EncounterSource.__index = EncounterSource
@@ -35,6 +36,7 @@ function EncounterSource:loadMap(mapId)
   self.cells = { land = {}, water = {} }
   self.view = { land = {}, water = {} }
   self.hasLand, self.hasWater = false, false
+  self.x0, self.y0, self.x1, self.y1 = nil, nil, nil, nil -- the map's corners
 
   -- Battle Pike / Battle Pyramid: wild generation there is special-cased
   -- (facilityEncounter in encounter_rules/rse.lua) and this mod adds no
@@ -60,6 +62,7 @@ function EncounterSource:loadMap(mapId)
   -- (HeartGold: a map is a piece of one big matrix and starts at its own corner)
   local ox, oy = 0, 0
   if EnginePatch.mapOrigin then ox, oy = EnginePatch.mapOrigin() end
+  self.x0, self.y0, self.x1, self.y1 = ox, oy, ox + w - 1, oy + h - 1
   for y = oy, oy + h - 1 do
     for x = ox, ox + w - 1 do
       local terrain = EnginePatch.terrainAt(x, y)
@@ -129,6 +132,38 @@ end
 function EncounterSource:canStay(x, y, terrain)
   if terrain == "water" or not self.reachable then return true end
   return Reachability.has(self.reachable, x, y)
+end
+
+--- Is (x, y) a cell of `terrain` a wild Pokemon can appear on now?
+function EncounterSource:isCell(x, y, terrain)
+  if self.skip or not self.x0 or x < self.x0 or y < self.y0 or x > self.x1 or y > self.y1 then return false end
+  if terrain == "water" then
+    return self.hasWater and EnginePatch.terrainAt(x, y) == "water" and EncounterSource.openWater(x, y)
+  end
+  return self.hasLand and EnginePatch.terrainAt(x, y) == terrain and self:canStay(x, y, terrain)
+end
+
+--- The patch round (x, y): the cells of `terrain` joined to it side by side or corner to
+--- corner, at most `radius` tiles away. Empty when (x, y) is no such cell.
+function EncounterSource:patch(x, y, terrain, radius)
+  local out, seen = {}, { [cellKey(x, y)] = true }
+  if not self:isCell(x, y, terrain) then return out end
+  out[1] = { x = x, y = y }
+  local head = 1
+  while head <= #out do
+    local c = out[head]
+    head = head + 1
+    for ny = math.max(y - radius, c.y - 1), math.min(y + radius, c.y + 1) do
+      for nx = math.max(x - radius, c.x - 1), math.min(x + radius, c.x + 1) do
+        local key = cellKey(nx, ny)
+        if not seen[key] then
+          seen[key] = true
+          if self:isCell(nx, ny, terrain) then out[#out + 1] = { x = nx, y = ny } end
+        end
+      end
+    end
+  end
+  return out
 end
 
 --- Restricts the land cells to a reachable set (lib/reachability.lua build()), or
