@@ -5,7 +5,7 @@ source grids so the usual bake picks them up.
 WoobleDex registers nine species of its own past #1025: Browt, Brumpeak, Bushawk (Grass),
 Pombon, Bonshin, Baronguard (Fire) and Gecqua, Tailash, Shengong (Water). Wilds of Kanto
 Revival has no art for them, so this tool draws their 4x4 grids from the reference folder
-(`../1SpriteReferences/gen10`, see its credits.txt):
+(`../../1SpriteReferences/gen10`, see its credits.txt):
 
   * Browt, Pombon, Gecqua: TOBALCR's overworld sheets (overworld-sprites/<name>-overworld.png),
     the HGSS row order (down, left, right, up) with 64px cells -> halved to the Wilds' 32px
@@ -40,9 +40,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-GEN10 = ROOT.parent / "1SpriteReferences" / "gen10"
+GEN10 = ROOT.parent.parent / "1SpriteReferences" / "gen10"
 SPRITE_PACK = ROOT.parent / "g9-battle-sprites-gen3"
-SHEETS = ROOT.parent / "g9-battle-sprites" / "assets"
+SHEETS = ROOT.parent.parent / "g9-battle-sprites" / "assets"
 OUT = ROOT / "assets" / "enhanced_overworld" / "followsprites"
 CELL = 32
 

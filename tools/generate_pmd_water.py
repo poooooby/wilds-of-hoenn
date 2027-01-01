@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PMD = ROOT / "assets" / "pmd"
 LEVITATES = ROOT / "assets" / "wilds_generated" / "true_size18" / "levitates"
 OUT = ROOT / "lib" / "pmd_water.lua"
-TRACKER = ROOT.parent / "SpriteCollab" / "tracker.json"
+TRACKER = ROOT.parent.parent / "SpriteCollab" / "tracker.json"
 HOVER_PX = 2
 DIRECTIONS = 4
 

@@ -1,7 +1,7 @@
 -- Checks EnginePatch's probe() against the REAL engine. Run from inside a
 -- gen1recomp checkout, with luajit (matches Wilds of Kanto Revival's own
 -- two harness tests):
---   cd ../gen1recomp   (or wherever this mod is linked in as mods/wilds_of_hoenn)
+--   cd ../../gen1recomp   (or wherever this mod is linked in as mods/wilds_of_hoenn)
 --   luajit mods/wilds_of_hoenn/tests/engine_patch_probe_test.lua
 --
 -- A failure here means an engine update moved one of the fields

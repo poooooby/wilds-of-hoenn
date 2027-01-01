@@ -161,7 +161,7 @@ def seat_for(style: str, key: str, cells):
 
 def rider_sprite():
     """The seated player facing left (Brendan's ride frame), for the review sheets."""
-    base = ROOT.parent / "gen1recomp" / "emerald" / "data" / "generated" / "gba" / "ow" / "2.rgba"
+    base = ROOT.parent.parent / "gen1recomp" / "emerald" / "data" / "generated" / "gba" / "ow" / "2.rgba"
     if not base.is_file():
         return None
     d = zlib.decompress(base.read_bytes())

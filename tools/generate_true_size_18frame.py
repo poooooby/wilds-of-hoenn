@@ -552,7 +552,7 @@ def scale_sheet(sheet: Image.Image, scale: float) -> Image.Image:
     return out
 
 
-SPRITECOLLAB = ROOT.parent / "SpriteCollab" / "sprite"
+SPRITECOLLAB = ROOT.parent.parent / "SpriteCollab" / "sprite"
 
 
 def spritecollab_shiny(dex: int, form: str, pmd_folder, normal: Image.Image) -> Image.Image | None:

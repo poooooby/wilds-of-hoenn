@@ -4,7 +4,7 @@
 -- player.lua makes after every finished step -- with the option on and off.
 --
 -- Run from inside a gen1recomp checkout with this mod linked at mods/wilds_of_hoenn:
---   cd ../gen1recomp
+--   cd ../../gen1recomp
 --   luajit mods/wilds_of_hoenn/tests/classic_encounters_test.lua
 --
 -- ROM-free: the step roll itself (encounter_rules/*.step) is replaced with one that

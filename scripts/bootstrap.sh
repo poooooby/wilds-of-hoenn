@@ -5,12 +5,11 @@
 # Kanto Revival's own harness tests do.
 #
 # Does not clone gen1recomp itself -- point GEN1RECOMP_ROOT at an existing
-# checkout (default: a sibling ../gen1recomp directory, matching this
-# repo's own layout convention of living next to overworld-spawn-mod).
+# checkout (default: the ../../gen1recomp directory).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ENGINE="${GEN1RECOMP_ROOT:-$ROOT/../gen1recomp}"
+ENGINE="${GEN1RECOMP_ROOT:-$ROOT/../../gen1recomp}"
 
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }

@@ -6,7 +6,7 @@
 --
 -- Run from inside a gen1recomp checkout with Pokemon FireRed imported and
 -- mods/national_dex_gen3, mods/modern_spawns and mods/wilds_of_hoenn linked:
---   cd ../gen1recomp
+--   cd ../../gen1recomp
 --   luajit mods/wilds_of_hoenn/tests/shiny_chain_test.lua
 package.path = "./?.lua;./?/init.lua;" .. package.path
 

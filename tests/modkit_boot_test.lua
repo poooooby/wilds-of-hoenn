@@ -8,7 +8,7 @@
 -- Run from inside a gen1recomp checkout with this mod linked at
 -- mods/wilds_of_hoenn (scripts/bootstrap.sh does that symlink), with
 -- luajit:
---   cd ../gen1recomp
+--   cd ../../gen1recomp
 --   luajit mods/wilds_of_hoenn/tests/modkit_boot_test.lua
 --
 -- The modkit fixture dataset (tests/modkit/fixtures.lua) is Gen 1-only,

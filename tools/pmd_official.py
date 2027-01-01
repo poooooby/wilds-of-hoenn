@@ -15,7 +15,7 @@ SpriteCollab's sheet / face ships, shiny included, as before the import. Today: 
 Walk / Idle / Hurt, and 8 portrait faces. One the community edited that still equals the ROM
 (or that CHUNSOFT re-credited later) comes from the ROM.
 
-    python3 tools/pmd_official.py [--src ../SpriteCollab]   # summary
+    python3 tools/pmd_official.py [--src ../../SpriteCollab]   # summary
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = ROOT.parent / "SpriteCollab"
+DEFAULT_SRC = ROOT.parent.parent / "SpriteCollab"
 OFFICIAL_AUTHOR = "CHUNSOFT"
 
 

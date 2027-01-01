@@ -3,7 +3,7 @@
 -- modkit_boot_test.lua) and checks what the Forager can actually find.
 --
 -- Run from inside a gen1recomp checkout with both mods linked under mods/:
---   cd ../gen1recomp
+--   cd ../../gen1recomp
 --   luajit mods/wilds_of_hoenn/tests/forage_ndex_catalog_test.lua
 --
 -- ROM-free: the game's own items (Potion, Poke Ball ...) come from the imported

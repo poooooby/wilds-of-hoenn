@@ -97,8 +97,8 @@ FORBIDDEN_NAMES = {"wilds_dev.flag", ".DS_Store", "Thumbs.db"}
 
 
 def find_spritecollab() -> Path | None:
-    """A local SpriteCollab checkout: $SPRITECOLLAB, else a sibling ../SpriteCollab."""
-    for cand in (os.environ.get("SPRITECOLLAB"), str(ROOT.parent / "SpriteCollab")):
+    """A local SpriteCollab checkout: $SPRITECOLLAB, else the ../../SpriteCollab."""
+    for cand in (os.environ.get("SPRITECOLLAB"), str(ROOT.parent.parent / "SpriteCollab")):
         if cand and (Path(cand) / "sprite").is_dir() and (Path(cand) / "portrait").is_dir():
             return Path(cand)
     return None
@@ -119,7 +119,7 @@ def bake_pmd(rebake: bool, rom: str | None) -> bool:
     if src is None:
         have = (ROOT / "assets" / "pmd" / "index.json").is_file()
         print("PMDCollab: no SpriteCollab checkout (set $SPRITECOLLAB or put it at "
-              f"{ROOT.parent / 'SpriteCollab'}); "
+              f"{ROOT.parent.parent / 'SpriteCollab'}); "
               + ("using the existing assets/pmd bake" if have else "the PMDCollab style will not be in this build"))
         return have
     print(f"PMDCollab: baking from {src}")
@@ -168,7 +168,7 @@ def build_variant(name: str, args, version: str, mod_id: str, out_dir: Path) -> 
     print(f"==> variant {name}: {spec['label']}")
     if with_pmd and not (ROOT / "assets" / "pmd" / "index.json").is_file():
         print("ERROR: the PMDCollab variant needs a PMD bake (assets/pmd/index.json): "
-              "put SpriteCollab at ../SpriteCollab or set $SPRITECOLLAB", file=sys.stderr)
+              "put SpriteCollab at ../../SpriteCollab or set $SPRITECOLLAB", file=sys.stderr)
         return None
     if with_pmd and not pmd_release.has_recipes():
         print("ERROR: assets/pmd was baked without the Explorers of Sky ROM (no recipes): its official "

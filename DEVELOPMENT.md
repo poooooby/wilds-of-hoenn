@@ -12,11 +12,11 @@ python3 tools/copy_wilds_assets.py
 
 # Bake the HGSS / PokeMMO 18-frame sheets from those raw grids. Forms come from
 # tools/form_art_map.py: raw grids, the Gen 9 follower pack, and (EMERALD_FORM_ART) a
-# sibling ../pokeemerald-expansion checkout -- e.g. Zygarde Complete.
+# sibling ../../pokeemerald-expansion checkout -- e.g. Zygarde Complete.
 python3 tools/generate_true_size_18frame.py --report   # inspect detected column roles first
 python3 tools/generate_true_size_18frame.py
 
-# Optional: bake the PMDCollab sheets, portraits and swim bands (needs ../SpriteCollab).
+# Optional: bake the PMDCollab sheets, portraits and swim bands (needs ../../SpriteCollab).
 # Also bakes the optional "fly" sheets birds in the sky fly with: a real Hover-Anim.png, or the
 # animation the flyer audit picked per species (FLY_SOURCE: FlapAround's wing beat, Attack,
 # Special0, Hop; "Walk" = none, the runtime falls back to Walk), and the optional "hop" sheets
@@ -69,7 +69,7 @@ python3 tools/validate_pmd_sprites.py
 # Any region's ROM; the job's fingerprint check runs too (--no-fp to skip it).
 python3 tools/check_pmd_rip.py --rom "<Explorers of Sky.nds>"
 
-# Link this repo into a sibling ../gen1recomp checkout's mods/ (a real NTFS junction on Windows)
+# Link this repo into the ../../gen1recomp checkout's mods/ (a real NTFS junction on Windows)
 ./scripts/bootstrap.sh
 ```
 
@@ -80,7 +80,7 @@ python3 tools/check_pmd_rip.py --rom "<Explorers of Sky.nds>"
 for f in tests/*_unit_test.lua; do lua "$f" || echo "FAIL: $f"; done
 
 # Engine tests (luajit, from inside the gen1recomp checkout; ROM-free unless noted)
-cd ../gen1recomp
+cd ../../gen1recomp
 luajit mods/wilds_of_hoenn/tests/engine_patch_probe_test.lua
 luajit mods/wilds_of_hoenn/tests/engine_hg_probe_test.lua     # HeartGold / SoulSilver engine points
 luajit mods/wilds_of_hoenn/tests/engine_bw_probe_test.lua     # Black / White engine points

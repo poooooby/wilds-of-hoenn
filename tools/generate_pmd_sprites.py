@@ -39,7 +39,7 @@ the Sweet Scent hearts float above it, PmdRenderer:headLift).
 
     python3 tools/generate_pmd_sprites.py
     python3 tools/generate_pmd_sprites.py --species 6,25,252 --force
-    python3 tools/generate_pmd_sprites.py --src ../SpriteCollab
+    python3 tools/generate_pmd_sprites.py --src ../../SpriteCollab
 
 The output is gitignored (assets/pmd/); scripts/build-mod.py packs it into
 the release atlas (tools/generate_sprite_atlases.py families pmd_walk and
@@ -66,7 +66,7 @@ from pmd_official import community_edits, community_redraw, official_anims, offi
 from pmd_rip import load_map as load_rip_map  # noqa: E402
 import pmd_shiny_fix  # noqa: E402
 import gen10_art  # noqa: E402
-DEFAULT_SRC = ROOT.parent / "SpriteCollab"
+DEFAULT_SRC = ROOT.parent.parent / "SpriteCollab"
 DEFAULT_OUT = ROOT / "assets" / "pmd"
 
 INDEX_VERSION = 1

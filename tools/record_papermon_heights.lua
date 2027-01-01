@@ -3,7 +3,7 @@
 -- Papermon has no `exports.field` of its own).
 --
 -- Not a standalone script: a Gen1Recomp driver, for a test copy of the game with this mod and a
--- Papermon that HAS exports.field (our branch `perch-heights` of ../papermon):
+-- Papermon that HAS exports.field (our branch `perch-heights` of ../../papermon):
 --   POKEPORT_GAME=firered POKEPORT_VERSION=firered POKEPORT_DRIVER=<this file>
 --   HEIGHTS_OUT=<path of the lua file to write>   HEIGHTS_VERSION=<the Papermon release it matches>
 -- After a Papermon release: merge it into that branch, run this, and look at `git diff`.

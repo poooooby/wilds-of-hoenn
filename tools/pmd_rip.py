@@ -32,7 +32,7 @@ from form_art_map import FORM_ART  # noqa: E402
 from pmd_official import official_anims, official_emotions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = ROOT.parent / "SpriteCollab"
+DEFAULT_SRC = ROOT.parent.parent / "SpriteCollab"
 MAP_PATH = Path(__file__).resolve().parent / "pmd_rip_map.json"
 MAX_DEX = 1025
 
