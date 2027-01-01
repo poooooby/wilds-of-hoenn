@@ -1,7 +1,7 @@
 {
   "id": "wilds_of_hoenn",
   "name": "Vivid Worlds",
-  "version": "2.4.7",
+  "version": "2.5.0",
   "api": 3,
   "entry": "main.lua",
   "profile": "content",
@@ -42,6 +42,6 @@
   "permissions": ["engine_internals", "background"],
   "affects_link": false,
   "options_schema": "options.lua",
-  "description": "Visible, reactive wild Pokemon that live like their kind, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, HeartGold, SoulSilver, Black and White (formerly Wilds of Hoenn). Sister project to Wilds of Kanto Revival, built from scratch for Gen1Recomp.",
+  "description": "Visible, reactive wild Pokemon that live like their kind, for Ruby, Sapphire, Emerald, FireRed, LeafGreen, and in beta for HeartGold, SoulSilver, Black and White (formerly Wilds of Hoenn). Sister project to Wilds of Kanto Revival, built from scratch for Gen1Recomp.",
   "github": "poooooby/wilds-of-hoenn"
 }

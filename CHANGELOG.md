@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.5.0 (2026-12-31)
 
 ### Added
 
-- HeartGold and SoulSilver support, as a **preview**: these games are still taking shape in
+- HeartGold and SoulSilver support, in **beta**: these games are still taking shape in
   Gen1Recomp, so expect things to break now and then until the mod catches up. Wild Pokémon roam Johto and Kanto and battle you as
   the exact Pokémon you see; they flee, chase, hunt, sleep and live in groups; your partner
   follows in the mod's art, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
@@ -14,7 +14,7 @@
   you. Sky birds, sea life and Phenomena are there as well, and birds land on the roofs and
   treetops of towns. The options are in the game's own OPTIONS screen, under MODS, and
   Species Sizes works there with the game's High Res Models option on.
-- Black and White support, as a **preview** too. Unova's wild Pokémon roam its routes, caves and
+- Black and White support, in **beta** too. Unova's wild Pokémon roam its routes, caves and
   seas with the same lives and reactions, and touching one battles that exact Pokémon. Your lead
   Pokémon walks behind you, talks to you, and takes the FOLLOW, FORAGE and FIGHT roles from the
   party menu. Walk into a group and all of it shows up in the battle, a sea bird brings the fish it
@@ -24,18 +24,18 @@
   Fly, which otherwise only fades from town to town. When a storm is on a route, Tornadus (Black) or
   Thundurus (White) can be met there on the map, one at a time. It keeps the damage you did to it and
   still runs from battle, and a partner on FIGHT leaves it to you.
-- Ready for WoobleDex on HeartGold, SoulSilver, Black and White, once a version with their newer
-  Pokémon is out: those Pokémon and regional forms walk the map and follow you in their own
-  sprites, battle as what you see, and turn up in HeartGold and SoulSilver's Phenomena. A partner on
-  FORAGE can also dig up the newer items: evolution items, held items, Gems and TMs.
+- Works with WoobleDex 2.0.0 on HeartGold, SoulSilver, Black and White: its newer Pokémon and
+  regional forms walk the map and follow you in their own sprites, battle as what you see, and
+  turn up in HeartGold and SoulSilver's Phenomena. A partner on FORAGE can also dig up the newer
+  items: evolution items, held items, Gems and TMs.
 - A wild Pokémon on the map already has the look it was born with, such as Vivillon's wing pattern,
-  so the battle shows the same one (needs a WoobleDex newer than 1.27.7). Deerling and Sawsbuck
-  from WoobleSpawns wear the season's coat in Black and White.
+  so the battle shows the same one (needs WoobleDex 2.0.0). Deerling and Sawsbuck from
+  WoobleSpawns wear the season's coat in Black and White.
 - On Gen 3, WoobleDex's Shiny Charm works on the Pokémon you see on the map, instead of turning one
-  shiny as its battle opens (needs a WoobleDex newer than 1.27.7).
-- WoobleSpawns works on the DS games' map as well, with a version of it made for this (newer than
-  0.27.0): the wild Pokémon you see come from its tables, its rare legendaries turn up, and shiny
-  chains count, with their better shiny odds and stats.
+  shiny as its battle opens (needs WoobleDex 2.0.0).
+- WoobleSpawns works on the DS games' map as well (needs WoobleSpawns 1.0.0): the wild Pokémon you
+  see come from its tables, its rare legendaries turn up, and shiny chains count, with their better
+  shiny odds and stats.
 - In HeartGold and SoulSilver, the HGSS / PokeMMO style shows the game's own partner sprites, read
   from your game, for wild Pokémon and partners up to #493, with the female look of the twelve
   species that have one. The mod's own art covers newer Pokémon and swimming.

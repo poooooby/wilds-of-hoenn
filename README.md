@@ -16,7 +16,7 @@ along for the journey.*
 </div>
 
 A mod for [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp)'s Generation 3 games, and for
-HeartGold, SoulSilver, Black and White as a **preview**.
+HeartGold, SoulSilver, Black and White in [**beta**](#-the-ds-games-beta).
 
 <div align="center">
 
@@ -54,9 +54,10 @@ HeartGold, SoulSilver, Black and White as a **preview**.
 - 🫂 **Follower:** your lead Pokémon walks behind you. Face it and press A to **Pet**, **Play**
   or **Talk**, which raises friendship. Its portrait and mood reflect its health and your bond.
 - ⚔️ **Battler:** stand still and it fights wild Pokémon around you with its real moves, earning
-  EXP (Exp. Share works). Every type has its own hits, moves and knockout, health bars show how
-  it is going, and critical and super-effective blows land harder. It never faints: at 1 HP it rests in its ball until you heal it. New moves and evolutions are
-  offered after a fight.
+  EXP (Exp. Share works). Each of the 18 types has its own hits, moves and knockout, from a
+  fireball that cools to smoke to lightning out of the sky. Health bars show how it is going, and
+  critical and super-effective blows land harder. It never faints: at 1 HP it rests in its ball
+  until you heal it. New moves and evolutions are offered after a fight.
 - 🍂 **Forager:** on routes and in caves it digs up items as you walk. Friendlier partners find
   more and rarer items, and a partner with **Pickup** is a natural: it finds them sooner and
   turns up rare ones more often. **Honey Gather** turns up Honey, **Harvest**, **Cud Chew**,
@@ -70,6 +71,8 @@ HeartGold, SoulSilver, Black and White as a **preview**.
   love the weather (Swift Swim in the rain, Chlorophyll in the sun, Sand Veil in a sandstorm,
   Ice Body in the snow ...) hop about happily in it, and **Natural Cure** or **Healer** shakes
   off a status condition now and then as you walk.
+- 💬 **It keeps you posted:** small labels over its head tell you what it found, the EXP it
+  earned, and when it is ready to learn a move or evolve.
 - 🚲 It rides along in its Poké Ball on a bike, when you Fly, and during cutscenes.
 - ♨️ It takes a soak with you in Lavaridge Town's hot spring, sinking into the water just like
   you do.
@@ -79,9 +82,8 @@ HeartGold, SoulSilver, Black and White as a **preview**.
 - 🏃 **Pokecology:** wild Pokémon behave like their species. Skittish ones flee, territorial ones
   chase you, and packs, herds and schools move together. Startle a skittish group and the others
   scurry off and vanish, leaving its leader dashing about its patch in a fright before it calms
-  down. Some sleep by night or by day, diggers
-  burrow, hunters chase prey, and some glow after dark. Ghosts now and then fade from sight
-  and drift back in a few steps away.
+  down. Some sleep by night or by day, diggers burrow, hunters chase prey, and some glow after
+  dark. Ghosts now and then fade from sight and drift back in a few steps away.
 - 🎭 **Your lead's ability matters out here too:** wild Pokémon think twice about charging a
   lead with **Intimidate**, **Pressure** or **Unnerve** and run from it more readily; **Stench**,
   **White Smoke**, **Quick Feet** and **Infiltrator** let you slip a step closer before anyone
@@ -102,19 +104,20 @@ HeartGold, SoulSilver, Black and White as a **preview**.
   WoobleDex too. Repel does not keep them away; a battle, a new area or turning the option
   off makes one vanish.
 - 🕊️ **Birds in the sky:** birds fly overhead, perch on roofs and dive for fish. They are not just
-  scenery: now and then a bird high up comes down into the field to be met, an aggressive one
-  perched in town may swoop down and pick a fight (with **Safe Towns** off), and a sea bird that stays up on the water,
-  angrily jerking about to keep hold of its catch, is met together with that fish, in a wild
-  double battle: while both are up no ball
-  can be thrown and there is no running away; once one is down you can catch the other (or run).
+  scenery: now and then a bird high up comes down into the field to be met, and an aggressive one
+  perched in town may swoop down and pick a fight (with **Safe Towns** off). A sea bird that stays
+  up on the water, angrily jerking about to keep hold of its catch, is met together with that
+  fish in a wild double battle: while both are up no ball can be thrown and there is no running
+  away; once one is down you can catch the other (or run).
 - 👻 **Local scenes:** a few special places have their own moments, in Lavender Town, Petalburg
   Woods and Fortree City.
 - 🎨 **Two sprite styles:** HGSS / PokeMMO art or animated PMDCollab sprites, with alternate and
-  regional forms. For the full PMD look, import your own *Pokémon Mystery Dungeon: Explorers of
+  regional forms. Every wild Unown wears its own letter, the one you then battle, and your Deoxys
+  has the form of its game. For the full PMD look, import your own *Pokémon Mystery Dungeon: Explorers of
   Sky* (see Installation).
-- 🦅 **Fly on your own Pokémon** (turn on **Fly Mount**): when you use Fly, the Pokémon that knows it carries you off
-  and sets you down at the other end, in place of the plain black bird (Pidgeot steps in if
-  nobody in your party knows Fly).
+- 🦅 **Fly on your own Pokémon** (turn on **Fly Mount**): when you use Fly, the Pokémon that knows it
+  carries you off and sets you down at the other end, in place of the plain black bird (Pidgeot
+  steps in if nobody in your party knows Fly).
 - 🔥 **Signature effects:** almost 100 Pokémon carry their own living effect, in both sprite
   styles and wherever they are, wild or at your side: Charmander's tail flame, Ponyta's
   burning mane, Pikachu's crackling cheeks, Magnemite's sparking magnets, Gastly's drifting
@@ -144,7 +147,7 @@ games: **OPTIONS → MODS**).
 | **Follower** | ON / OFF | ON | Off keeps your partner in its Poké Ball. |
 | **Lead Follows** | ON / OFF | ON | Moving a Pokémon to the front of your party makes it your partner. Off: your partner stays until you pick another in the party menu. |
 | **Smooth Follow** | ON / OFF | ON | Your partner glides round turns instead of snapping. |
-| **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Battle and Follow. |
+| **Battler: Pad** | R / L / OFF | OFF | Controller button that switches your partner between Fight and Follow. |
 | **Battler: Key** | E / Q / R / OFF | OFF | The same on the keyboard. |
 | **Type Aura** | ON / OFF | OFF | Your partner gives off puffs of its type now and then (a Pokémon with a signature effect shows that instead). |
 | **Fly Mount** | ON / OFF | OFF | The Pokémon that knows Fly carries you instead of the plain bird. In Black and White, which only fade to the next town, it adds a short flight. |
@@ -175,13 +178,15 @@ games: **OPTIONS → MODS**).
 ## 🔗 Works With
 
 - [WoobleDex](https://github.com/poooooby/national_dex_gen3): wild Pokémon up to #1025, plus its
-  Generation X starters (Browt, Pombon, Gecqua and their evolutions) with WoobleSpawns' GENERATION X
-  option on, and (with
-  WoobleDex v1.23.0+) your partner shows the form it is in: Arceus's and Silvally's types, Genesect's Drives, Burmy's cloak,
-  Deerling's and Sawsbuck's season, Furfrou's trim and more.
+  Generation X starters (Browt, Pombon, Gecqua and their evolutions) with WoobleSpawns'
+  GENERATION X option on.
+  - Your partner shows the form it is in (version 1.23.0 or newer): Arceus's and Silvally's types,
+    Genesect's Drives, Burmy's cloak, Deerling's and Sawsbuck's season, Furfrou's trim and more.
+  - With version 2.0.0 or newer, its Shiny Charm works on the wild Pokémon you see on the
+    map, and the DS games get its newer Pokémon, forms and items too.
 - [WoobleSpritePack](https://github.com/poooooby/g9-battle-sprites-gen3): battle sprites for the new species.
-- [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny chains. In the DS games
-  this needs a WoobleSpawns newer than 0.27.0.
+- [WoobleSpawns](https://github.com/poooooby/g1r_modern_spawns): modern encounter tables and shiny
+  chains. In the DS games this needs version 1.0.0 or newer.
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): smooth, true-to-size sprites.
 - [SuperVoxel69](https://github.com/bryanthaboi/supervoxel69): your partner and wild Pokémon stand in
   its 3D world at their full size and detail (version 0.1.10 or newer), and birds perch on its
@@ -192,29 +197,49 @@ games: **OPTIONS → MODS**).
   towns, birds perch on its roofs, trees and signs. Birds passing high overhead are left out
   of its 3D world.
 
+## 🧪 The DS Games (Beta)
+
+Support for HeartGold, SoulSilver, Black and White is in **beta**: Gen1Recomp is still building these games,
+so expect something to break after an update until the mod catches up. Keep Gen1Recomp up to date;
+before 0.4.34, using Fly, Dig, Teleport or an Escape Rope in HeartGold or SoulSilver could crash
+the game, with or without this mod.
+
+**In all four games:**
+
+- Wild Pokémon with their own behaviour, and battles against the exact Pokémon you touch, whole
+  groups included.
+- Your partner behind you, to talk to and to send out to **FIGHT** or **FORAGE**.
+- Sea life, wild Flying types swooping in and out, and birds on roofs and treetops. No birds pass
+  high overhead.
+- Unown letters, Rotom, Giratina, Arceus's plates, Burmy's cloaks and other forms, as they are.
+- **Fly Mount**, and **Species Sizes** with the game's own **High Res Models** option on.
+- **Local Scenes** are not available.
+
+**HeartGold and SoulSilver:**
+
+- The Safari Zone, the Bug-Catching Contest and roaming Pokémon are met on the map too, and both
+  Sweet Scent and Honey draw wild Pokémon to you.
+- **Phenomena** appear as in the Generation 3 games.
+- In HGSS / PokeMMO style, Pokémon up to #493 wear the game's own partner sprites, with the
+  female look of the species that have one.
+- Your partner also goes back in its ball while you surf, as in the original games.
+
+**Black and White:**
+
+- Unova keeps its own phenomena, so the mod adds none.
+- Deerling and Sawsbuck wear the season's coat, and Basculin its own stripes.
+- When a storm is on a route, Tornadus (Black) or Thundurus (White) can be met on the map. It
+  keeps the damage you did to it, may run from battle, and your Battler leaves it to you.
+- Your partner walks with you through Castelia City and over Skyarrow Bridge. It only waits in its
+  ball on the raised paths of Opelucid City's Gym and the long ice slides of Icirrus City's.
+
 ## 📌 Good to Know
 
 - **Choosing your partner:** your party's lead is your partner. To change it, pick a Pokémon in
-  the party menu and choose **FOLLOW**, **BATTLE** or **FORAGE**. Your pick stays until you
+  the party menu and choose **FOLLOW**, **FIGHT** or **FORAGE**. Your pick stays until you
   change your lead (or for good, with **Lead Follows** off).
 - **Battler button:** set one in the options to send your partner in or call it back without a
   menu. In FireRed / LeafGreen, that button no longer opens Help in the overworld.
-- **HeartGold and SoulSilver are a preview:** Gen1Recomp is still building these games, so expect
-  something to break after an update until the mod catches up. Wild Pokémon, their behaviour,
-  group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it, Sweet Scent, sky
-  birds, sea life and Phenomena all work in the DS world, and birds perch on roofs and treetops.
-  In HGSS / PokeMMO style, Pokémon up to #493 wear the game's own partner sprites, forms and Unown
-  letters included. Birds don't pass high overhead there. Keep Gen1Recomp up to date: before
-  0.4.34, using Fly, Dig, Teleport or an Escape Rope there could crash the game, with or without
-  this mod.
-- **Black and White are a preview** as well. Wild Pokémon, their behaviour, battling the exact
-  Pokémon you touch, group battles, your partner's FOLLOW, FORAGE and FIGHT roles, talking to it,
-  landing birds and sea life all work in Unova, and birds perch on roofs and treetops. Deerling's
-  seasons, Basculin's stripes and other forms show as they are. When a storm is on a route,
-  Tornadus or Thundurus can be met on the map. Your
-  partner also walks with you through Castelia City and over Skyarrow Bridge; it only waits
-  in its ball on the raised paths of Opelucid City's Gym and on the long ice slides of Icirrus
-  City's.
 - **Wild Pokémon only spawn where you can walk.** Water Pokémon fill every lake and sea.
 - **Group battles:** walk into a pack or herd and the whole group appears in the battle ("A wild
   ZIGZAGOON group appeared!"). While you battle its leader, the others show up the way they
