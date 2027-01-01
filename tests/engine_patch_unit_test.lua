@@ -899,9 +899,20 @@ do
   moveMon.STRENGTH = { name = "MACHOP" }
   check(EnginePatch.reachFingerprint() ~= a, "Strength becoming usable changes it")
   moveMon.STRENGTH = nil
+  -- (one session, as the engine keeps one; the collector stopped, so the count is all that was made)
+  local runtime = fake["src.core.game3.runtime"]
+  local realSession = runtime.getSession
+  local session = realSession()
+  runtime.getSession = function() return session end
+  for _ = 1, 1000 do EnginePatch.reachFingerprint() end
+  collectgarbage()
+  collectgarbage("stop")
   local before = collectgarbage("count")
   for _ = 1, 1000 do EnginePatch.reachFingerprint() end
-  check(collectgarbage("count") - before < 64, "taking it makes (almost) no garbage")
+  local made = collectgarbage("count") - before
+  collectgarbage("restart")
+  check(made < 16, string.format("taking it makes (almost) no garbage (%.1f KB in 1000)", made))
+  runtime.getSession = realSession
   objs._order, objs._byId = nil, nil
   package.loaded["src.core.game3.scripting.space"] = nil
   _G.require = realRequire

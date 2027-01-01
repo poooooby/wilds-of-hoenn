@@ -680,6 +680,7 @@ function EnginePatch.canEnterWhy(game, tx, ty, opts)
   return enter == true, why
 end
 
+local badgeCtx = {} -- what hmUsable hands the engine's badge test (one table, reused)
 --- Can the player use this field move (a badge key: "SURF", "CUT",
 --- "ROCK_SMASH", "STRENGTH") right now: badge owned AND a party Pokemon that
 --- knows the move. Fails OPEN -- anything unreadable counts as usable -- so a
@@ -690,7 +691,8 @@ function EnginePatch.hmUsable(key)
   if not FieldMoves then return true end
   local Space = loadModule("src.core.game3.scripting.space")
   if not (Space and Space.store) then return true end
-  local okB, badge = pcall(FieldMoves.hasBadge, { store = Space.store }, key)
+  badgeCtx.store = Space.store
+  local okB, badge = pcall(FieldMoves.hasBadge, badgeCtx, key)
   if not okB then return true end
   if not badge then return false end
   local Runtime = loadModule(EnginePatch.READONLY.getSession.mod)
