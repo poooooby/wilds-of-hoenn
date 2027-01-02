@@ -162,6 +162,19 @@ mod that swaps species at battle time should leave them alone. Roamers never go 
 filters; a failing filter is skipped and logged once. `removeSpawnFilter(id)` takes one out.
 Contract: `lib/spawn_filters.lua` (contributed by the Project Highlander author).
 
+## For other mods: a Pokemon's overworld frames
+
+For a mod that draws field events itself (Fly, a scene). Both may be missing in an older release: ask for them by
+presence.
+
+- `exports.eventSheet(dex, role)` -> `bytes, cellWidth, cellHeight, columns, family`, or nil with no art: RGBA pixels of a
+  sheet of National Dex number 1 to 386. `family` "pmd": four rows, one a direction; "hgss": eighteen frames, one over
+  another. `role` "flight": on the wing (a flyer with no flying sheet, like Charizard, on its walk); anything else:
+  standing. It makes a copy of the pixels, so keep what it gave. `lib/event_sheet.lua`, test
+  `tests/event_sheet_unit_test.lua`.
+- `exports.flyMount:departureRenderer(mon)` -> a new renderer for the party Pokemon `mon` (its form, shiny or not, the
+  sprite style chosen), or nil. It's the caller's own: the Fly Mount's stays as it is.
+
 ## How it works
 
 Gen1Recomp's Gen 3 engine (`src/core/game3/`) has no mod seam yet for a visible overworld

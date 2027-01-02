@@ -145,7 +145,7 @@ function FlyMount:departureRenderer(mon)
   if not species or species < 1 or species % 1 ~= 0 then return nil end
   local artKeyFor = self:_dep("artKeyFor", FormSource and FormSource.artKeyFor)
   local newRenderer = self:_dep("newRenderer", RendererFactory and RendererFactory.new)
-  local key = artKeyFor and artKeyFor(self.mod, species)
+  local key = artKeyFor and artKeyFor(self.mod, species, FormSource and FormSource.formOf(mon), mon.personality)
   if not key or not newRenderer then return nil end
   local isShiny = self:_dep("isShiny", function(m)
     return m.personality ~= nil and EnginePatch.isShiny(m.personality, tonumber(m.otId), tonumber(m.otSecretId))

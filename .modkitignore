@@ -38,6 +38,7 @@ tests/engine_bw_probe_test.lua
 tests/engine_hg_probe_test.lua
 tests/engine_patch_probe_test.lua
 tests/engine_patch_unit_test.lua
+tests/event_sheet_unit_test.lua
 tests/finisher_fx_unit_test.lua
 tests/flight_path_unit_test.lua
 tests/fly_mount_unit_test.lua

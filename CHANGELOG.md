@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **For other mods:** a Pokémon's overworld frames as pixels, and a picture of the one about to Fly off, in its own form
+  and colours, for mods that draw field events of their own. Thank you, HimioneGranger!
+
 ## 2.6.0 (2027-01-01)
 
 ### Added

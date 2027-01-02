@@ -221,6 +221,23 @@ do
   love = had
 end
 
+-- ------- departureRenderer: one of its own, for the Pokemon about to leave, in its own form
+do
+  local made, asked = {}, nil
+  local fm = FlyMount.new({}, {
+    artKeyFor = function(_, sp, form, personality) asked = { sp, form, personality } return personality == 77 and "unown_b" or sp end,
+    isShiny = function(m) return m.shiny == true end,
+    newRenderer = function(_, key, shiny) made[#made + 1] = { key, shiny } return made[#made] end,
+  })
+  local r = fm:departureRenderer({ species = 201, personality = 77, shiny = true })
+  check(r and r[1] == "unown_b" and r[2] == true, "departure: the letter it is, shiny as it is")
+  check(asked[1] == 201 and asked[3] == 77, "its personality goes with the question")
+  check(fm.renderer == nil and not fm:active(), "the Fly Mount itself is left alone")
+  check(fm:departureRenderer({ species = 17 })[1] == 17, "a Pokemon with no forms: itself")
+  check(fm:departureRenderer(nil) == nil and fm:departureRenderer({ species = 0 }) == nil
+    and fm:departureRenderer({}) == nil, "nobody: nothing")
+end
+
 if failures > 0 then
   io.stderr:write(failures .. " failure(s)\n")
   os.exit(1)
