@@ -138,6 +138,22 @@ local function knowsFly(mon)
   return EnginePatch.knowsMove and EnginePatch.knowsMove(mon, EnginePatch.flyMoveId and EnginePatch.flyMoveId() or 19)
 end
 
+--- A standalone renderer for the departing party member before the field
+--- animation starts. Leave the active flight, rider and fallback art alone.
+function FlyMount:departureRenderer(mon)
+  local species = type(mon) == "table" and tonumber(mon.species)
+  if not species or species < 1 or species % 1 ~= 0 then return nil end
+  local artKeyFor = self:_dep("artKeyFor", FormSource and FormSource.artKeyFor)
+  local newRenderer = self:_dep("newRenderer", RendererFactory and RendererFactory.new)
+  local key = artKeyFor and artKeyFor(self.mod, species)
+  if not key or not newRenderer then return nil end
+  local isShiny = self:_dep("isShiny", function(m)
+    return m.personality ~= nil and EnginePatch.isShiny(m.personality, tonumber(m.otId), tonumber(m.otSecretId))
+  end)
+  local land = SpriteSource and SpriteSource.PRESENTATION_LAND or "land"
+  return newRenderer(self.mod, key, isShiny(mon) == true, Config.spriteStyle(self.mod), land)
+end
+
 -- the renderer for this Fly, built on first need
 function FlyMount:_renderer()
   if self.renderer ~= nil then return self.renderer or nil end
