@@ -1,7 +1,7 @@
 {
   "id": "wilds_of_hoenn",
   "name": "Vivid Worlds",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "api": 3,
   "entry": "main.lua",
   "profile": "content",
